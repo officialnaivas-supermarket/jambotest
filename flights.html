@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Select Flight | Jambojet</title>
+<meta name="description" content="Choose your flight time and fare class (Basic or Smart).">
+<meta name="theme-color" content="#E20077">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · flights.html
+   Flight results + Basic/Smart fare classes + round-trip
+   Standalone (only logo + favicon as images)
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F5F5F7; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --ok:#1B5E20; --ok-bg:#E8F5E9; --ok-bd:#C8E6C9;
+  --warn:#B36A00; --warn-bg:#FFF7DB; --warn-bd:#FFDD03;
+  --r-sm:8px; --r:14px; --r-lg:20px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.06);
+  --sh:0 6px 20px rgba(26,26,26,.08);
+  --sh-lg:0 20px 50px rgba(26,26,26,.16);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:var(--pill);font-weight:800;font-size:14.5px;
+  transition:transform .15s var(--ease),filter .15s var(--ease),box-shadow .15s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.25)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.btn-rose-out{border:2px solid var(--rose);background:#fff;color:var(--rose)}
+.btn-rose-out:hover{background:var(--rose);color:#fff}
+.btn-sm{padding:9px 16px;font-size:13px}
+.btn-lg{padding:14px 28px;font-size:15.5px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+
+/* =========================================================
+   HEADER (white bar — burger left, logo center, user right)
+   ========================================================= */
+.hdr{
+  position:sticky;top:0;z-index:60;
+  background:#fff;border-bottom:1px solid var(--line);
+}
+.hdr-in{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;
+  height:64px;gap:12px;
+}
+.hdr-left{display:flex;align-items:center;gap:8px}
+.back-btn{padding:6px;color:var(--rose);border-radius:8px;display:inline-flex}
+.back-btn svg{width:24px;height:24px}
+.hdr-center{display:flex;justify-content:center;align-items:center}
+.hdr-center img{height:30px;width:auto}
+.hdr-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.user-avatar-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.user-avatar-btn .ua-dot{
+  position:absolute;top:0;right:0;width:10px;height:10px;
+  border-radius:50%;background:var(--green);border:2px solid #fff;
+  display:none;
+}
+
+/* =========================================================
+   PROGRESS STEPPER (1 Select Flight active, 2-4 ghost)
+   ========================================================= */
+.stepper{
+  background:#fff;border-bottom:1px solid var(--line);
+  padding:14px 0;
+}
+.stepper-in{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:13.5px;font-weight:700;color:var(--muted);
+  flex-wrap:wrap;
+}
+.stepper-item{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.stepper-num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--line-2);color:var(--muted-2);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;
+}
+.stepper-item.active{color:var(--rose)}
+.stepper-item.active .stepper-num{background:var(--rose);color:#fff}
+.stepper-item.done .stepper-num{background:var(--green);color:#fff}
+.stepper-sep{width:16px;height:1px;background:var(--line)}
+
+/* =========================================================
+   ROUTE HEADER + TRIP LEG TABS
+   ========================================================= */
+.route-bar{
+  padding:20px 0 6px;
+}
+.route-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:clamp(19px,2.4vw,24px);font-weight:900;color:var(--rose);
+  letter-spacing:-.01em;
+}
+.route-title .plane-badge{
+  width:34px;height:34px;border-radius:50%;
+  background:#fff;border:2px solid var(--rose);
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--rose);flex:0 0 auto;
+}
+.route-title .plane-badge svg{width:18px;height:18px}
+.route-meta{
+  display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);
+  margin-top:6px;
+}
+.route-meta strong{color:var(--ink)}
+
+/* Outbound / Return leg tabs (only if round trip) */
+.leg-tabs{
+  display:none;gap:8px;margin-top:14px;
+  background:#fff;border:1.5px solid var(--line);border-radius:12px;
+  padding:4px;width:fit-content;max-width:100%;
+}
+.leg-tabs.show{display:flex}
+.leg-tab{
+  padding:8px 14px;border-radius:9px;
+  font-size:13px;font-weight:800;color:var(--muted);
+  transition:background .15s var(--ease),color .15s var(--ease);
+  white-space:nowrap;
+}
+.leg-tab.active{background:var(--rose);color:#fff}
+.leg-tab .leg-check{
+  display:inline-block;margin-left:5px;color:var(--green);font-weight:900;
+}
+.leg-tab.active .leg-check{color:var(--yellow)}
+
+/* =========================================================
+   DATE STRIP (3-4 days preview like screenshot)
+   ========================================================= */
+.date-strip{
+  display:flex;align-items:stretch;gap:0;
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  margin:14px 0 20px;overflow:hidden;box-shadow:var(--sh-sm);
+}
+.date-arrow{
+  width:40px;flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--rose);font-size:22px;font-weight:900;
+  background:#fff;
+}
+.date-arrow:hover{background:#FFF0F8}
+.date-arrow[disabled]{opacity:.3;cursor:not-allowed}
+.date-strip-days{
+  flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+  min-width:0;
+}
+.date-day{
+  padding:14px 8px;text-align:center;
+  border-right:1px solid var(--line);
+  cursor:pointer;transition:background .15s var(--ease);
+  min-width:0;
+}
+.date-day:last-child{border-right:0}
+.date-day:hover{background:#FFF8FC}
+.date-day.active{background:var(--rose);color:#fff}
+.date-day.active .dd-price{color:var(--yellow)}
+.date-day .dd-date{
+  font-size:13px;font-weight:800;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.date-day .dd-price{
+  font-size:12.5px;font-weight:700;color:var(--muted);
+  margin-top:4px;
+}
+
+/* =========================================================
+   FLIGHT LIST CARDS
+   ========================================================= */
+.flight-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:16px;margin-bottom:16px;
+  overflow:hidden;box-shadow:var(--sh-sm);
+  transition:box-shadow .18s var(--ease),border-color .18s var(--ease);
+}
+.flight-card.selected{
+  border-color:var(--rose);
+  box-shadow:0 10px 28px rgba(226,0,119,.14);
+}
+.flight-card.soldout{opacity:.65}
+
+/* Top row: times + route + seats badge */
+.fc-top{
+  padding:18px 20px;
+  display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;
+}
+@media (max-width:560px){
+  .fc-top{grid-template-columns:1fr;gap:10px;padding:16px}
+}
+.fc-times-row{
+  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;
+  min-width:0;
+}
+.fc-time .t{
+  font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1;
+}
+.fc-time .c{
+  font-size:12px;font-weight:700;color:var(--muted);
+  margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.fc-time.right{text-align:right}
+.fc-path{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  min-width:80px;
+}
+.fc-path .line{
+  position:relative;width:100%;height:2px;background:var(--line);
+}
+.fc-path .line::before,
+.fc-path .line::after{
+  content:"";position:absolute;top:50%;transform:translateY(-50%);
+  width:8px;height:8px;border-radius:50%;background:var(--rose);
+}
+.fc-path .line::before{left:0}
+.fc-path .line::after{right:0}
+.fc-path .dur{
+  font-size:12px;font-weight:800;color:var(--ink-2);
+}
+.fc-path .stops{
+  font-size:11px;font-weight:700;color:var(--muted);
+  text-decoration:underline;text-decoration-color:var(--line);
+}
+
+.fc-badges{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+@media (max-width:560px){ .fc-badges{flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap} }
+.fc-badge{
+  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;
+  letter-spacing:.3px;text-transform:uppercase;
+  white-space:nowrap;
+}
+.fc-badge.low{background:#FFF7DB;color:#B36A00;border:1px solid var(--yellow)}
+.fc-badge.last{background:var(--danger-bg);color:#B71C1C;border:1px solid var(--danger-bd)}
+.fc-badge.soldout{background:#F1F1F5;color:var(--muted)}
+.fc-badge.promo{background:#F3FBE0;color:#4A6600;border:1px solid var(--green)}
+
+/* Fare picker panel */
+.fc-fares{
+  border-top:1px solid var(--line-2);
+  background:#FAFAFC;
+  padding:16px 20px 18px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+@media (max-width:640px){ .fc-fares{grid-template-columns:1fr;padding:14px 16px} }
+
+.fare-option{
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  padding:12px 14px;border-radius:12px;
+  cursor:pointer;position:relative;
+  transition:transform .15s var(--ease),box-shadow .15s var(--ease),filter .15s var(--ease);
+  border:0;
+}
+/* Basic = yellow, Smart = rose (matching screenshot) */
+.fare-option.basic{background:var(--yellow);color:var(--ink)}
+.fare-option.smart{background:var(--rose);color:#fff}
+.fare-option:hover:not(.disabled){transform:translateY(-1px);filter:brightness(1.03)}
+.fare-option.selected{
+  box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--rose), 0 8px 20px rgba(226,0,119,.25);
+}
+.fare-option .radio{
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);
+}
+.fare-option .radio .dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--ink);opacity:0;transition:opacity .15s var(--ease);
+}
+.fare-option.selected .radio .dot{opacity:1}
+.fare-option.smart .radio .dot{background:var(--rose)}
+
+.fare-option .fo-name{
+  font-size:15px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+  line-height:1.1;
+}
+.fare-option .fo-perks{
+  font-size:11.5px;font-weight:600;opacity:.85;margin-top:3px;line-height:1.35;
+}
+.fare-option .fo-price{
+  text-align:right;white-space:nowrap;
+}
+.fare-option .fo-price .cur{
+  font-size:11.5px;font-weight:800;opacity:.85;display:block;line-height:1;
+  margin-bottom:2px;
+}
+.fare-option .fo-price .amt{
+  font-size:20px;font-weight:900;letter-spacing:-.01em;line-height:1;
+}
+.fare-option .fo-price .orig{
+  display:block;font-size:11px;font-weight:700;opacity:.7;
+  text-decoration:line-through;margin-top:2px;
+}
+
+.fare-option .fo-badge{
+  position:absolute;top:-9px;right:12px;
+  padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;
+  letter-spacing:.3px;text-transform:uppercase;
+  background:var(--ink);color:var(--yellow);
+}
+.fare-option.basic .fo-badge{background:var(--rose);color:#fff}
+
+.fare-option.disabled{opacity:.5;cursor:not-allowed}
+.fare-option.soldout{opacity:.55;cursor:not-allowed}
+
+/* Compare fares link */
+.fc-compare{
+  grid-column:1/-1;display:flex;justify-content:flex-end;
+  padding-top:4px;
+}
+.fc-compare button{
+  font-size:12.5px;font-weight:800;color:var(--rose);
+  display:inline-flex;align-items:center;gap:4px;
+}
+.fc-compare button:hover{text-decoration:underline}
+
+/* =========================================================
+   EMPTY / SKELETON
+   ========================================================= */
+.skeleton{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:22px;margin-bottom:16px;
+}
+.sk-line{
+  height:14px;border-radius:6px;
+  background:linear-gradient(90deg,#F0F0F5 0%,#E8E8EE 50%,#F0F0F5 100%);
+  background-size:200% 100%;animation:shimmer 1.4s linear infinite;
+}
+@keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+.empty{
+  background:#fff;border:1px dashed var(--line);
+  border-radius:16px;padding:44px 20px;text-align:center;
+}
+.empty h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.empty p{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+
+/* =========================================================
+   BOTTOM ACTION BAR (screenshot style)
+   ========================================================= */
+.bottom-bar{
+  position:sticky;bottom:0;z-index:55;
+  background:var(--rose);color:#fff;
+  padding:12px 0;
+  box-shadow:0 -6px 20px rgba(26,26,26,.14);
+}
+.bottom-in{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.bb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.bb-cart-ico{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.2);
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;
+}
+.bb-cart-ico svg{width:18px;height:18px}
+.bb-summary{font-size:13px;line-height:1.3;min-width:0}
+.bb-summary strong{font-size:15px;font-weight:900;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-summary .sub{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-next{
+  padding:11px 26px;border-radius:10px;
+  background:rgba(255,255,255,.25);color:#fff;
+  font-weight:900;font-size:14px;letter-spacing:.3px;
+  transition:background .15s var(--ease),color .15s var(--ease);
+  white-space:nowrap;
+}
+.bb-next.ready{background:var(--green);color:var(--ink)}
+.bb-next.ready:hover{filter:brightness(1.05)}
+.bb-next[disabled]{opacity:.55;cursor:not-allowed}
+
+/* =========================================================
+   SIDEBAR (not used on mobile — hidden under 960)
+   ========================================================= */
+.layout{
+  display:grid;grid-template-columns:1fr 300px;
+  gap:22px;padding-bottom:34px;align-items:start;
+}
+@media (max-width:960px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+}
+.sidebar{position:sticky;top:82px}
+.side-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:18px;margin-bottom:14px;
+}
+.side-card h3{
+  font-size:12px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.side-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;font-size:13.5px;border-bottom:1px solid var(--line-2);
+}
+.side-row:last-child{border-bottom:0}
+.side-row span{color:var(--muted)}
+.side-row strong{font-weight:800}
+.side-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:12px;margin-top:6px;border-top:2px solid var(--line);
+  font-size:14px;font-weight:900;
+}
+.side-total .amount{font-size:20px;font-weight:900;color:var(--rose)}
+
+/* Footer */
+.ftr{background:var(--ink);color:#C9C9D0;font-size:13px;padding:40px 0 20px}
+.ftr-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:#8F8F98}
+
+/* Utility */
+.hidden{display:none!important}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="hdr-left">
+      <a class="back-btn" href="index.html" aria-label="Back to search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6l-6 6 6 6"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hdr-center">
+      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+    </div>
+    <div class="hdr-right">
+      <button type="button" class="user-avatar-btn" id="userAvatarBtn" aria-label="Account">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+        </svg>
+        <span class="ua-dot" id="userAvatarDot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     STEPPER
+     ========================================================= -->
+<div class="stepper">
+  <div class="wrap stepper-in" aria-label="Booking steps">
+    <div class="stepper-item active">
+      <span class="stepper-num">1</span>Select Flight
+    </div>
+    <span class="stepper-sep"></span>
+    <div class="stepper-item">
+      <span class="stepper-num">2</span>Passengers
+    </div>
+    <span class="stepper-sep"></span>
+    <div class="stepper-item">
+      <span class="stepper-num">3</span>Add-ons
+    </div>
+    <span class="stepper-sep"></span>
+    <div class="stepper-item">
+      <span class="stepper-num">4</span>Payment
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap route-bar">
+    <div class="route-title">
+      <span class="plane-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16z"/>
+        </svg>
+      </span>
+      <span id="routeTitle">—</span>
+    </div>
+    <div class="route-meta" id="routeMeta">—</div>
+
+    <!-- Round-trip leg tabs -->
+    <div class="leg-tabs" id="legTabs" role="tablist">
+      <button type="button" class="leg-tab active" id="legOutbound" data-leg="outbound">
+        Outbound <span class="leg-check" id="legCheckOut"></span>
+      </button>
+      <button type="button" class="leg-tab" id="legReturn" data-leg="return">
+        Return <span class="leg-check" id="legCheckRet"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="wrap layout">
+
+    <!-- ====== LEFT: results column ====== -->
+    <div>
+      <!-- Date strip -->
+      <div class="date-strip" id="dateStrip">
+        <button type="button" class="date-arrow" id="datePrev" aria-label="Earlier date">‹</button>
+        <div class="date-strip-days" id="dateStripDays"></div>
+        <button type="button" class="date-arrow" id="dateNext" aria-label="Later date">›</button>
+      </div>
+
+      <div id="results"></div>
+    </div>
+
+    <!-- ====== RIGHT: sidebar ====== -->
+    <aside class="sidebar" aria-label="Selection summary">
+      <div class="side-card">
+        <h3>Your selection</h3>
+        <div id="sideOutbound" class="side-row"><span>Outbound</span><strong>—</strong></div>
+        <div id="sideReturn" class="side-row hidden"><span>Return</span><strong>—</strong></div>
+        <div class="side-row"><span>Passengers</span><strong id="sidePax">—</strong></div>
+        <div class="side-row"><span>Taxes &amp; fees</span><strong>Included</strong></div>
+        <div class="side-row hidden" id="sidePromoRow">
+          <span>Promo discount</span><strong id="sidePromo" style="color:var(--green)">—</strong>
+        </div>
+        <div class="side-total">
+          <span>Total</span>
+          <span class="amount" id="sideTotal">KES 0</span>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>Fare advantages</h3>
+        <p style="font-size:12.5px;color:var(--muted);line-height:1.55">
+          <strong style="color:var(--ink)">Basic</strong>: cheapest fare, 7 kg hand luggage, seat at check-in.<br>
+          <strong style="color:var(--rose)">Smart</strong>: priority boarding, free 15 kg checked bag, 2× loyalty points, flexible changes.
+        </p>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<!-- =========================================================
+     BOTTOM ACTION BAR
+     ========================================================= -->
+<div class="bottom-bar">
+  <div class="wrap bottom-in">
+    <div class="bb-left">
+      <span class="bb-cart-ico">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.2 14.5h9.5a2 2 0 0 0 1.9-1.4L21.2 6H6.2L5.5 4H2v2h2.3l2.6 8.2A2 2 0 0 0 7.2 14.5z"/>
+        </svg>
+      </span>
+      <div class="bb-summary">
+        <strong id="bbTitle">Select a flight</strong>
+        <div class="sub" id="bbSub">Tap a Basic or Smart fare to continue</div>
+      </div>
+    </div>
+    <button type="button" class="bb-next" id="bbNext" disabled>Next</button>
+  </div>
+</div>
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+    <span>Basic &amp; Smart fares · Mombasa route has limited daily flights</span>
+  </div>
+</footer>
+
+<!-- =========================================================
+     SHARED CONFIG
+     ========================================================= -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 999,
+  businessPrice: 7500,
+  advanceDays: 2,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET",
+  promoCode: "JM999",
+  promoDiscountPct: 15,
+  promoExcludeRoute: "Mombasa (MBA)"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.delay = (ms) => new Promise((r) => setTimeout(r, ms));
+window.pad2 = (n) => String(n).padStart(2, "0");
+window.monthName = () => new Date().toLocaleString("en-US", { month: "long" });
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- =========================================================
+     PAGE SCRIPT — flights.html
+     ========================================================= -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Read search state ---------- */
+  var search = null;
+  try { search = JSON.parse(sessionStorage.getItem("jm_search") || "null"); }
+  catch (e) {}
+
+  if (!search || !search.from || !search.to || !search.date) {
+    location.href = "index.html#book";
+    return;
+  }
+
+  var tripType = search.tripType || "oneway";
+  var pax = Math.max(1, Number(search.pax) || 1);
+  var isMombasaRoute = (search.from + " " + search.to).toLowerCase().indexOf("mombasa") !== -1;
+
+  /* ---------- 2. Config state ---------- */
+  var CONFIG = Object.assign({}, window.DEFAULTS);
+  window.__flightsGetConfig = function () { return CONFIG; };
+  window.__flightsSetConfig = function (cfg) { CONFIG = cfg; onConfigChanged(); };
+
+  /* ---------- 3. Helpers ---------- */
+  function shortCode(str) {
+    var m = String(str).match(/\(([^)]+)\)/);
+    return m ? m[1] : str;
+  }
+  function cityName(str) {
+    return String(str).replace(/\s*\([^)]+\)\s*/, "").trim();
+  }
+  function prettyDate(iso, style) {
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    if (style === "short") {
+      return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short" });
+    }
+    return d.toLocaleDateString("en-US", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric"
+    });
+  }
+  function money(n) { return "KES " + Number(n || 0).toLocaleString(); }
+  function todayMidnight() {
+    var d = new Date(); d.setHours(0, 0, 0, 0); return d;
+  }
+  function daysFromToday(iso) {
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return 0;
+    return Math.round((d - todayMidnight()) / 86400000);
+  }
+  function addMinutes(hhmm, minutes) {
+    var p = hhmm.split(":");
+    var total = Number(p[0]) * 60 + Number(p[1]) + minutes;
+    total = ((total % 1440) + 1440) % 1440;
+    return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+  }
+  function hashString(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) {
+      h = ((h << 5) + h) + s.charCodeAt(i);
+      h = h & 0xffffffff;
+    }
+    return Math.abs(h);
+  }
+  function seededRandom(seed) {
+    var x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+
+  /* ---------- 4. Fare tiers ---------- */
+  var BASIC_PERKS = "7 kg hand luggage · seat at check-in";
+  var SMART_PERKS = "15 kg bag · priority · 2× points · flex";
+
+  /* Base price for a given day offset.
+     - Day 1 = "tomorrow": last-minute premium (highest) unless Firestore promo overrides? No —
+       spec says tomorrow should be high price AND near-soldout. Apply high premium always.
+     - Days 2-30: decreasing premium
+     - Day 31+: baseline
+     For Mombasa route: NO promo discount applies, but last-minute premium still does. */
+  function baseFareForDate(iso) {
+    var days = daysFromToday(iso);
+    var ecoBase = Number(CONFIG.economyPrice) || 999;
+
+    /* Tomorrow = premium 1.8x; further out scales down */
+    var mult;
+    if (days <= 1) mult = 1.80;
+    else if (days <= 3) mult = 1.45;
+    else if (days <= 7) mult = 1.25;
+    else if (days <= 14) mult = 1.10;
+    else if (days <= 30) mult = 1.00;
+    else mult = 0.95;
+
+    /* Round up to nearest 50 */
+    return Math.round((ecoBase * mult) / 50) * 50;
+  }
+
+  /* Promo discount applies ONLY when:
+     - user entered the correct promo code in search
+     - route is NOT Mombasa */
+  function promoActive() {
+    if (!search.promoCode) return false;
+    if (search.promoCode.toUpperCase() !== (CONFIG.promoCode || "JM999").toUpperCase()) return false;
+    if (isMombasaRoute) return false;
+    return true;
+  }
+  function promoDiscountPct() {
+    if (!promoActive()) return 0;
+    return Number(CONFIG.promoDiscountPct) || 0;
+  }
+  function applyPromo(amount) {
+    var pct = promoDiscountPct();
+    if (pct <= 0) return amount;
+    return Math.round((amount * (100 - pct) / 100) / 50) * 50;
+  }
+
+  /* Smart = Basic × smartMultiplier (~1.35) rounded to 50 */
+  function smartFare(basic) {
+    return Math.round((basic * 1.35) / 50) * 50;
+  }
+
+  /* ---------- 5. Generate flights for a date ---------- */
+  var TIMES_REGULAR = ["07:55", "11:20", "14:40", "18:05"];
+  var TIMES_MOMBASA = ["08:30"]; /* only 1 flight/day for Mombasa */
+  var AIRCRAFTS = ["Bombardier Q400", "De Havilland Dash 8", "Boeing 737-300"];
+
+  function buildFlightsForDate(iso) {
+    var times = isMombasaRoute ? TIMES_MOMBASA : TIMES_REGULAR;
+    var days = daysFromToday(iso);
+    var seed = hashString(search.from + "|" + search.to + "|" + iso);
+    var baseEco = baseFareForDate(iso);
+    var isTomorrow = days <= 1;
+
+    var out = [];
+    times.forEach(function (t, idx) {
+      /* Random skip for non-Mombasa routes to keep 2-4 flights/day max */
+      var r = seededRandom(seed + idx * 7);
+      if (!isMombasaRoute && idx > 0 && r < 0.12 && times.length > 2) return;
+
+      var durMin = 55 + Math.floor(seededRandom(seed + idx * 11) * 20);
+      var h = Math.floor(durMin / 60);
+      var m = durMin % 60;
+
+      /* Seats left:
+         - Tomorrow: 0 or 1 (simulate "fully booked" / "less than 2 seats" )
+         - Other days: 3-40 */
+      var seatsLeft;
+      if (isTomorrow) {
+        seatsLeft = Math.floor(seededRandom(seed + idx * 13) * 2); /* 0 or 1 */
+      } else {
+        seatsLeft = 3 + Math.floor(seededRandom(seed + idx * 13) * 38);
+      }
+
+      /* Per-flight price jitter: ±10% around base */
+      var jitter = 1 + (seededRandom(seed + idx * 17) - 0.5) * 0.2;
+      var basic = Math.round((baseEco * jitter) / 50) * 50;
+      var smart = smartFare(basic);
+
+      /* Apply promo to Basic/Smart for non-Mombasa routes */
+      var basicAfter = applyPromo(basic);
+      var smartAfter = applyPromo(smart);
+
+      out.push({
+        id: "FL-" + idx + "-" + hashString(iso + t + search.from + search.to),
+        date: iso,
+        departure: t,
+        arrival: addMinutes(t, durMin),
+        durationLabel: h + "h " + pad2(m) + "m",
+        durationMin: durMin,
+        aircraft: AIRCRAFTS[idx % AIRCRAFTS.length],
+        from: search.from,
+        to: search.to,
+        seatsLeft: seatsLeft,
+        soldOut: seatsLeft === 0,
+        basic: { fare: basicAfter, baseFare: basic, perks: BASIC_PERKS, label: "Basic" },
+        smart: { fare: smartAfter, baseFare: smart, perks: SMART_PERKS, label: "Smart" },
+        promoApplied: promoActive() && basicAfter < basic
+      });
+    });
+
+    return out;
+  }
+
+  /* ---------- 6. State ---------- */
+  var state = {
+    /* Outbound leg */
+    outbound: {
+      date: search.date,
+      flights: [],
+      selectedFlightId: null,
+      selectedFare: null /* "basic" | "smart" | null */
+    },
+    /* Return leg (only for round trip) */
+    returnLeg: {
+      date: search.returnDate || null,
+      flights: [],
+      selectedFlightId: null,
+      selectedFare: null
+    },
+    activeLeg: "outbound" /* "outbound" | "return" */,
+    stripDate: search.date
+  };
+
+  /* ---------- 7. Paint route header ---------- */
+  function paintRouteHeader() {
+    var fromCity = cityName(search.from);
+    var toCity = cityName(search.to);
+    $("routeTitle").textContent = fromCity + " - " + toCity + " (" + shortCode(search.to) + ")";
+
+    var meta = [];
+    meta.push("<span>Passengers: <strong>" + pax + "</strong></span>");
+    meta.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
+    if (isMombasaRoute) {
+      meta.push('<span style="color:var(--warn);font-weight:700">Mombasa route: 1 flight/day · no promo</span>');
+    }
+    if (promoActive()) {
+      meta.push('<span style="color:var(--ok);font-weight:700">Promo ' +
+        search.promoCode + ' (-' + promoDiscountPct() + '%) applied</span>');
+    }
+    $("routeMeta").innerHTML = meta.join("");
+  }
+
+  /* ---------- 8. Date strip ---------- */
+  function paintDateStrip() {
+    var activeDate = state.activeLeg === "outbound" ? state.outbound.date : state.returnLeg.date;
+    state.stripDate = activeDate;
+    var centerIso = activeDate;
+    var base = new Date(centerIso + "T00:00:00");
+    var days = [-1, 0, 1].map(function (offset) {
+      var d = new Date(base.getTime() + offset * 86400000);
+      return d.toISOString().slice(0, 10);
+    });
+
+    /* Min date guard */
+    var minIso = new Date();
+    minIso.setDate(minIso.getDate() + 1);
+    var minIsoStr = minIso.toISOString().slice(0, 10);
+
+    var html = "";
+    days.forEach(function (iso, i) {
+      var isActive = iso === activeDate;
+      var isValid = iso >= minIsoStr;
+      var price = baseFareForDate(iso);
+      price = applyPromo(price);
+      if (!isValid) {
+        html += '<div class="date-day" style="opacity:.35;cursor:not-allowed">' +
+                  '<div class="dd-date">' + prettyDate(iso, "short") + '</div>' +
+                  '<div class="dd-price">—</div>' +
+                '</div>';
+      } else {
+        html += '<button type="button" class="date-day' + (isActive ? " active" : "") + '" ' +
+                  'data-date="' + iso + '">' +
+                  '<div class="dd-date">' + prettyDate(iso, "short") + '</div>' +
+                  '<div class="dd-price">' + money(price).replace("KES ", "KES ") + '</div>' +
+                '</button>';
+      }
+    });
+    $("dateStripDays").innerHTML = html;
+
+    $("dateStripDays").querySelectorAll("button[data-date]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setLegDate(btn.getAttribute("data-date"));
+      });
+    });
+
+    /* Prev/Next shift by 1 day */
+    $("datePrev").disabled = days[0] < minIsoStr;
+    $("datePrev").onclick = function () {
+      if (days[0] < minIsoStr) return;
+      setLegDate(days[0]);
+    };
+    $("dateNext").onclick = function () {
+      setLegDate(days[2]);
+    };
+  }
+
+  function setLegDate(iso) {
+    if (state.activeLeg === "outbound") {
+      state.outbound.date = iso;
+      state.outbound.flights = buildFlightsForDate(iso);
+      state.outbound.selectedFlightId = null;
+      state.outbound.selectedFare = null;
+    } else {
+      state.returnLeg.date = iso;
+      state.returnLeg.flights = buildFlightsForDate(iso);
+      state.returnLeg.selectedFlightId = null;
+      state.returnLeg.selectedFare = null;
+    }
+    paintDateStrip();
+    renderResults();
+    paintBottomBar();
+    paintSidebar();
+  }
+
+  /* ---------- 9. Leg tabs ---------- */
+  function paintLegTabs() {
+    if (tripType !== "round") return;
+    $("legTabs").classList.add("show");
+    $("legOutbound").classList.toggle("active", state.activeLeg === "outbound");
+    $("legReturn").classList.toggle("active", state.activeLeg === "return");
+    $("legCheckOut").textContent = state.outbound.selectedFare ? "✓" : "";
+    $("legCheckRet").textContent = state.returnLeg.selectedFare ? "✓" : "";
+  }
+  $("legOutbound").addEventListener("click", function () {
+    state.activeLeg = "outbound";
+    paintLegTabs();
+    paintDateStrip();
+    renderResults();
+    paintBottomBar();
+  });
+  $("legReturn").addEventListener("click", function () {
+    if (!state.returnLeg.date) return;
+    state.activeLeg = "return";
+    paintLegTabs();
+    paintDateStrip();
+    renderResults();
+    paintBottomBar();
+  });
+
+  /* ---------- 10. Render flight cards ---------- */
+  function renderResults() {
+    var leg = state.activeLeg === "outbound" ? state.outbound : state.returnLeg;
+    var list = leg.flights.slice();
+
+    if (list.length === 0) {
+      $("results").innerHTML =
+        '<div class="empty">' +
+          '<h3>No flights available</h3>' +
+          '<p>Try another date from the strip above.</p>' +
+        '</div>';
+      return;
+    }
+
+    /* Sort by departure time */
+    list.sort(function (a, b) { return a.departure.localeCompare(b.departure); });
+
+    var html = "";
+    list.forEach(function (f) {
+      var selected = f.id === leg.selectedFlightId;
+      var isSoldOut = f.soldOut;
+
+      var badgeHTML = "";
+      if (isSoldOut) {
+        badgeHTML += '<span class="fc-badge soldout">Fully booked</span>';
+      } else if (f.seatsLeft === 1) {
+        badgeHTML += '<span class="fc-badge last">Only 1 seat left</span>';
+      } else if (f.seatsLeft <= 5) {
+        badgeHTML += '<span class="fc-badge low">Only ' + f.seatsLeft + ' left</span>';
+      }
+      if (f.promoApplied) {
+        badgeHTML += '<span class="fc-badge promo">Promo applied</span>';
+      }
+
+      var basicDisabled = isSoldOut ? " disabled" : "";
+      var smartDisabled = isSoldOut ? " disabled" : "";
+      var isBasicSel = selected && leg.selectedFare === "basic";
+      var isSmartSel = selected && leg.selectedFare === "smart";
+
+      var smartBadge = '<span class="fo-badge">Best value</span>';
+
+      /* Only show original struck price if promo applied AND basic baseFare differs */
+      var basicStrike = (f.promoApplied && f.basic.baseFare > f.basic.fare)
+        ? '<span class="orig">' + money(f.basic.baseFare) + '</span>' : "";
+      var smartStrike = (f.promoApplied && f.smart.baseFare > f.smart.fare)
+        ? '<span class="orig">' + money(f.smart.baseFare) + '</span>' : "";
+
+      html +=
+        '<article class="flight-card' + (selected ? " selected" : "") + (isSoldOut ? " soldout" : "") + '" data-id="' + f.id + '">' +
+          '<div class="fc-top">' +
+            '<div class="fc-times-row">' +
+              '<div class="fc-time">' +
+                '<div class="t">' + f.departure + '</div>' +
+                '<div class="c">' + cityName(f.from) + ' (' + shortCode(f.from) + ')</div>' +
+              '</div>' +
+              '<div class="fc-path">' +
+                '<div class="line"></div>' +
+                '<div class="dur">' + f.durationLabel + '</div>' +
+                '<div class="stops">Non-stop</div>' +
+              '</div>' +
+              '<div class="fc-time right">' +
+                '<div class="t">' + f.arrival + '</div>' +
+                '<div class="c">' + cityName(f.to) + ' (' + shortCode(f.to) + ')</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="fc-badges">' + badgeHTML + '</div>' +
+          '</div>' +
+
+          (isSoldOut ? "" :
+          '<div class="fc-fares">' +
+            '<button type="button" class="fare-option basic' + (isBasicSel ? " selected" : "") + basicDisabled + '" ' +
+                    'data-id="' + f.id + '" data-fare="basic"' + basicDisabled + '>' +
+              '<span class="radio"><span class="dot"></span></span>' +
+              '<div>' +
+                '<div class="fo-name">BASIC</div>' +
+                '<div class="fo-perks">' + f.basic.perks + '</div>' +
+              '</div>' +
+              '<div class="fo-price">' +
+                '<span class="cur">KES</span>' +
+                '<span class="amt">' + f.basic.fare.toLocaleString() + '</span>' +
+                basicStrike +
+              '</div>' +
+            '</button>' +
+
+            '<button type="button" class="fare-option smart' + (isSmartSel ? " selected" : "") + smartDisabled + '" ' +
+                    'data-id="' + f.id + '" data-fare="smart"' + smartDisabled + '>' +
+              smartBadge +
+              '<span class="radio"><span class="dot"></span></span>' +
+              '<div>' +
+                '<div class="fo-name">SMART</div>' +
+                '<div class="fo-perks">' + f.smart.perks + '</div>' +
+              '</div>' +
+              '<div class="fo-price">' +
+                '<span class="cur">KES</span>' +
+                '<span class="amt">' + f.smart.fare.toLocaleString() + '</span>' +
+                smartStrike +
+              '</div>' +
+            '</button>' +
+          '</div>') +
+        '</article>';
+    });
+
+    $("results").innerHTML = html;
+
+    /* Wire fare buttons */
+    $("results").querySelectorAll(".fare-option:not(.disabled)").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-id");
+        var fare = btn.getAttribute("data-fare");
+        selectFare(id, fare);
+      });
+    });
+  }
+
+  /* ---------- 11. Select fare ---------- */
+  function selectFare(flightId, fareType) {
+    var leg = state.activeLeg === "outbound" ? state.outbound : state.returnLeg;
+    leg.selectedFlightId = flightId;
+    leg.selectedFare = fareType;
+
+    /* If round trip and outbound just selected, auto-switch to return leg */
+    if (tripType === "round" && state.activeLeg === "outbound") {
+      if (!state.returnLeg.date) {
+        /* Default return date = outbound date */
+        state.returnLeg.date = state.outbound.date;
+      }
+      if (state.returnLeg.flights.length === 0) {
+        state.returnLeg.flights = buildFlightsForDate(state.returnLeg.date);
+      }
+      /* Leave user on outbound but show return tab ready */
+    }
+
+    paintLegTabs();
+    renderResults();
+    paintSidebar();
+    paintBottomBar();
+  }
+
+  /* ---------- 12. Compute totals ---------- */
+  function legFare(leg, fareType) {
+    if (!leg.selectedFlightId || !leg.selectedFare) return 0;
+    var f = leg.flights.find(function (x) { return x.id === leg.selectedFlightId; });
+    if (!f) return 0;
+    return f[leg.selectedFare].fare;
+  }
+  function totalForLeg(leg) {
+    return legFare(leg) * pax;
+  }
+  function grandTotal() {
+    var t = totalForLeg(state.outbound) + (tripType === "round" ? totalForLeg(state.returnLeg) : 0);
+    return t;
+  }
+  function bothLegsSelected() {
+    if (!state.outbound.selectedFare || !state.outbound.selectedFlightId) return false;
+    if (tripType === "round") {
+      if (!state.returnLeg.selectedFare || !state.returnLeg.selectedFlightId) return false;
+    }
+    return true;
+  }
+
+  /* ---------- 13. Paint sidebar ---------- */
+  function paintSidebar() {
+    $("sidePax").textContent = pax;
+
+    if (state.outbound.selectedFare) {
+      var fOut = state.outbound.flights.find(function (x) { return x.id === state.outbound.selectedFlightId; });
+      $("sideOutbound").innerHTML = "<span>" + prettyDate(state.outbound.date, "short") + " · " +
+        (fOut ? fOut.departure : "") + " · " + (state.outbound.selectedFare === "smart" ? "Smart" : "Basic") +
+        "</span><strong>" + money(legFare(state.outbound)) + " × " + pax + "</strong>";
+    } else {
+      $("sideOutbound").innerHTML = "<span>Outbound</span><strong>—</strong>";
+    }
+
+    if (tripType === "round") {
+      $("sideReturn").classList.remove("hidden");
+      if (state.returnLeg.selectedFare) {
+        var fRet = state.returnLeg.flights.find(function (x) { return x.id === state.returnLeg.selectedFlightId; });
+        $("sideReturn").innerHTML = "<span>" + prettyDate(state.returnLeg.date, "short") + " · " +
+          (fRet ? fRet.departure : "") + " · " + (state.returnLeg.selectedFare === "smart" ? "Smart" : "Basic") +
+          "</span><strong>" + money(legFare(state.returnLeg)) + " × " + pax + "</strong>";
+      } else {
+        $("sideReturn").innerHTML = "<span>Return</span><strong>—</strong>";
+      }
+    } else {
+      $("sideReturn").classList.add("hidden");
+    }
+
+    if (promoActive()) {
+      $("sidePromoRow").classList.remove("hidden");
+      var discount = (legFare(state.outbound) * pax + (tripType === "round" ? legFare(state.returnLeg) * pax : 0)) *
+        (promoDiscountPct() / (100 - promoDiscountPct()));
+      $("sidePromo").textContent = "-" + money(Math.round(discount));
+    } else {
+      $("sidePromoRow").classList.add("hidden");
+    }
+
+    $("sideTotal").textContent = money(grandTotal());
+  }
+
+  /* ---------- 14. Bottom bar ---------- */
+  function paintBottomBar() {
+    var title = $("bbTitle"), sub = $("bbSub"), next = $("bbNext");
+
+    if (!state.outbound.selectedFare) {
+      title.textContent = "Select outbound flight";
+      sub.textContent = "Tap a Basic or Smart fare to continue";
+      next.disabled = true;
+      next.classList.remove("ready");
+      return;
+    }
+
+    if (tripType === "round" && !state.returnLeg.selectedFare) {
+      title.textContent = "Outbound selected";
+      sub.textContent = "Now pick your return flight";
+      next.disabled = true;
+      next.classList.remove("ready");
+      return;
+    }
+
+    title.textContent = "Total: " + money(grandTotal());
+    sub.textContent = pax + " passenger" + (pax === 1 ? "" : "s") +
+      (promoActive() ? " · promo " + search.promoCode : "");
+    next.disabled = false;
+    next.classList.add("ready");
+  }
+
+  $("bbNext").addEventListener("click", function () {
+    if (!bothLegsSelected()) return;
+
+    /* Build the flight payload */
+    function legPayload(leg) {
+      var f = leg.flights.find(function (x) { return x.id === leg.selectedFlightId; });
+      var fareObj = f[leg.selectedFare];
+      return {
+        id: f.id,
+        date: leg.date,
+        departure: f.departure,
+        arrival: f.arrival,
+        durationLabel: f.durationLabel,
+        aircraft: f.aircraft,
+        from: f.from,
+        to: f.to,
+        fare: fareObj.fare,
+        baseFare: fareObj.baseFare,
+        fareClass: f[leg.selectedFare].label, /* "Basic" or "Smart" */
+        fareType: leg.selectedFare,           /* "basic" | "smart" */
+        perks: fareObj.perks
+      };
+    }
+
+    var outbound = legPayload(state.outbound);
+    var returnLeg = (tripType === "round") ? legPayload(state.returnLeg) : null;
+
+    /* Compute totals */
+    var outboundTotal = outbound.fare * pax;
+    var returnTotal = returnLeg ? (returnLeg.fare * pax) : 0;
+    var total = outboundTotal + returnTotal;
+
+    /* Build a top-level flight object compatible with the rest of the flow.
+       The flow expects `jm_flight` with fields: from, to, date, pax, departure, arrival,
+       durationLabel, aircraft, fare. We keep those on the top-level as the OUTBOUND values,
+       and include the fuller structure for booking/payment/confirmation. */
+    var payload = {
+      /* Top-level (outbound as primary) */
+      id: outbound.id,
+      from: outbound.from,
+      to: outbound.to,
+      date: outbound.date,
+      pax: pax,
+      departure: outbound.departure,
+      arrival: outbound.arrival,
+      durationLabel: outbound.durationLabel,
+      aircraft: outbound.aircraft,
+      fare: outbound.fare,
+      baseFare: outbound.baseFare,
+      fareClass: outbound.fareClass,
+      fareType: outbound.fareType,
+      perks: outbound.perks,
+
+      /* Extras */
+      tripType: tripType,
+      promoCode: promoActive() ? search.promoCode : null,
+      promoDiscountPct: promoActive() ? promoDiscountPct() : 0,
+
+      /* Full legs */
+      outbound: outbound,
+      returnLeg: returnLeg,
+
+      /* Totals */
+      outboundTotal: outboundTotal,
+      returnTotal: returnTotal,
+      total: total,
+
+      savedAt: Date.now()
+    };
+
+    sessionStorage.setItem("jm_flight", JSON.stringify(payload));
+    location.href = "booking.html";
+  });
+
+  /* ---------- 15. Config change handler ---------- */
+  function onConfigChanged() {
+    /* Rebuild flights for current leg with updated prices */
+    if (state.outbound.date) {
+      state.outbound.flights = buildFlightsForDate(state.outbound.date);
+    }
+    if (tripType === "round" && state.returnLeg.date) {
+      state.returnLeg.flights = buildFlightsForDate(state.returnLeg.date);
+    }
+    /* Preserve selection if the selected flight IDs still exist */
+    paintRouteHeader();
+    paintDateStrip();
+    renderResults();
+    paintSidebar();
+    paintBottomBar();
+  }
+
+  /* ---------- 16. Skeleton + boot ---------- */
+  function skeleton() {
+    var s = '<div class="skeleton">' +
+              '<div class="sk-line" style="width:60%;margin-bottom:10px"></div>' +
+              '<div class="sk-line" style="width:40%"></div>' +
+            '</div>' +
+            '<div class="skeleton">' +
+              '<div class="sk-line" style="width:60%;margin-bottom:10px"></div>' +
+              '<div class="sk-line" style="width:40%"></div>' +
+            '</div>';
+    $("results").innerHTML = s;
+  }
+
+  paintRouteHeader();
+  paintLegTabs();
+  skeleton();
+
+  /* Load flights for the outbound date after a short shimmer */
+  setTimeout(function () {
+    state.outbound.flights = buildFlightsForDate(state.outbound.date);
+    if (tripType === "round" && state.returnLeg.date) {
+      state.returnLeg.flights = buildFlightsForDate(state.returnLeg.date);
+    }
+    paintDateStrip();
+    renderResults();
+    paintSidebar();
+    paintBottomBar();
+  }, 350);
+
+  /* ---------- 17. Auth state visuals (optional) ---------- */
+  /* If the user came here while logged in (from index), show the green dot.
+     We read a lightweight marker from sessionStorage. */
+  try {
+    var authMarker = sessionStorage.getItem("jm_auth_marker");
+    if (authMarker === "1") $("userAvatarDot").style.display = "block";
+  } catch (e) {}
+  $("userAvatarBtn").addEventListener("click", function () {
+    /* Go home and open auth */
+    location.href = "index.html#book";
+  });
+
+})();
+</script>
+
+<!-- =========================================================
+     FIREBASE — modular SDK v11.6.1 (live config sync)
+     ========================================================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+function pick(obj, keys, fallback) {
+  if (!obj) return fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var path = keys[i];
+    var val = path.split(".").reduce(function (o, k) {
+      return o && o[k] !== undefined && o[k] !== null ? o[k] : undefined;
+    }, obj);
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return fallback;
+}
+
+try {
+  const app = initializeApp(window.JM.firebase);
+  const db = getFirestore(app);
+  const APP_ID = window.JM.appId || "jambojet-clone-app";
+
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "promo"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const cfg = window.__flightsGetConfig
+        ? window.__flightsGetConfig()
+        : Object.assign({}, window.DEFAULTS);
+
+      const eco = pick(d, ["economyPrice","economy_price","startingOffer","startingPrice","offerPrice","fares.economy","prices.economy"], null);
+      if (eco !== null) cfg.economyPrice = Number(eco);
+
+      const biz = pick(d, ["businessPrice","business_price","fares.business","prices.business"], null);
+      if (biz !== null) cfg.businessPrice = Number(biz);
+
+      const adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days"], null);
+      if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
+
+      const promo = pick(d, ["promoCode","promo_code","offer.promoCode"], null);
+      if (promo !== null) cfg.promoCode = String(promo);
+
+      const pct = pick(d, ["promoDiscountPct","promo_discount_pct","offer.discountPct"], null);
+      if (pct !== null) cfg.promoDiscountPct = Number(pct);
+
+      const excl = pick(d, ["promoExcludeRoute","promo_exclude_route","offer.excludeRoute"], null);
+      if (excl !== null) cfg.promoExcludeRoute = String(excl);
+
+      if (window.__flightsSetConfig) window.__flightsSetConfig(cfg);
+    },
+    (err) => console.warn("Promo listener:", err)
+  );
+} catch (e) {
+  console.warn("Firebase init failed — using DEFAULTS.", e);
+}
+</script>
+
+</body>
+</html>

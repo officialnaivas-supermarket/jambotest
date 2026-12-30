@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | Jambojet</title>
+<meta name="description" content="Admin portal — manage prices, Paybill config, and marketing campaigns.">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · admin.html
+   Admin portal — standalone (only logo + favicon as images)
+   Auth-gated. Requires a Firebase Auth user.
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F7F7FA; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --warn:#B36A00; --warn-bg:#FFF7DB; --warn-bd:#FFDD03;
+  --ok:#1B5E20; --ok-bg:#E8F5E9; --ok-bd:#C8E6C9;
+  --r-sm:8px; --r:14px; --r-lg:20px; --r-xl:28px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.05);
+  --sh:0 6px 20px rgba(26,26,26,.06);
+  --sh-lg:0 24px 60px rgba(26,26,26,.14);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--pill);font-weight:700;font-size:15px;
+  transition:transform .16s var(--ease),filter .16s var(--ease),box-shadow .16s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.28)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-ghost{border:2px solid var(--line);color:var(--ink-2);padding:10px 22px;background:#fff}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-sm{padding:9px 18px;font-size:14px}
+.btn-lg{padding:15px 30px;font-size:16px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+
+.tag{
+  display:inline-block;padding:5px 12px;border-radius:var(--pill);
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  background:var(--yellow);color:var(--ink);
+}
+.tag.green{background:var(--green)}
+.tag.rose{background:var(--rose);color:#fff}
+.tag.outline{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+
+/* Admin header (dark, distinct from consumer site) */
+.hdr{
+  position:sticky;top:0;z-index:60;
+  background:#1A1A1A;color:#fff;
+  border-bottom:1px solid #2A2A30;
+}
+.hdr-in{
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:28px;width:auto}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-text .bt-name{font-size:14px;font-weight:800;color:#fff}
+.brand-text .bt-sub{font-size:11px;font-weight:700;color:#9A9AA5;letter-spacing:.5px;text-transform:uppercase}
+.hdr-actions{display:flex;align-items:center;gap:12px}
+.hdr-user{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;color:#C9C9D0;
+}
+.hdr-user .hu-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:12px;
+}
+.hdr .btn-ghost{border-color:#333;color:#C9C9D0;background:transparent}
+.hdr .btn-ghost:hover{border-color:var(--rose);color:#fff}
+
+/* Sign-in card */
+.signin-wrap{
+  display:flex;align-items:center;justify-content:center;
+  min-height:calc(100vh - 64px);padding:48px 20px;
+  background:linear-gradient(135deg,#F7F7FA 0%,#FFF0F8 100%);
+}
+.signin-card{
+  width:100%;max-width:420px;
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-xl);padding:32px 28px;
+  box-shadow:var(--sh-lg);
+}
+.signin-card .sc-icon{
+  width:56px;height:56px;border-radius:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(226,0,119,.1);color:var(--rose);
+  margin-bottom:16px;
+}
+.signin-card .sc-icon svg{width:26px;height:26px}
+.signin-card h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.signin-card p{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:22px}
+
+/* Fields */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);padding-left:2px;
+}
+.field input,.field select,.field textarea{
+  padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;font-size:15px;width:100%;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
+  font-family:inherit;
+}
+.field textarea{resize:vertical;min-height:120px;line-height:1.5}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
+}
+.field.invalid input,.field.invalid select,.field.invalid textarea{
+  border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1);
+}
+.field-hint{font-size:12px;color:var(--muted);line-height:1.45;padding-left:2px}
+.field-error{
+  font-size:12px;color:var(--danger);font-weight:600;line-height:1.45;
+  display:none;align-items:flex-start;gap:5px;padding-left:2px;
+}
+.field-error.show{display:flex}
+.field-error svg{width:13px;height:13px;flex:0 0 auto;margin-top:2px}
+
+/* Status box */
+.status-box{
+  padding:14px 16px;border-radius:12px;
+  font-size:13.5px;line-height:1.5;display:none;align-items:flex-start;gap:10px;
+  margin-bottom:16px;
+}
+.status-box.show{display:flex}
+.status-box svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+.status-box.info{background:#EBF5FF;border:1px solid #B3DAFF;color:#0D47A1}
+.status-box.info svg{color:#1E88E5}
+.status-box.success{background:var(--ok-bg);border:1px solid var(--ok-bd);color:var(--ok)}
+.status-box.success svg{color:var(--green)}
+.status-box.error{background:var(--danger-bg);border:1px solid var(--danger-bd);color:#B71C1C}
+.status-box.error svg{color:var(--danger)}
+.status-box.warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn)}
+.status-box.warn svg{color:var(--warn)}
+
+/* Admin main (hidden until sign-in) */
+.admin-main{display:none}
+.admin-main.show{display:block}
+
+/* Page head */
+.page-head{padding:32px 0 8px}
+.page-head h1{
+  font-size:clamp(24px,3vw,32px);font-weight:800;
+  letter-spacing:-.02em;margin-bottom:6px;
+}
+.page-head p{color:var(--muted);font-size:14.5px;max-width:640px;line-height:1.55}
+
+/* Tabs */
+.admin-tabs{
+  display:flex;gap:6px;margin:20px 0 24px;
+  border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none;
+}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tab{
+  padding:12px 18px;border-bottom:3px solid transparent;
+  font-size:14px;font-weight:700;color:var(--muted);
+  white-space:nowrap;
+  transition:color .15s var(--ease),border-color .15s var(--ease);
+  margin-bottom:-1px;
+}
+.admin-tab:hover{color:var(--ink)}
+.admin-tab.active{
+  color:var(--rose);border-bottom-color:var(--rose);
+}
+
+/* Tab panels */
+.tab-panel{display:none}
+.tab-panel.show{display:block}
+
+/* Admin content layout */
+.admin-wrap{
+  display:grid;grid-template-columns:1fr 320px;
+  gap:24px;padding:8px 0 56px;align-items:start;
+}
+@media (max-width:960px){ .admin-wrap{grid-template-columns:1fr;gap:20px} }
+
+/* Cards */
+.card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:22px;
+  box-shadow:var(--sh-sm);
+}
+.card + .card{margin-top:16px}
+
+.block-head{margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.block-head h2{font-size:16px;font-weight:800}
+.block-head p{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.5}
+
+/* Field grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid .field-full{grid-column:1/-1}
+@media (max-width:560px){ .grid{grid-template-columns:1fr} }
+
+/* Save bar */
+.save-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 0 0;margin-top:8px;flex-wrap:wrap;
+}
+.save-bar .sb-status{
+  font-size:13px;color:var(--muted);
+  display:flex;align-items:center;gap:8px;
+}
+.save-bar .sb-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--line);
+}
+.save-bar .sb-dot.dirty{background:var(--warn)}
+.save-bar .sb-dot.saving{background:#1E88E5;animation:pulse 1s infinite}
+.save-bar .sb-dot.saved{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Preview card */
+.preview-card{
+  padding:18px;border-radius:14px;
+  background:#FAFAFC;border:1px solid var(--line);
+  font-size:13px;
+}
+.preview-card .pv-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--line-2);
+}
+.preview-card .pv-row:last-child{border-bottom:0}
+.preview-card .pv-label{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.preview-card .pv-value{font-weight:800;color:var(--ink);font-size:14px;font-family:'SF Mono',Menlo,Consolas,monospace}
+.preview-card .pv-value.price{color:var(--rose);font-family:inherit;font-size:16px}
+
+/* Marketing composer */
+.composer{
+  display:grid;grid-template-columns:1fr;gap:16px;
+}
+.composer-field{display:flex;flex-direction:column;gap:6px}
+.composer-field label{
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.composer-field label .lbl-hint{font-weight:600;text-transform:none;letter-spacing:0;color:var(--muted-2);font-size:11px}
+.composer-field input,.composer-field textarea{
+  padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;font-size:14px;width:100%;
+}
+.composer-field input:focus,.composer-field textarea:focus{
+  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
+}
+
+.token-chips{
+  display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;
+}
+.token-chip{
+  padding:4px 9px;border-radius:6px;
+  background:#FFF8FC;border:1px solid #FFD6EB;color:var(--rose);
+  font-family:'SF Mono',Menlo,Consolas,monospace;
+  font-size:11.5px;font-weight:700;
+  cursor:pointer;
+  transition:background .15s var(--ease),color .15s var(--ease);
+}
+.token-chip:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+.recipient-box{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:14px;border-radius:12px;
+  background:#FAFAFC;border:1px solid var(--line);
+  margin-top:8px;
+}
+@media (max-width:520px){ .recipient-box{grid-template-columns:1fr} }
+.recipient-box .rb-field{display:flex;flex-direction:column;gap:4px}
+.recipient-box .rb-field label{
+  font-size:11px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--muted);
+}
+.recipient-box .rb-field input{
+  padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;
+  background:#fff;font-size:13px;
+}
+.recipient-box .rb-field input:focus{
+  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
+}
+
+/* Send button row */
+.send-row{
+  display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;
+}
+.send-row .btn{flex:1;min-width:160px}
+
+/* Activity log */
+.activity-log{
+  list-style:none;display:flex;flex-direction:column;gap:8px;
+}
+.activity-log li{
+  padding:10px 12px;border-radius:10px;
+  background:#FAFAFC;border:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-2);line-height:1.5;
+}
+.activity-log li .al-time{
+  font-size:11px;color:var(--muted-2);
+  font-weight:700;letter-spacing:.3px;
+  display:block;margin-bottom:2px;
+}
+.activity-log li.ok{border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok)}
+.activity-log li.error{border-color:var(--danger-bd);background:var(--danger-bg);color:#B71C1C}
+
+/* Sidebar */
+.sidebar{position:sticky;top:80px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:960px){ .sidebar{position:static} }
+
+.side-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:20px;
+}
+.side-card h3{
+  font-size:12.5px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:14px;
+}
+
+/* Signed-in user details */
+.user-detail{
+  display:flex;align-items:center;gap:12px;
+}
+.user-detail .ud-avatar{
+  width:44px;height:44px;border-radius:50%;
+  background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;flex:0 0 auto;
+}
+.user-detail .ud-name{font-size:14px;font-weight:800;color:var(--ink)}
+.user-detail .ud-email{font-size:12.5px;color:var(--muted);word-break:break-all}
+
+/* Path hint */
+.path-hint{
+  font-family:'SF Mono',Menlo,Consolas,monospace;
+  font-size:11.5px;color:var(--muted);
+  background:#FAFAFC;padding:8px 10px;border-radius:8px;
+  border:1px dashed var(--line);
+  word-break:break-all;line-height:1.5;
+  margin-top:4px;
+}
+
+/* Firebase status pills */
+.fb-status{
+  display:flex;align-items:center;gap:8px;
+  font-size:12.5px;color:var(--muted);
+  padding:8px 0;border-bottom:1px solid var(--line-2);
+}
+.fb-status:last-child{border-bottom:0}
+.fb-status .fb-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--line);
+  flex:0 0 auto;
+}
+.fb-status .fb-dot.ok{background:var(--green)}
+.fb-status .fb-dot.warn{background:var(--warn)}
+.fb-status .fb-dot.error{background:var(--danger)}
+
+/* Setup callout */
+.setup-callout{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;border-radius:12px;
+  background:var(--warn-bg);border:1px solid var(--warn-bd);
+  font-size:13px;color:var(--warn);line-height:1.6;
+  margin-bottom:16px;
+}
+.setup-callout svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px;color:var(--warn)}
+.setup-callout strong{color:#7A4F00}
+.setup-callout code{
+  font-family:'SF Mono',Menlo,Consolas,monospace;
+  background:#fff;padding:1px 5px;border-radius:4px;font-size:12px;
+}
+
+/* Footer */
+.ftr{background:#1A1A1A;color:#9A9AA5;font-size:12.5px;padding:20px 0}
+.ftr-in{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+}
+
+/* Spinner */
+.spinner{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+.spinner.dark{
+  border-color:rgba(26,26,26,.2);
+  border-top-color:var(--ink);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+
+<body>
+
+<!-- ============ ADMIN HEADER ============ -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" alt="Jambojet">
+      <div class="brand-text">
+        <span class="bt-name">Admin</span>
+        <span class="bt-sub">Jambojet Demo</span>
+      </div>
+    </a>
+    <div class="hdr-actions">
+      <div class="hdr-user" id="hdrUser" style="display:none">
+        <span class="hu-avatar" id="hdrAvatar">A</span>
+        <span id="hdrEmail">—</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="signOutBtn" style="display:none">
+        Sign out
+      </button>
+      <a href="index.html" class="btn btn-ghost btn-sm">Back to site</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ SIGN-IN CARD ============ -->
+  <div class="signin-wrap" id="signinWrap">
+    <div class="signin-card">
+      <span class="sc-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm3 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
+        </svg>
+      </span>
+      <h1>Admin sign-in</h1>
+      <p>Sign in with your Firebase Auth account to manage prices, Paybill settings, and marketing campaigns.</p>
+
+      <div class="status-box error" id="signinStatus"></div>
+
+      <form id="signinForm" novalidate>
+        <div class="field" id="fieldEmail">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" autocomplete="username" placeholder="admin@example.com" required>
+          <div class="field-error" data-for="emailInput"></div>
+        </div>
+        <div class="field" id="fieldPw">
+          <label for="pwInput">Password</label>
+          <input id="pwInput" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          <div class="field-error" data-for="pwInput"></div>
+        </div>
+
+        <button type="submit" class="btn btn-rose btn-block btn-lg" id="signinBtn">
+          Sign in
+        </button>
+      </form>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.55">
+        <strong style="color:var(--ink)">First time?</strong>
+        Create an Email/Password user in your Firebase console → Authentication → Users → Add user.
+        Only authenticated users can write to Firestore.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN MAIN (hidden until signed in) ============ -->
+  <div class="admin-main" id="adminMain">
+
+    <div class="wrap page-head">
+      <h1>Admin portal</h1>
+      <p>Manage live prices, Paybill configuration, and marketing campaigns. All changes save directly to Firestore and update customer pages in real time.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="wrap">
+      <div class="admin-tabs" role="tablist">
+        <button class="admin-tab active" id="tabPricing" role="tab" aria-selected="true">Pricing</button>
+        <button class="admin-tab" id="tabPayment" role="tab" aria-selected="false">Payment config</button>
+        <button class="admin-tab" id="tabCampaign" role="tab" aria-selected="false">Marketing</button>
+      </div>
+    </div>
+
+    <!-- Main layout -->
+    <div class="wrap admin-wrap">
+
+      <!-- ====== LEFT: TAB PANELS ====== -->
+      <div>
+
+        <!-- ====== TAB: PRICING ====== -->
+        <div class="tab-panel show" id="panelPricing">
+
+          <div class="setup-callout" id="pricingCallout" style="display:none">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+            </svg>
+            <div>
+              <strong>Pricing document not found.</strong>
+              The Firestore document <code>artifacts/jambojet-clone-app/config/promo</code> does not exist yet.
+              Save the form below to create it.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="block-head">
+              <div>
+                <h2>Fare pricing</h2>
+                <p>These values drive the home page fares, offers page, and flight search baseline.</p>
+              </div>
+              <span class="tag outline">Live</span>
+            </div>
+
+            <form id="pricingForm" novalidate>
+              <div class="grid">
+                <div class="field">
+                  <label for="economyPrice">Economy price (KES)</label>
+                  <input id="economyPrice" type="number" min="500" max="50000" step="50" required>
+                  <div class="field-hint">Base fare per passenger, one-way.</div>
+                  <div class="field-error" data-for="economyPrice"></div>
+                </div>
+                <div class="field">
+                  <label for="businessPrice">Business price (KES)</label>
+                  <input id="businessPrice" type="number" min="1000" max="100000" step="50" required>
+                  <div class="field-hint">Base fare per passenger, one-way.</div>
+                  <div class="field-error" data-for="businessPrice"></div>
+                </div>
+                <div class="field field-full">
+                  <label for="advanceDays">Advance-booking days</label>
+                  <input id="advanceDays" type="number" min="0" max="90" step="1" required>
+                  <div class="field-hint">Minimum days before departure that qualify for the monthly offer.</div>
+                  <div class="field-error" data-for="advanceDays"></div>
+                </div>
+              </div>
+
+              <div class="save-bar">
+                <div class="sb-status" id="pricingStatus">
+                  <span class="sb-dot"></span>
+                  <span id="pricingStatusText">Ready</span>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn btn-ghost btn-sm" id="pricingReloadBtn">Reload from Firestore</button>
+                  <button type="submit" class="btn btn-rose btn-sm" id="pricingSaveBtn">Save to Firestore</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="block-head">
+              <div>
+                <h2>Document path</h2>
+                <p>Where these values are stored in Firestore.</p>
+              </div>
+            </div>
+            <div class="path-hint">artifacts / jambojet-clone-app / config / promo</div>
+          </div>
+
+        </div>
+
+        <!-- ====== TAB: PAYMENT ====== -->
+        <div class="tab-panel" id="panelPayment">
+
+          <div class="setup-callout" id="paymentCallout" style="display:none">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+            </svg>
+            <div>
+              <strong>Payment document not found.</strong>
+              The Firestore document <code>artifacts/jambojet-clone-app/config/payment</code> does not exist yet.
+              Save the form below to create it.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="block-head">
+              <div>
+                <h2>Paybill configuration</h2>
+                <p>These values are shown on the payment page's manual fallback panel after STK push fails.</p>
+              </div>
+              <span class="tag outline">Live</span>
+            </div>
+
+            <form id="paymentForm" novalidate>
+              <div class="grid">
+                <div class="field">
+                  <label for="paybillNumber">Business number</label>
+                  <input id="paybillNumber" type="text" inputmode="numeric" maxlength="10" required>
+                  <div class="field-hint">The Paybill or Till number customers pay to.</div>
+                  <div class="field-error" data-for="paybillNumber"></div>
+                </div>
+                <div class="field">
+                  <label for="paybillAccount">Account number</label>
+                  <input id="paybillAccount" type="text" maxlength="30" required>
+                  <div class="field-hint">The account / reference customers enter at payment.</div>
+                  <div class="field-error" data-for="paybillAccount"></div>
+                </div>
+                <div class="field field-full">
+                  <label for="paybillName">Paybill display name</label>
+                  <input id="paybillName" type="text" maxlength="40" required>
+                  <div class="field-hint">Shown under the Business number (e.g. "JAMBOJET").</div>
+                  <div class="field-error" data-for="paybillName"></div>
+                </div>
+              </div>
+
+              <div class="save-bar">
+                <div class="sb-status" id="paymentStatus">
+                  <span class="sb-dot"></span>
+                  <span id="paymentStatusText">Ready</span>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="btn btn-ghost btn-sm" id="paymentReloadBtn">Reload from Firestore</button>
+                  <button type="submit" class="btn btn-rose btn-sm" id="paymentSaveBtn">Save to Firestore</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="block-head">
+              <div>
+                <h2>Document path</h2>
+                <p>Where these values are stored in Firestore.</p>
+              </div>
+            </div>
+            <div class="path-hint">artifacts / jambojet-clone-app / config / payment</div>
+          </div>
+
+        </div>
+
+        <!-- ====== TAB: MARKETING ====== -->
+        <div class="tab-panel" id="panelCampaign">
+
+          <div class="card">
+            <div class="block-head">
+              <div>
+                <h2>Marketing campaign studio</h2>
+                <p>Compose an email and send it via EmailJS. Uses your existing template <code style="font-family:monospace">template_y0nstjf</code>.</p>
+              </div>
+            </div>
+
+            <form id="campaignForm" class="composer" novalidate>
+
+              <div class="recipient-box">
+                <div class="rb-field">
+                  <label for="campName">Recipient name</label>
+                  <input id="campName" type="text" placeholder="John Doe">
+                </div>
+                <div class="rb-field">
+                  <label for="campEmail">Recipient email</label>
+                  <input id="campEmail" type="email" placeholder="john@example.com">
+                </div>
+              </div>
+              <div class="field-hint" style="margin-top:6px">
+                Use these to test-send to a real inbox. Or click <strong>Send to admin</strong> to send to your own account.
+              </div>
+
+              <div class="composer-field">
+                <label for="campSubject">
+                  Subject line
+                  <span class="lbl-hint">Shown in the email client</span>
+                </label>
+                <input id="campSubject" type="text" placeholder="Fly to Mombasa this month from KES 4,500">
+              </div>
+
+              <div class="composer-field">
+                <label for="campMessage">
+                  Message body
+                  <span class="lbl-hint">Plain text; supports the variables below</span>
+                </label>
+                <textarea id="campMessage" placeholder="Hi {{name}},&#10;&#10;We have a great deal this month..."></textarea>
+                <div class="token-chips" id="tokenChips">
+                  <button type="button" class="token-chip" data-token="{{name}}">{{name}}</button>
+                  <button type="button" class="token-chip" data-token="{{email}}">{{email}}</button>
+                </div>
+                <div class="field-hint">
+                  Click a token to insert it into the message. EmailJS will substitute <code>{{name}}</code> and <code>{{email}}</code> per recipient.
+                </div>
+              </div>
+
+              <div class="send-row">
+                <button type="button" class="btn btn-ghost" id="campPreviewBtn">Preview</button>
+                <button type="button" class="btn btn-ghost" id="campSelfBtn">Send to my admin email</button>
+                <button type="submit" class="btn btn-rose" id="campSendBtn">Send campaign</button>
+              </div>
+
+              <div class="status-box" id="campStatus" style="margin-top:14px"></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="block-head">
+              <div>
+                <h2>Preview</h2>
+                <p>Click Preview to see the message exactly as the recipient will receive it.</p>
+              </div>
+            </div>
+            <div id="campPreviewBox" class="preview-card">
+              <p style="color:var(--muted);font-size:13px">No preview yet. Click <strong>Preview</strong> above.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ====== RIGHT: SIDEBAR ====== -->
+      <aside class="sidebar" aria-label="Admin sidebar">
+
+        <!-- Account -->
+        <div class="side-card">
+          <h3>Signed in as</h3>
+          <div class="user-detail">
+            <span class="ud-avatar" id="sideAvatar">A</span>
+            <div>
+              <div class="ud-name" id="sideDisplayName">—</div>
+              <div class="ud-email" id="sideEmail">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Firebase status -->
+        <div class="side-card">
+          <h3>Connection status</h3>
+          <div class="fb-status">
+            <span class="fb-dot" id="fbDotAuth"></span>
+            <span id="fbTextAuth">Firebase Auth: —</span>
+          </div>
+          <div class="fb-status">
+            <span class="fb-dot" id="fbDotPromo"></span>
+            <span id="fbTextPromo">Promo doc: —</span>
+          </div>
+          <div class="fb-status">
+            <span class="fb-dot" id="fbDotPayment"></span>
+            <span id="fbTextPayment">Payment doc: —</span>
+          </div>
+          <div class="fb-status">
+            <span class="fb-dot" id="fbDotEmail"></span>
+            <span id="fbTextEmail">EmailJS: —</span>
+          </div>
+        </div>
+
+        <!-- Live preview of pricing -->
+        <div class="side-card">
+          <h3>Live pricing preview</h3>
+          <div class="preview-card">
+            <div class="pv-row">
+              <span class="pv-label">Economy</span>
+              <span class="pv-value price" id="pvEco">—</span>
+            </div>
+            <div class="pv-row">
+              <span class="pv-label">Business</span>
+              <span class="pv-value price" id="pvBiz">—</span>
+            </div>
+            <div class="pv-row">
+              <span class="pv-label">Advance days</span>
+              <span class="pv-value" id="pvAdv">—</span>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
+            This preview reflects the values currently saved to Firestore. It updates as soon as a save succeeds.
+          </p>
+        </div>
+
+        <!-- Activity log -->
+        <div class="side-card">
+          <h3>Recent activity</h3>
+          <ul class="activity-log" id="activityLog">
+            <li>
+              <span class="al-time">—</span>
+              Actions you take will appear here.
+            </li>
+          </ul>
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ============ ADMIN FOOTER ============ -->
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span>© <span id="yr"></span> Jambojet Demo · Admin portal</span>
+    <span>Protected by Firebase Auth · writes restricted to authenticated users</span>
+  </div>
+</footer>
+
+<!-- ============ SHARED CONFIG ============ -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 4500,
+  businessPrice: 12000,
+  advanceDays: 7,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.delay = (ms) => new Promise((r) => setTimeout(r, ms));
+window.pad2 = (n) => String(n).padStart(2, "0");
+window.monthName = () =>
+  new Date().toLocaleString("en-US", { month: "long" });
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- ============ PAGE SCRIPT — admin.html (UI helpers) ============ -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Tabs ---------- */
+  var tabPricing = $("tabPricing");
+  var tabPayment = $("tabPayment");
+  var tabCampaign = $("tabCampaign");
+  var panelPricing = $("panelPricing");
+  var panelPayment = $("panelPayment");
+  var panelCampaign = $("panelCampaign");
+
+  function activateTab(tab, panel) {
+    [tabPricing, tabPayment, tabCampaign].forEach(function (t) {
+      t.classList.remove("active");
+      t.setAttribute("aria-selected", "false");
+    });
+    [panelPricing, panelPayment, panelCampaign].forEach(function (p) {
+      p.classList.remove("show");
+    });
+    tab.classList.add("active");
+    tab.setAttribute("aria-selected", "true");
+    panel.classList.add("show");
+  }
+  tabPricing.addEventListener("click", function () { activateTab(tabPricing, panelPricing); });
+  tabPayment.addEventListener("click", function () { activateTab(tabPayment, panelPayment); });
+  tabCampaign.addEventListener("click", function () { activateTab(tabCampaign, panelCampaign); });
+
+  /* ---------- 2. Status helpers ---------- */
+  function showBox(el, cls, html) {
+    el.className = "status-box " + cls + " show";
+    el.innerHTML =
+      (cls === "error" ?
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>' :
+      cls === "success" ?
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>' :
+      cls === "warn" ?
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>' :
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>'
+      ) +
+      "<div>" + html + "</div>";
+  }
+  function hideBox(el) {
+    el.className = "status-box";
+    el.innerHTML = "";
+  }
+
+  function setFieldError(fieldId, message) {
+    var input = $(fieldId);
+    if (input) {
+      var wrap = input.closest(".field");
+      if (wrap) wrap.classList.add("invalid");
+    }
+    var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
+    if (errEl) {
+      errEl.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>' +
+        '</svg>' +
+        '<span>' + message + '</span>';
+      errEl.classList.add("show");
+    }
+  }
+  function clearFieldError(fieldId) {
+    var input = $(fieldId);
+    if (input) {
+      var wrap = input.closest(".field");
+      if (wrap) wrap.classList.remove("invalid");
+    }
+    var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
+    if (errEl) {
+      errEl.innerHTML = "";
+      errEl.classList.remove("show");
+    }
+  }
+  function clearFieldErrors(formEl) {
+    formEl.querySelectorAll(".field.invalid").forEach(function (f) { f.classList.remove("invalid"); });
+    formEl.querySelectorAll(".field-error").forEach(function (e) {
+      e.innerHTML = ""; e.classList.remove("show");
+    });
+  }
+
+  /* ---------- 3. Activity log ---------- */
+  var logEl = $("activityLog");
+  function logActivity(message, kind) {
+    var now = new Date();
+    var time = now.toLocaleTimeString("en-US", {
+      hour: "2-digit", minute: "2-digit", second: "2-digit"
+    });
+    var li = document.createElement("li");
+    li.className = kind || "";
+    li.innerHTML = '<span class="al-time">' + time + '</span>' + message;
+    logEl.insertBefore(li, logEl.firstChild);
+    /* Keep last 20 entries */
+    while (logEl.children.length > 20) {
+      logEl.removeChild(logEl.lastChild);
+    }
+  }
+
+  /* ---------- 4. Firebase status pills ---------- */
+  function setFbStatus(which, state, text) {
+    var dot = $("fbDot" + which);
+    var txt = $("fbText" + which);
+    if (dot) dot.className = "fb-dot " + state;
+    if (txt) txt.textContent = text;
+  }
+  setFbStatus("Auth", "", "Firebase Auth: waiting");
+  setFbStatus("Promo", "", "Promo doc: waiting");
+  setFbStatus("Payment", "", "Payment doc: waiting");
+  setFbStatus("Email", "", "EmailJS: waiting");
+
+  /* ---------- 5. Save bar state ---------- */
+  function setSaveState(which, state, text) {
+    var dot = document.querySelector("#" + which + "Status .sb-dot");
+    var txt = $("" + which + "StatusText");
+    if (dot) dot.className = "sb-dot " + state;
+    if (txt) txt.textContent = text;
+  }
+
+  /* ---------- 6. Marketing token chips ---------- */
+  var campMessage = $("campMessage");
+  document.querySelectorAll(".token-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var token = chip.getAttribute("data-token");
+      var start = campMessage.selectionStart || 0;
+      var end = campMessage.selectionEnd || 0;
+      var before = campMessage.value.slice(0, start);
+      var after = campMessage.value.slice(end);
+      campMessage.value = before + token + after;
+      campMessage.focus();
+      var pos = start + token.length;
+      campMessage.setSelectionRange(pos, pos);
+    });
+  });
+
+  /* ---------- 7. Marketing preview ---------- */
+  $("campPreviewBtn").addEventListener("click", function () {
+    var name = $("campName").value.trim() || "Jane Doe";
+    var email = $("campEmail").value.trim() || "jane@example.com";
+    var subject = $("campSubject").value.trim() || "(no subject)";
+    var body = $("campMessage").value;
+
+    /* Substitute tokens */
+    var bodyPreview = body
+      .replace(/\{\{\s*name\s*\}\}/g, name)
+      .replace(/\{\{\s*email\s*\}\}/g, email);
+
+    var escaped = function (s) {
+      return s.replace(/[<>&]/g, function (c) {
+        return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c];
+      });
+    };
+
+    $("campPreviewBox").innerHTML =
+      '<div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)">' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:4px">To</div>' +
+        '<div style="font-weight:700;color:var(--ink)">' + escaped(name) + ' &lt;' + escaped(email) + '&gt;</div>' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:10px 0 4px">Subject</div>' +
+        '<div style="font-weight:700;color:var(--ink)">' + escaped(subject) + '</div>' +
+      '</div>' +
+      '<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.6;color:var(--ink-2)">' +
+        escaped(bodyPreview) +
+      '</div>';
+    logActivity("Preview updated.", "");
+  });
+
+  /* ---------- 8. "Send to my admin email" helper ---------- */
+  $("campSelfBtn").addEventListener("click", function () {
+    /* Prefill from the currently signed-in user (populated by module) */
+    if (window.__adminCurrentUser && window.__adminCurrentUser.email) {
+      $("campEmail").value = window.__adminCurrentUser.email;
+      $("campName").value = window.__adminCurrentUser.displayName ||
+                            (window.__adminCurrentUser.email.split("@")[0] || "Admin User");
+      logActivity("Filled recipient with admin email.", "");
+    } else {
+      logActivity("Sign in to use the admin email as recipient.", "error");
+    }
+  });
+
+  /* ---------- 9. Sign-in field error clearing ---------- */
+  ["emailInput", "pwInput"].forEach(function (id) {
+    $(id).addEventListener("input", function () { clearFieldError(id); });
+  });
+
+})();
+</script>
+
+<!-- ============ FIREBASE + EMAILJS — modular v11.6.1 ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* Helpers */
+function $(id) { return document.getElementById(id); }
+
+function pick(obj, keys, fallback) {
+  if (!obj) return fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var path = keys[i];
+    var val = path.split(".").reduce(function (o, k) {
+      return o && o[k] !== undefined && o[k] !== null ? o[k] : undefined;
+    }, obj);
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return fallback;
+}
+
+function setFieldError(fieldId, message) {
+  var input = $(fieldId);
+  if (input) {
+    var wrap = input.closest(".field");
+    if (wrap) wrap.classList.add("invalid");
+  }
+  var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
+  if (errEl) {
+    errEl.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>' +
+      '</svg>' +
+      '<span>' + message + '</span>';
+    errEl.classList.add("show");
+  }
+}
+function clearFieldError(fieldId) {
+  var input = $(fieldId);
+  if (input) {
+    var wrap = input.closest(".field");
+    if (wrap) wrap.classList.remove("invalid");
+  }
+  var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
+  if (errEl) { errEl.innerHTML = ""; errEl.classList.remove("show"); }
+}
+
+function showBox(el, cls, html) {
+  el.className = "status-box " + cls + " show";
+  el.innerHTML =
+    (cls === "error" ?
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>' :
+    cls === "success" ?
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>' :
+    cls === "warn" ?
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>' :
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>'
+    ) +
+    "<div>" + html + "</div>";
+}
+
+function logActivity(message, kind) {
+  var logEl = $("activityLog");
+  if (!logEl) return;
+  var now = new Date();
+  var time = now.toLocaleTimeString("en-US", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  });
+  var li = document.createElement("li");
+  if (kind) li.className = kind;
+  li.innerHTML = '<span class="al-time">' + time + '</span>' + message;
+  logEl.insertBefore(li, logEl.firstChild);
+  while (logEl.children.length > 20) logEl.removeChild(logEl.lastChild);
+}
+
+function setFbStatus(which, state, text) {
+  var dot = $("fbDot" + which);
+  var txt = $("fbText" + which);
+  if (dot) dot.className = "fb-dot " + state;
+  if (txt) txt.textContent = text;
+}
+
+function setSaveState(which, state, text) {
+  var dot = document.querySelector("#" + which + "Status .sb-dot");
+  var txt = $(which + "StatusText");
+  if (dot) dot.className = "sb-dot " + state;
+  if (txt) txt.textContent = text;
+}
+
+/* ---------- Firebase init ---------- */
+let app, auth, db;
+const APP_ID = window.JM.appId || "jambojet-clone-app";
+
+try {
+  app = initializeApp(window.JM.firebase);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  setFbStatus("Auth", "warn", "Firebase Auth: initialising");
+} catch (e) {
+  console.error("Firebase init failed:", e);
+  setFbStatus("Auth", "error", "Firebase Auth: failed");
+  setFbStatus("Promo", "error", "Promo doc: blocked");
+  setFbStatus("Payment", "error", "Payment doc: blocked");
+}
+
+/* ---------- EmailJS status ---------- */
+if (window.JM && window.JM.emailjs && window.JM.emailjs.publicKey &&
+    window.JM.emailjs.publicKey !== "PASTE_PUBLIC_KEY") {
+  setFbStatus("Email", "ok", "EmailJS: ready");
+} else {
+  setFbStatus("Email", "warn", "EmailJS: not configured");
+}
+
+/* ---------- EmailJS loader ---------- */
+let emailjsReady = null;
+function loadEmailJS() {
+  if (emailjsReady) return emailjsReady;
+  emailjsReady = new Promise(function (resolve, reject) {
+    if (typeof emailjs !== "undefined") {
+      try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+      resolve();
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
+    s.onload = function () {
+      try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+      resolve();
+    };
+    s.onerror = function () { reject(new Error("EmailJS SDK failed to load")); };
+    document.head.appendChild(s);
+  });
+  return emailjsReady;
+}
+
+/* ---------- Sign-in flow ---------- */
+const signinWrap = $("signinWrap");
+const adminMain = $("adminMain");
+const hdrUser = $("hdrUser");
+const hdrEmail = $("hdrEmail");
+const hdrAvatar = $("hdrAvatar");
+const signOutBtn = $("signOutBtn");
+
+function showSignedIn(user) {
+  window.__adminCurrentUser = {
+    uid: user.uid,
+    email: user.email,
+    displayName: user.displayName || null
+  };
+  signinWrap.style.display = "none";
+  adminMain.classList.add("show");
+  hdrUser.style.display = "flex";
+  signOutBtn.style.display = "";
+  hdrEmail.textContent = user.email || "—";
+  var initial = (user.email || "A").charAt(0).toUpperCase();
+  hdrAvatar.textContent = initial;
+  $("sideAvatar").textContent = initial;
+  $("sideDisplayName").textContent = user.displayName || user.email.split("@")[0] || "Admin";
+  $("sideEmail").textContent = user.email || "—";
+
+  setFbStatus("Auth", "ok", "Firebase Auth: signed in");
+  logActivity("Signed in as <strong>" + user.email + "</strong>.", "ok");
+
+  /* Subscribe to both config docs after sign-in */
+  subscribePricing();
+  subscribePayment();
+}
+
+function showSignedOut() {
+  window.__adminCurrentUser = null;
+  signinWrap.style.display = "";
+  adminMain.classList.remove("show");
+  hdrUser.style.display = "none";
+  signOutBtn.style.display = "none";
+  setFbStatus("Auth", "warn", "Firebase Auth: signed out");
+  setFbStatus("Promo", "", "Promo doc: waiting");
+  setFbStatus("Payment", "", "Payment doc: waiting");
+  /* Unsubscribe listeners */
+  if (unsubPricing) { unsubPricing(); unsubPricing = null; }
+  if (unsubPayment) { unsubPayment(); unsubPayment = null; }
+}
+
+if (auth) {
+  onAuthStateChanged(auth, function (user) {
+    if (user) showSignedIn(user);
+    else showSignedOut();
+  });
+}
+
+$("signinForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if (!auth) {
+    showBox($("signinStatus"), "error", "<strong>Firebase Auth is not initialised.</strong> Check the console.");
+    return;
+  }
+
+  var email = $("emailInput").value.trim();
+  var pw = $("pwInput").value;
+
+  var hasError = false;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setFieldError("emailInput", "Enter a valid email address.");
+    hasError = true;
+  } else clearFieldError("emailInput");
+
+  if (!pw || pw.length < 6) {
+    setFieldError("pwInput", "Password must be at least 6 characters.");
+    hasError = true;
+  } else clearFieldError("pwInput");
+
+  if (hasError) return;
+
+  var btn = $("signinBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Signing in…';
+  var statusEl = $("signinStatus");
+  statusEl.className = "status-box";
+
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+    /* onAuthStateChanged handles the UI transition */
+  } catch (err) {
+    var message = "Sign-in failed.";
+    if (err.code === "auth/user-not-found") message = "No account found for that email.";
+    else if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") message = "Incorrect password.";
+    else if (err.code === "auth/invalid-email") message = "Invalid email address.";
+    else if (err.code === "auth/too-many-requests") message = "Too many attempts. Try again in a few minutes.";
+    else if (err.code === "auth/network-request-failed") message = "Network error. Check your connection.";
+    showBox(statusEl, "error", "<strong>" + message + "</strong><br>" + (err.message || ""));
+    logActivity("Sign-in failed: " + message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Sign in";
+  }
+});
+
+signOutBtn.addEventListener("click", async function () {
+  if (!auth) return;
+  try {
+    await signOut(auth);
+    logActivity("Signed out.", "");
+  } catch (e) {
+    logActivity("Sign-out failed: " + (e.message || e), "error");
+  }
+});
+
+/* ---------- Pricing config ---------- */
+let unsubPricing = null;
+let pricingDocExists = false;
+
+function subscribePricing() {
+  if (!db) return;
+  setFbStatus("Promo", "warn", "Promo doc: loading");
+  unsubPricing = onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "promo"),
+    (snap) => {
+      pricingDocExists = snap.exists();
+      $("pricingCallout").style.display = pricingDocExists ? "none" : "flex";
+      var d = snap.data() || {};
+
+      var eco = pick(d, ["economyPrice","economy_price","price_economy","economyFare","priceEconomy","economy.fare","economy.price","fares.economy","prices.economy"], null);
+      var biz = pick(d, ["businessPrice","business_price","price_business","businessFare","priceBusiness","business.fare","business.price","fares.business","prices.business"], null);
+      var adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days","advanceBookingDays","advance_booking_days","daysInAdvance","days_in_advance","offer.advanceDays"], null);
+
+      /* Fill inputs only if the user isn't mid-edit (avoid clobbering typing).
+         We check the active element to be friendly. */
+      var active = document.activeElement;
+      if (active !== $("economyPrice"))  $("economyPrice").value  = eco !== null ? eco : (window.DEFAULTS.economyPrice || 4500);
+      if (active !== $("businessPrice")) $("businessPrice").value = biz !== null ? biz : (window.DEFAULTS.businessPrice || 12000);
+      if (active !== $("advanceDays"))   $("advanceDays").value   = adv !== null ? adv : (window.DEFAULTS.advanceDays || 7);
+
+      /* Live sidebar preview */
+      $("pvEco").textContent = "KES " + Number(eco !== null ? eco : window.DEFAULTS.economyPrice).toLocaleString();
+      $("pvBiz").textContent = "KES " + Number(biz !== null ? biz : window.DEFAULTS.businessPrice).toLocaleString();
+      $("pvAdv").textContent = (adv !== null ? adv : window.DEFAULTS.advanceDays) + " day" + ((adv !== null ? adv : window.DEFAULTS.advanceDays) === 1 ? "" : "s");
+
+      setFbStatus("Promo", pricingDocExists ? "ok" : "warn", pricingDocExists ? "Promo doc: synced" : "Promo doc: not created yet");
+      setSaveState("pricing", "saved", pricingDocExists ? "Synced from Firestore" : "Not created yet — fill and save");
+    },
+    (err) => {
+      console.warn("Promo listener error:", err);
+      setFbStatus("Promo", "error", "Promo doc: error");
+      setSaveState("pricing", "", "Could not load from Firestore");
+      logActivity("Promo config listener error: " + (err.message || err), "error");
+    }
+  );
+}
+
+/* Pricing form submit */
+$("pricingForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if (!db) {
+    logActivity("Cannot save: Firestore not initialised.", "error");
+    return;
+  }
+  if (!window.__adminCurrentUser) {
+    logActivity("Cannot save: not signed in.", "error");
+    return;
+  }
+
+  var eco = Number($("economyPrice").value);
+  var biz = Number($("businessPrice").value);
+  var adv = Number($("advanceDays").value);
+  var errors = false;
+
+  if (!eco || eco < 500 || eco > 50000) {
+    setFieldError("economyPrice", "Enter a value between 500 and 50,000.");
+    errors = true;
+  } else clearFieldError("economyPrice");
+
+  if (!biz || biz < 1000 || biz > 100000) {
+    setFieldError("businessPrice", "Enter a value between 1,000 and 100,000.");
+    errors = true;
+  } else clearFieldError("businessPrice");
+
+  if (isNaN(adv) || adv < 0 || adv > 90) {
+    setFieldError("advanceDays", "Enter a whole number between 0 and 90.");
+    errors = true;
+  } else clearFieldError("advanceDays");
+
+  if (errors) return;
+
+  var btn = $("pricingSaveBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  setSaveState("pricing", "saving", "Saving to Firestore…");
+
+  try {
+    await setDoc(
+      doc(db, "artifacts", APP_ID, "config", "promo"),
+      {
+        economyPrice: eco,
+        businessPrice: biz,
+        advanceDays: adv,
+        updatedAt: serverTimestamp(),
+        updatedBy: window.__adminCurrentUser.email || window.__adminCurrentUser.uid
+      },
+      { merge: true }
+    );
+    setSaveState("pricing", "saved", "Saved");
+    logActivity("Saved promo config: economy " + eco + ", business " + biz + ", advance " + adv + "d.", "ok");
+  } catch (err) {
+    setSaveState("pricing", "", "Save failed");
+    logActivity("Promo save failed: " + (err.message || err), "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save to Firestore";
+  }
+});
+
+$("pricingReloadBtn").addEventListener("click", async function () {
+  if (!db) return;
+  setSaveState("pricing", "saving", "Loading…");
+  try {
+    var snap = await getDoc(doc(db, "artifacts", APP_ID, "config", "promo"));
+    if (!snap.exists()) {
+      setSaveState("pricing", "", "Document does not exist yet");
+      logActivity("Reload: promo document not found.", "error");
+      return;
+    }
+    /* onSnapshot will fire and fill the fields */
+    setSaveState("pricing", "saved", "Reloaded");
+    logActivity("Reloaded promo config from Firestore.", "");
+  } catch (err) {
+    setSaveState("pricing", "", "Reload failed");
+    logActivity("Promo reload failed: " + (err.message || err), "error");
+  }
+});
+
+/* ---------- Payment config ---------- */
+let unsubPayment = null;
+let paymentDocExists = false;
+
+function subscribePayment() {
+  if (!db) return;
+  setFbStatus("Payment", "warn", "Payment doc: loading");
+  unsubPayment = onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "payment"),
+    (snap) => {
+      paymentDocExists = snap.exists();
+      $("paymentCallout").style.display = paymentDocExists ? "none" : "flex";
+      var d = snap.data() || {};
+
+      var pb = pick(d, ["paybill","paybillNumber","paybill_number","businessNo","business_no","businessNumber","business_number","till","tillNumber","till_number","shortcode","shortCode"], null);
+      var ac = pick(d, ["account","accountNumber","account_number","accountNo","account_no","accountRef","account_ref"], null);
+      var pn = pick(d, ["paybillName","paybill_name","businessName","business_name","name","label","companyName","company_name"], null);
+
+      var active = document.activeElement;
+      if (active !== $("paybillNumber"))  $("paybillNumber").value  = pb !== null ? pb : (window.DEFAULTS.paybill || "");
+      if (active !== $("paybillAccount")) $("paybillAccount").value = ac !== null ? ac : (window.DEFAULTS.account || "");
+      if (active !== $("paybillName"))    $("paybillName").value    = pn !== null ? pn : (window.DEFAULTS.paybillName || "");
+
+      setFbStatus("Payment", paymentDocExists ? "ok" : "warn", paymentDocExists ? "Payment doc: synced" : "Payment doc: not created yet");
+      setSaveState("payment", "saved", paymentDocExists ? "Synced from Firestore" : "Not created yet — fill and save");
+    },
+    (err) => {
+      console.warn("Payment listener error:", err);
+      setFbStatus("Payment", "error", "Payment doc: error");
+      setSaveState("payment", "", "Could not load from Firestore");
+      logActivity("Payment config listener error: " + (err.message || err), "error");
+    }
+  );
+}
+
+$("paymentForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  if (!db) { logActivity("Cannot save: Firestore not initialised.", "error"); return; }
+  if (!window.__adminCurrentUser) { logActivity("Cannot save: not signed in.", "error"); return; }
+
+  var pb = $("paybillNumber").value.trim();
+  var ac = $("paybillAccount").value.trim();
+  var pn = $("paybillName").value.trim();
+  var errors = false;
+
+  if (!pb || !/^[0-9]{4,10}$/.test(pb)) {
+    setFieldError("paybillNumber", "Enter the business number (4–10 digits).");
+    errors = true;
+  } else clearFieldError("paybillNumber");
+
+  if (!ac || ac.length < 3) {
+    setFieldError("paybillAccount", "Enter the account number (minimum 3 characters).");
+    errors = true;
+  } else clearFieldError("paybillAccount");
+
+  if (!pn || pn.length < 2) {
+    setFieldError("paybillName", "Enter a display name (minimum 2 characters).");
+    errors = true;
+  } else clearFieldError("paybillName");
+
+  if (errors) return;
+
+  var btn = $("paymentSaveBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Saving…';
+  setSaveState("payment", "saving", "Saving to Firestore…");
+
+  try {
+    await setDoc(
+      doc(db, "artifacts", APP_ID, "config", "payment"),
+      {
+        paybill: pb,
+        account: ac,
+        paybillName: pn,
+        updatedAt: serverTimestamp(),
+        updatedBy: window.__adminCurrentUser.email || window.__adminCurrentUser.uid
+      },
+      { merge: true }
+    );
+    setSaveState("payment", "saved", "Saved");
+    logActivity("Saved payment config: " + pn + " · " + pb + " · " + ac + ".", "ok");
+  } catch (err) {
+    setSaveState("payment", "", "Save failed");
+    logActivity("Payment save failed: " + (err.message || err), "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save to Firestore";
+  }
+});
+
+$("paymentReloadBtn").addEventListener("click", async function () {
+  if (!db) return;
+  setSaveState("payment", "saving", "Loading…");
+  try {
+    var snap = await getDoc(doc(db, "artifacts", APP_ID, "config", "payment"));
+    if (!snap.exists()) {
+      setSaveState("payment", "", "Document does not exist yet");
+      logActivity("Reload: payment document not found.", "error");
+      return;
+    }
+    setSaveState("payment", "saved", "Reloaded");
+    logActivity("Reloaded payment config from Firestore.", "");
+  } catch (err) {
+    setSaveState("payment", "", "Reload failed");
+    logActivity("Payment reload failed: " + (err.message || err), "error");
+  }
+});
+
+/* ---------- Marketing campaign ---------- */
+$("campaignForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  var name = $("campName").value.trim();
+  var email = $("campEmail").value.trim();
+  var subject = $("campSubject").value.trim();
+  var message = $("campMessage").value;
+  var status = $("campStatus");
+  var btn = $("campSendBtn");
+
+  var errors = false;
+  if (!name) {
+    setFieldError("campName", "Enter a recipient name.");
+    errors = true;
+  } else clearFieldError("campName");
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setFieldError("campEmail", "Enter a valid recipient email.");
+    errors = true;
+  } else clearFieldError("campEmail");
+
+  if (!subject) {
+    setFieldError("campSubject", "Enter a subject line.");
+    errors = true;
+  } else clearFieldError("campSubject");
+
+  if (!message || message.length < 20) {
+    setFieldError("campMessage", "Write a message (minimum 20 characters).");
+    errors = true;
+  } else clearFieldError("campMessage");
+
+  if (errors) {
+    showBox(status, "error", "<strong>Please fix the highlighted fields.</strong>");
+    return;
+  }
+
+  if (!window.JM || !window.JM.emailjs || !window.JM.emailjs.publicKey ||
+      window.JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") {
+    showBox(status, "error", "<strong>EmailJS is not configured.</strong> Add your keys to <code>window.JM.emailjs</code>.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Sending…';
+  showBox(status, "info", "Sending campaign via EmailJS…");
+
+  try {
+    await loadEmailJS();
+
+    /* Per the marketing template, the variables are:
+       {{name}}, {{email}}, {{message}}.
+       We also pass booking_ref, to_name, passenger_details, total_paid
+       for compatibility with the same template used in the consumer flow. */
+    var templateParams = {
+      subject: subject,
+      to_name: name,
+      email: email,
+      name: name,
+      message: message,
+      booking_ref: "CAMPAIGN",
+      passenger_details: "N/A",
+      total_paid: "N/A"
+    };
+
+    await emailjs.send(
+      window.JM.emailjs.serviceId,
+      window.JM.emailjs.templateId,
+      templateParams
+    );
+
+    showBox(status, "success",
+      "<strong>Campaign sent.</strong> Check " + email + " for the message.");
+    logActivity("Campaign sent to <strong>" + name + "</strong> &lt;" + email + "&gt;.", "ok");
+
+  } catch (err) {
+    var errText = err && (err.text || err.message) ? (err.text || err.message) : "Unknown error";
+    showBox(status, "error", "<strong>Send failed.</strong><br>" + errText);
+    logActivity("Campaign send failed: " + errText, "error");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send campaign";
+  }
+});
+
+/* ---------- Field error clearing ---------- */
+["economyPrice","businessPrice","advanceDays",
+ "paybillNumber","paybillAccount","paybillName",
+ "campName","campEmail","campSubject","campMessage"
+].forEach(function (id) {
+  var el = $(id);
+  if (el) el.addEventListener("input", function () { clearFieldError(id); });
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment | Jambojet</title>
+<meta name="description" content="Pay for your Jambojet booking via M-Pesa or card.">
+<meta name="theme-color" content="#E20077">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · payment.html
+   Payment (M-Pesa STK sim / Card fail / Manual Paybill / 2h hold)
+   Standalone — only logo + favicon as images
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F7F7FA; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --warn:#B36A00; --warn-bg:#FFF7DB; --warn-bd:#FFDD03;
+  --r-sm:8px; --r:14px; --r-lg:20px; --r-xl:28px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.05);
+  --sh:0 6px 20px rgba(26,26,26,.06);
+  --sh-lg:0 24px 60px rgba(26,26,26,.14);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--pill);font-weight:700;font-size:15px;
+  transition:transform .16s var(--ease),filter .16s var(--ease),box-shadow .16s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.28)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-ghost{border:2px solid var(--rose);color:var(--rose);padding:10px 22px}
+.btn-ghost:hover{background:var(--rose);color:#fff}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-sm{padding:9px 18px;font-size:14px}
+.btn-lg{padding:15px 30px;font-size:16px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+
+/* Header */
+.hdr{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+.brand{flex:0 0 auto}
+.brand img{height:30px;width:auto}
+.nav{display:flex;align-items:center;gap:28px;font-size:14.5px;font-weight:600}
+.nav a{color:var(--ink-2);position:relative;padding:6px 0;transition:color .15s var(--ease)}
+.nav a:hover{color:var(--rose)}
+.nav a[aria-current="page"]{color:var(--rose)}
+.nav a[aria-current="page"]::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+  background:var(--rose);border-radius:2px;
+}
+.hdr-actions{display:flex;align-items:center;gap:12px}
+.burger{display:none;padding:8px;border-radius:var(--r-sm);color:var(--ink)}
+@media (max-width:940px){
+  .nav{
+    position:absolute;top:72px;left:0;right:0;
+    flex-direction:column;align-items:stretch;gap:0;
+    background:#fff;border-bottom:1px solid var(--line);
+    padding:8px 20px 16px;display:none;
+    box-shadow:0 12px 24px rgba(26,26,26,.08);
+  }
+  .nav.open{display:flex}
+  .nav a{padding:12px 4px;border-bottom:1px solid var(--line-2)}
+  .nav a:last-child{border-bottom:0}
+  .nav a[aria-current="page"]::after{display:none}
+  .burger{display:inline-flex}
+}
+@media (max-width:520px){ .hdr-actions .btn{display:none} }
+
+/* Progress */
+.progress{background:#fff;border-bottom:1px solid var(--line);padding:14px 0}
+.progress-in{
+  display:flex;align-items:center;gap:12px;
+  font-size:13px;color:var(--muted);overflow-x:auto;scrollbar-width:none;
+}
+.progress-in::-webkit-scrollbar{display:none}
+.pstep{display:flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto}
+.pstep-num{
+  width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--line-2);color:var(--muted-2);font-size:11px;font-weight:800;
+}
+.pstep.done .pstep-num{background:var(--green);color:#fff}
+.pstep.active .pstep-num{background:var(--rose);color:#fff}
+.pstep.active{color:var(--ink);font-weight:700}
+.pstep-sep{width:20px;height:1px;background:var(--line);flex:0 0 auto}
+
+/* Summary bar */
+.summary{background:#fff;border-bottom:1px solid var(--line);padding:20px 0}
+.summary-in{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.summary-route{display:flex;align-items:center;gap:16px;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.summary-route .code{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:6px 12px;border-radius:8px;background:var(--line-2);
+  font-size:15px;font-weight:800;
+}
+.summary-route .arrow{width:24px;height:24px;color:var(--rose);flex:0 0 auto}
+.summary-meta{display:flex;align-items:center;gap:18px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.summary-meta strong{color:var(--ink);font-weight:700}
+.summary-edit{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--rose)}
+.summary-edit:hover{text-decoration:underline}
+.summary-edit svg{width:14px;height:14px}
+
+/* Layout */
+.results-wrap{
+  display:grid;grid-template-columns:1fr 320px;
+  gap:24px;padding:32px 0 56px;align-items:start;
+}
+@media (max-width:900px){ .results-wrap{grid-template-columns:1fr;gap:20px} }
+
+/* Card */
+.card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:22px;
+  box-shadow:var(--sh-sm);
+}
+.card + .card{margin-top:16px}
+
+.block-head{margin-bottom:14px}
+.block-head h2{font-size:16px;font-weight:800}
+.block-head p{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* Amount block */
+.amount-card{
+  text-align:center;padding:24px;
+  background:linear-gradient(135deg,#FFF8FC 0%,#FFF0F8 100%);
+  border:1px solid #FFD6EB;border-radius:var(--r-lg);
+  margin-bottom:20px;
+}
+.amount-card .amount-label{
+  font-size:12px;font-weight:800;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--muted);
+}
+.amount-card .amount-value{
+  font-size:40px;font-weight:800;letter-spacing:-.02em;
+  color:var(--rose);line-height:1.1;margin-top:6px;
+}
+.amount-card .amount-detail{
+  font-size:13px;color:var(--muted);margin-top:8px;
+}
+
+/* Payment method tabs */
+.pm-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-bottom:20px;
+}
+.pm-tab{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;border:1.5px solid var(--line);
+  border-radius:12px;background:#fff;cursor:pointer;
+  transition:border-color .15s var(--ease),background .15s var(--ease),box-shadow .15s var(--ease);
+}
+.pm-tab:hover{border-color:var(--rose-lt);background:#FFF8FC}
+.pm-tab.active{
+  border-color:var(--rose);background:#FFF8FC;
+  box-shadow:0 4px 14px rgba(226,0,119,.1);
+}
+.pm-tab .pm-ico{
+  width:38px;height:38px;border-radius:10px;flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(226,0,119,.08);color:var(--rose);
+}
+.pm-tab .pm-ico svg{width:20px;height:20px}
+.pm-tab.card .pm-ico{background:rgba(30,136,229,.1);color:#1E88E5}
+.pm-tab .pm-title{font-size:14.5px;font-weight:800;line-height:1.2}
+.pm-tab .pm-desc{font-size:12px;color:var(--muted);margin-top:2px}
+@media (max-width:520px){ .pm-tabs{grid-template-columns:1fr} }
+
+/* Payment panels */
+.pm-panel{display:none}
+.pm-panel.show{display:block}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);padding-left:2px;
+}
+.field input,.field select{
+  padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;font-size:15px;width:100%;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
+}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
+}
+.field.invalid input{border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1)}
+.field-hint{font-size:12px;color:var(--muted);line-height:1.45;padding-left:2px}
+.field-error{
+  font-size:12px;color:var(--danger);font-weight:600;line-height:1.45;
+  display:none;align-items:flex-start;gap:5px;padding-left:2px;
+}
+.field-error.show{display:flex}
+.field-error svg{width:13px;height:13px;flex:0 0 auto;margin-top:2px}
+
+/* Status box under STK */
+.status-box{
+  padding:14px 16px;border-radius:12px;
+  font-size:13.5px;line-height:1.5;display:none;align-items:flex-start;gap:10px;
+}
+.status-box.show{display:flex}
+.status-box svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+.status-box.info{background:#EBF5FF;border:1px solid #B3DAFF;color:#0D47A1}
+.status-box.info svg{color:#1E88E5}
+.status-box.success{background:#E8F5E9;border:1px solid #C8E6C9;color:#1B5E20}
+.status-box.success svg{color:var(--green)}
+.status-box.error{background:var(--danger-bg);border:1px solid var(--danger-bd);color:#B71C1C}
+.status-box.error svg{color:var(--danger)}
+.status-box.warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn)}
+.status-box.warn svg{color:var(--warn)}
+
+/* Spinner inside button */
+.spinner{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Manual paybill panel */
+.manual-panel{
+  margin-top:22px;padding-top:22px;
+  border-top:1px solid var(--line);
+  display:none;
+}
+.manual-panel.show{display:block}
+
+.manual-header{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.manual-header .tag{
+  display:inline-block;padding:5px 12px;border-radius:var(--pill);
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  background:var(--yellow);color:var(--ink);
+}
+.manual-header h2{font-size:18px;font-weight:800}
+
+.manual-intro{font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.55}
+
+.pb-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;
+}
+@media (max-width:520px){ .pb-grid{grid-template-columns:1fr} }
+
+.pb-card{
+  padding:16px;border:1px solid var(--line);border-radius:12px;
+  background:#FAFAFC;
+}
+.pb-card .pb-label{
+  font-size:11.5px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.pb-card .copy-btn{
+  font-size:11px;font-weight:700;color:var(--rose);
+  padding:2px 8px;border-radius:6px;background:#fff;border:1px solid #FFD6EB;
+  text-transform:uppercase;letter-spacing:.3px;
+  transition:background .15s var(--ease);
+}
+.pb-card .copy-btn:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+.pb-card .pb-value{
+  font-size:22px;font-weight:800;letter-spacing:-.01em;
+  font-family:'SF Mono',Menlo,Consolas,monospace;
+  margin-top:6px;color:var(--ink);
+}
+.pb-card .pb-note{
+  font-size:12px;color:var(--muted);margin-top:4px;
+}
+
+.pb-instructions{
+  padding:14px 16px;border-radius:12px;
+  background:#FFF8FC;border:1px solid #FFD6EB;
+  font-size:13.5px;color:var(--ink-2);line-height:1.6;
+  margin-bottom:16px;
+}
+.pb-instructions strong{color:var(--rose)}
+.pb-instructions ol{margin-left:20px;padding-top:6px}
+.pb-instructions ol li{padding:2px 0}
+
+/* Countdown */
+.countdown-box{
+  padding:16px 18px;border-radius:12px;
+  background:var(--warn-bg);border:1px solid var(--warn-bd);
+  text-align:center;
+  margin-bottom:18px;
+}
+.countdown-box .cd-label{
+  font-size:12px;font-weight:800;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--warn);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  margin-bottom:6px;
+}
+.countdown-box .cd-value{
+  font-family:'SF Mono',Menlo,Consolas,monospace;
+  font-size:34px;font-weight:800;letter-spacing:.02em;
+  color:var(--warn);line-height:1;
+}
+.countdown-box .cd-note{
+  font-size:12px;color:var(--warn);margin-top:8px;
+}
+.countdown-box.expired{
+  background:var(--danger-bg);border-color:var(--danger-bd);
+}
+.countdown-box.expired .cd-label,
+.countdown-box.expired .cd-value,
+.countdown-box.expired .cd-note{color:var(--danger)}
+
+/* Success block on 3rd validate */
+.success-block{
+  display:none;padding:22px;border-radius:var(--r-lg);
+  background:linear-gradient(135deg,#F1F8E9 0%,#E8F5E9 100%);
+  border:1px solid #C8E6C9;text-align:center;
+}
+.success-block.show{display:block}
+.success-block .sb-ico{
+  width:56px;height:56px;margin:0 auto 12px;border-radius:50%;
+  background:var(--green);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 20px rgba(166,206,0,.35);
+}
+.success-block .sb-ico svg{width:28px;height:28px}
+.success-block h3{font-size:18px;font-weight:800;color:#1B5E20;margin-bottom:6px}
+.success-block p{font-size:13.5px;color:#2E7D32;line-height:1.55;margin-bottom:14px}
+
+/* Validation attempts indicator */
+.attempts-box{
+  margin-top:16px;padding:12px 14px;border-radius:10px;
+  background:#FAFAFC;border:1px solid var(--line);
+  font-size:13px;color:var(--muted);text-align:center;
+}
+.attempts-box strong{color:var(--ink)}
+.attempts-box .attempt-dots{
+  display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle;
+}
+.attempts-box .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--line);
+}
+.attempts-box .dot.used{background:var(--danger)}
+.attempts-box .dot.current{background:var(--warn)}
+.attempts-box .dot.success{background:var(--green)}
+
+/* Actions */
+.form-actions{
+  display:flex;justify-content:space-between;gap:12px;
+  margin-top:24px;flex-wrap:wrap;
+}
+@media (max-width:520px){
+  .form-actions{flex-direction:column-reverse}
+  .form-actions .btn{width:100%}
+}
+
+/* Sidebar */
+.sidebar{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:900px){ .sidebar{position:static} }
+.side-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:22px;
+}
+.side-card h3{
+  font-size:13px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:16px;
+}
+.side-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;font-size:14px;border-bottom:1px solid var(--line-2);
+}
+.side-row:last-child{border-bottom:0;padding-bottom:0}
+.side-row span{color:var(--muted)}
+.side-row strong{font-weight:700}
+.side-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:16px;margin-top:8px;border-top:2px solid var(--line);
+  font-size:15px;font-weight:800;
+}
+.side-total .amount{font-size:22px;font-weight:800;color:var(--rose)}
+
+.flight-summary{font-size:13px}
+.fs-route{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:14px}
+.fs-route svg{width:14px;height:14px;color:var(--rose)}
+.fs-times{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+  padding:14px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+}
+.fs-times > div{display:flex;flex-direction:column;text-align:center}
+.fs-times strong{font-size:18px;font-weight:800;line-height:1}
+.fs-times span{
+  font-size:11px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;margin-top:3px;
+}
+.fs-arrow{color:var(--rose);font-weight:800}
+
+/* Continue block */
+.continue-block{display:flex;flex-direction:column;gap:8px}
+.continue-hint{
+  font-size:12px;color:var(--muted);text-align:center;line-height:1.4;
+}
+
+/* Footer */
+.ftr{background:var(--ink);color:#C9C9D0;font-size:14px;padding:52px 0 24px}
+.ftr-top{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;
+  padding-bottom:36px;border-bottom:1px solid #2A2A30;
+}
+.ftr-logo{height:28px;width:auto;margin-bottom:14px}
+.ftr-brand p{color:#9A9AA5;font-size:13.5px;line-height:1.6;max-width:280px}
+.ftr h4{color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
+.ftr ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ftr ul a{color:#C9C9D0;font-size:13.5px}
+.ftr ul a:hover{color:#fff}
+.ftr-bot{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding-top:20px;font-size:12.5px;color:#6B6B75;
+}
+@media (max-width:820px){ .ftr-top{grid-template-columns:1fr 1fr;gap:26px} }
+@media (max-width:420px){ .ftr-top{grid-template-columns:1fr} }
+</style>
+</head>
+
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html" aria-label="Jambojet home">
+      <img src="assets/logo.svg" alt="Jambojet" width="160" height="30">
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="index.html">Book</a>
+      <a href="flights.html">Flights</a>
+      <a href="offers.html">Offers</a>
+      <a href="manage.html">Manage Booking</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="hdr-actions">
+      <a class="btn btn-rose btn-sm" href="index.html#search">Book Now</a>
+      <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PROGRESS ============ -->
+  <div class="progress">
+    <div class="wrap progress-in" aria-label="Booking progress">
+      <div class="pstep done"><span class="pstep-num">1</span>Search</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep done"><span class="pstep-num">2</span>Select flight</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep done"><span class="pstep-num">3</span>Passengers</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep done"><span class="pstep-num">4</span>Add-ons</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep active"><span class="pstep-num">5</span>Payment</div>
+    </div>
+  </div>
+
+  <!-- ============ SUMMARY BAR ============ -->
+  <section class="summary">
+    <div class="wrap summary-in">
+      <div class="summary-route">
+        <span class="code" id="sumFrom">—</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5l7 7-7 7V5z"/>
+        </svg>
+        <span class="code" id="sumTo">—</span>
+      </div>
+      <div class="summary-meta">
+        <span><strong id="sumDate">—</strong></span>
+        <span>departs <strong id="sumFlight">—</strong></span>
+        <span><strong id="sumPax">—</strong> passenger(s)</span>
+      </div>
+      <a class="summary-edit" href="addons.html">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
+        Edit add-ons
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ MAIN LAYOUT ============ -->
+  <div class="wrap results-wrap">
+
+    <!-- ====== PAYMENT COLUMN ====== -->
+    <div>
+
+      <!-- Amount -->
+      <div class="amount-card">
+        <div class="amount-label">Amount due</div>
+        <div class="amount-value">KES <span id="amountValue">—</span></div>
+        <div class="amount-detail" id="amountDetail">—</div>
+      </div>
+
+      <!-- Payment method tabs -->
+      <div class="pm-tabs" role="tablist" aria-label="Payment method">
+        <button type="button" class="pm-tab active" id="tabMpesa" role="tab" aria-selected="true">
+          <span class="pm-ico">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5 3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+            </svg>
+          </span>
+          <div>
+            <div class="pm-title">M-Pesa</div>
+            <div class="pm-desc">STK push or Paybill</div>
+          </div>
+        </button>
+
+        <button type="button" class="pm-tab card" id="tabCard" role="tab" aria-selected="false">
+          <span class="pm-ico">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+            </svg>
+          </span>
+          <div>
+            <div class="pm-title">Card</div>
+            <div class="pm-desc">Debit / Credit card</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- M-PESA PANEL -->
+      <div class="card">
+        <div class="pm-panel show" id="panelMpesa">
+          <div class="block-head">
+            <h2>Pay with M-Pesa</h2>
+            <p>Enter the M-Pesa phone number to receive an STK push.</p>
+          </div>
+
+          <div class="field" id="fieldPhone">
+            <label for="mpesaPhone">M-Pesa phone number</label>
+            <input id="mpesaPhone" type="tel" inputmode="tel" placeholder="07XX XXX XXX" autocomplete="tel">
+            <div class="field-hint">Kenyan number starting with 07 or 01.</div>
+            <div class="field-error" data-for="mpesaPhone"></div>
+          </div>
+
+          <button type="button" class="btn btn-rose btn-block" id="stkBtn">
+            Send STK push
+          </button>
+
+          <div class="status-box info" id="stkStatus" style="margin-top:14px"></div>
+
+          <!-- Manual Paybill fallback (hidden until STK fails) -->
+          <div class="manual-panel" id="manualPanel">
+            <div class="manual-header">
+              <span class="tag">Booking on hold</span>
+              <h2>Pay manually via Paybill</h2>
+            </div>
+
+            <p class="manual-intro" id="manualIntro">
+              The STK push did not complete. Your booking is now <strong>on hold</strong>
+              and waiting for payment confirmation. Complete the payment using the
+              Paybill details below.
+            </p>
+
+            <div class="pb-grid">
+              <div class="pb-card">
+                <div class="pb-label">
+                  <span>Business no.</span>
+                  <button type="button" class="copy-btn" data-copy="paybillNo">Copy</button>
+                </div>
+                <div class="pb-value" id="paybillNo">—</div>
+                <div class="pb-note" id="paybillName">—</div>
+              </div>
+              <div class="pb-card">
+                <div class="pb-label">
+                  <span>Account no.</span>
+                  <button type="button" class="copy-btn" data-copy="paybillAcc">Copy</button>
+                </div>
+                <div class="pb-value" id="paybillAcc">—</div>
+                <div class="pb-note" id="paybillAmt">—</div>
+              </div>
+            </div>
+
+            <div class="pb-instructions">
+              <strong>How to pay:</strong>
+              <ol>
+                <li>Open M-Pesa on your phone</li>
+                <li>Select <strong>Lipa na M-Pesa</strong> → <strong>Pay Bill</strong></li>
+                <li>Business No: <strong id="instrPaybill">—</strong></li>
+                <li>Account No: <strong id="instrAccount">—</strong></li>
+                <li>Amount: <strong id="instrAmount">—</strong></li>
+                <li>Enter your M-Pesa PIN and confirm</li>
+              </ol>
+            </div>
+
+            <div class="countdown-box" id="countdownBox">
+              <div class="cd-label">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 11h-4v-2h2V7h2v6z"/>
+                </svg>
+                Time remaining to complete payment
+              </div>
+              <div class="cd-value" id="countdownValue">02:00:00</div>
+              <div class="cd-note" id="countdownNote">
+                Your booking is held while you complete this payment.
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-rose btn-block btn-lg" id="validateBtn">
+              I have paid — validate payment
+            </button>
+
+            <div class="attempts-box" id="attemptsBox" style="display:none">
+              Validation attempt <strong><span id="attemptNum">0</span> of 3</strong>
+              <span class="attempt-dots" id="attemptDots"></span>
+            </div>
+
+            <div class="status-box error" id="validateStatus" style="margin-top:14px"></div>
+          </div>
+        </div>
+
+        <!-- CARD PANEL -->
+        <div class="pm-panel" id="panelCard">
+          <div class="block-head">
+            <h2>Pay with card</h2>
+            <p>Enter your debit or credit card details.</p>
+          </div>
+
+          <div class="field">
+            <label for="cardNumber">Card number</label>
+            <input id="cardNumber" inputmode="numeric" placeholder="4111 1111 1111 1111" autocomplete="cc-number">
+          </div>
+          <div class="field">
+            <label for="cardName">Name on card</label>
+            <input id="cardName" placeholder="As shown on card" autocomplete="cc-name">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="field">
+              <label for="cardExpiry">Expiry</label>
+              <input id="cardExpiry" placeholder="MM/YY" autocomplete="cc-exp">
+            </div>
+            <div class="field">
+              <label for="cardCvv">CVV</label>
+              <input id="cardCvv" inputmode="numeric" placeholder="123" maxlength="4" autocomplete="cc-csc">
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-rose btn-block" id="cardBtn">
+            Pay with card
+          </button>
+
+          <div class="status-box error" id="cardStatus" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- SUCCESS BLOCK (hidden until 3rd-click validate succeeds) -->
+      <div class="card" id="successCard" style="display:none">
+        <div class="success-block" id="successBlock">
+          <div class="sb-ico">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+            </svg>
+          </div>
+          <h3>Booking confirmed</h3>
+          <p>
+            Your itinerary has been sent to <strong id="emailSentTo">—</strong>.<br>
+            Booking reference: <strong id="confirmedRef">—</strong>
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+            <button type="button" class="btn btn-yellow btn-lg" id="pdfBtn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12 16 6 10l1.4-1.4 3.6 3.6V3h2v9.2l3.6-3.6L18 10l-6 6zM5 19h14v2H5z"/>
+              </svg>
+              Download itinerary (PDF)
+            </button>
+            <a class="btn btn-ghost btn-lg" href="manage.html">
+              Manage booking
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="form-actions">
+        <a href="addons.html" class="btn btn-ghost" id="backBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/>
+          </svg>
+          Back to add-ons
+        </a>
+      </div>
+
+    </div>
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="sidebar" aria-label="Booking summary">
+
+      <!-- Flight summary (top) -->
+      <div class="side-card">
+        <h3>Your flight</h3>
+        <div class="flight-summary">
+          <div class="fs-route">
+            <span id="sideFrom">—</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5l7 7-7 7V5z"/>
+            </svg>
+            <span id="sideTo">—</span>
+          </div>
+          <div class="fs-times">
+            <div><strong id="sideDep">—</strong><span>Departs</span></div>
+            <div class="fs-arrow">→</div>
+            <div><strong id="sideArr">—</strong><span>Arrives</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fare summary -->
+      <div class="side-card">
+        <h3>Fare summary</h3>
+        <div class="side-row">
+          <span>Base fare × <span id="paxCount1">—</span></span>
+          <strong id="sideBase">—</strong>
+        </div>
+        <div class="side-row">
+          <span>Baggage</span>
+          <strong id="sideBag">—</strong>
+        </div>
+        <div class="side-row">
+          <span>Seats</span>
+          <strong id="sideSeat">—</strong>
+        </div>
+        <div class="side-row">
+          <span>Taxes</span>
+          <strong>Included</strong>
+        </div>
+        <div class="side-total">
+          <span>Total</span>
+          <span class="amount" id="sideTotal">—</span>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <img class="ftr-logo" src="assets/logo.svg" alt="Jambojet">
+        <p>Low-fare flights across Kenya. This is a demonstration site and is not affiliated with Jambojet Ltd.</p>
+      </div>
+      <div>
+        <h4>Book</h4>
+        <ul>
+          <li><a href="index.html">Search flights</a></li>
+          <li><a href="flights.html">Flights</a></li>
+          <li><a href="offers.html">Monthly offers</a></li>
+          <li><a href="manage.html">Manage booking</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About us</a></li>
+          <li><a href="about.html#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="about.html#terms">Terms &amp; conditions</a></li>
+          <li><a href="about.html#privacy">Privacy policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr-bot">
+      <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+      <span>Built for learning · not for real bookings</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ SHARED CONFIG (real credentials) ============ -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 4500,
+  businessPrice: 12000,
+  advanceDays: 7,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.delay = (ms) => new Promise((r) => setTimeout(r, ms));
+window.pad2 = (n) => String(n).padStart(2, "0");
+window.monthName = () =>
+  new Date().toLocaleString("en-US", { month: "long" });
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- ============ PAGE SCRIPT — payment.html only ============ -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Mobile menu ---------- */
+  var burger = $("burger");
+  var nav = $("nav");
+  burger.addEventListener("click", function () {
+    var isOpen = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+  nav.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (window.innerWidth <= 940) {
+        nav.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+
+  /* ---------- 2. Read state ---------- */
+  var flight = null, passenger = null, addons = null;
+  try { flight    = JSON.parse(sessionStorage.getItem("jm_flight")    || "null"); } catch (e) {}
+  try { passenger = JSON.parse(sessionStorage.getItem("jm_passenger") || "null"); } catch (e) {}
+  try { addons    = JSON.parse(sessionStorage.getItem("jm_addons")    || "null"); } catch (e) {}
+
+  if (!flight || !flight.from) { location.href = "index.html#search"; return; }
+  if (!passenger || !passenger.primary) { location.href = "booking.html"; return; }
+  if (!addons || !addons.total) { location.href = "addons.html"; return; }
+
+  var pax = Math.max(1, Number(flight.pax) || 1);
+
+  /* ---------- 3. Helpers ---------- */
+  function shortCode(str) {
+    var m = String(str).match(/\(([^)]+)\)/);
+    return m ? m[1] : str;
+  }
+  function cityName(str) {
+    return String(str).replace(/\s*\([^)]+\)\s*/, "").trim();
+  }
+  function prettyDate(iso) {
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString("en-US", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric"
+    });
+  }
+  function money(n) { return "KES " + Number(n || 0).toLocaleString(); }
+  function normalizePhone(raw) {
+    var digits = String(raw).replace(/[^\d]/g, "");
+    if (digits.length === 10 && digits[0] === "0") digits = "254" + digits.slice(1);
+    else if (digits.length === 9) digits = "254" + digits;
+    return digits;
+  }
+  function isValidPhone(raw) {
+    var n = normalizePhone(raw);
+    return /^254[71]\d{8}$/.test(n);
+  }
+  function nowHHMMSS() {
+    var d = new Date();
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+  }
+  function formatCountdown(ms) {
+    if (ms < 0) ms = 0;
+    var total = Math.floor(ms / 1000);
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    return pad2(h) + ":" + pad2(m) + ":" + pad2(s);
+  }
+
+  /* ---------- 4. Paint summary + sidebar ---------- */
+  $("sumFrom").textContent = shortCode(flight.from);
+  $("sumTo").textContent = shortCode(flight.to);
+  $("sumDate").textContent = prettyDate(flight.date);
+  $("sumFlight").textContent = flight.departure || "—";
+  $("sumPax").textContent = pax;
+
+  $("sideFrom").textContent = cityName(flight.from);
+  $("sideTo").textContent = cityName(flight.to);
+  $("sideDep").textContent = flight.departure || "—";
+  $("sideArr").textContent = flight.arrival || "—";
+  $("paxCount1").textContent = pax;
+
+  var baseTotal = Number(addons.base) || (Number(flight.fare || 0) * pax);
+  var bagTotal  = Number(addons.baggage && addons.baggage.total) || 0;
+  var seatTotal = Number(addons.seat && addons.seat.total) || 0;
+  var grandTotal = Number(addons.total) || (baseTotal + bagTotal + seatTotal);
+
+  $("sideBase").textContent = money(baseTotal);
+  $("sideBag").textContent = bagTotal === 0 ? "Free" : money(bagTotal);
+  $("sideSeat").textContent = seatTotal === 0 ? "Free" : money(seatTotal);
+  $("sideTotal").textContent = money(grandTotal);
+
+  $("amountValue").textContent = grandTotal.toLocaleString();
+  $("amountDetail").textContent =
+    "For " + pax + " passenger(s) · includes taxes and fees";
+
+  /* ---------- 5. Firestore config (kept fresh by module) ---------- */
+  var CONFIG = Object.assign({}, window.DEFAULTS);
+  window.__paymentGetConfig = function () { return CONFIG; };
+  window.__paymentSetConfig = function (c) {
+    CONFIG = c;
+    paintPaybill();
+  };
+
+  /* ---------- 6. Paint manual paybill details ---------- */
+  function paintPaybill() {
+    $("paybillNo").textContent = CONFIG.paybill;
+    $("paybillName").textContent = CONFIG.paybillName;
+    $("paybillAcc").textContent = CONFIG.account;
+    $("paybillAmt").textContent = "Amount: " + money(grandTotal);
+
+    $("instrPaybill").textContent = CONFIG.paybill;
+    $("instrAccount").textContent = CONFIG.account;
+    $("instrAmount").textContent = money(grandTotal);
+  }
+  paintPaybill();
+
+  /* ---------- 7. Copy buttons ---------- */
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var targetId = btn.getAttribute("data-copy");
+      var target = $(targetId);
+      if (!target) return;
+      var text = target.textContent.trim();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () {
+          var orig = btn.textContent;
+          btn.textContent = "Copied ✓";
+          setTimeout(function () { btn.textContent = orig; }, 1500);
+        }).catch(function () {});
+      }
+    });
+  });
+
+  /* ---------- 8. Tab switching ---------- */
+  var tabMpesa = $("tabMpesa");
+  var tabCard = $("tabCard");
+  var panelMpesa = $("panelMpesa");
+  var panelCard = $("panelCard");
+
+  tabMpesa.addEventListener("click", function () {
+    tabMpesa.classList.add("active");
+    tabMpesa.setAttribute("aria-selected", "true");
+    tabCard.classList.remove("active");
+    tabCard.setAttribute("aria-selected", "false");
+    panelMpesa.classList.add("show");
+    panelCard.classList.remove("show");
+  });
+  tabCard.addEventListener("click", function () {
+    tabCard.classList.add("active");
+    tabCard.setAttribute("aria-selected", "true");
+    tabMpesa.classList.remove("active");
+    tabMpesa.setAttribute("aria-selected", "false");
+    panelCard.classList.add("show");
+    panelMpesa.classList.remove("show");
+  });
+
+  /* ---------- 9. STK push simulation (6 seconds, then FAIL) ---------- */
+  var stkBtn = $("stkBtn");
+  var stkStatus = $("stkStatus");
+  var manualPanel = $("manualPanel");
+  var fieldPhone = $("fieldPhone");
+  var mpesaPhone = $("mpesaPhone");
+  var stkInProgress = false;
+  var manualShown = false;
+
+  function showStatus(el, cls, html) {
+    el.className = "status-box " + cls + " show";
+    el.innerHTML =
+      (cls === "error" ?
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>' :
+      cls === "success" ?
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>' :
+      cls === "warn" ?
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>' :
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>'
+      ) +
+      '<div>' + html + '</div>';
+  }
+
+  stkBtn.addEventListener("click", function () {
+    if (stkInProgress) return;
+
+    var raw = mpesaPhone.value.trim();
+
+    /* Validate phone */
+    if (!isValidPhone(raw)) {
+      fieldPhone.classList.add("invalid");
+      var errEl = document.querySelector('.field-error[data-for="mpesaPhone"]');
+      if (errEl) {
+        errEl.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+            '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>' +
+          '</svg>' +
+          '<span>Enter a valid Kenyan number (07XX XXX XXX or 01XX XXX XXX).</span>';
+        errEl.classList.add("show");
+      }
+      return;
+    }
+    fieldPhone.classList.remove("invalid");
+    var clearErr = document.querySelector('.field-error[data-for="mpesaPhone"]');
+    if (clearErr) clearErr.classList.remove("show");
+
+    var phoneNormalized = normalizePhone(raw);
+
+    stkInProgress = true;
+    stkBtn.disabled = true;
+    stkBtn.innerHTML = '<span class="spinner"></span> Sending STK push…';
+
+    showStatus(stkStatus, "info",
+      "<strong>STK push sent</strong> to <strong>+" + phoneNormalized + "</strong>.<br>" +
+      "Enter your M-Pesa PIN on your phone to authorize KES " + grandTotal.toLocaleString() + ".");
+
+    /* 6-second simulation */
+    setTimeout(function () {
+      /* Simulate: STK push timed out / user didn't complete */
+      stkInProgress = false;
+      stkBtn.disabled = false;
+      stkBtn.textContent = "Send STK push";
+
+      showStatus(stkStatus, "error",
+        "<strong>STK push timed out.</strong><br>" +
+        "We did not receive confirmation from M-Pesa within 6 seconds. " +
+        "Please pay manually using the Paybill details below.");
+
+      showManualPaybill();
+    }, 6000);
+  });
+
+  /* Clear phone error as user edits */
+  mpesaPhone.addEventListener("input", function () {
+    fieldPhone.classList.remove("invalid");
+    var errEl = document.querySelector('.field-error[data-for="mpesaPhone"]');
+    if (errEl) errEl.classList.remove("show");
+  });
+
+  /* ---------- 10. Manual Paybill fallback + 2-hour countdown ---------- */
+  var countdownTimer = null;
+  var countdownExpired = false;
+
+  function showManualPaybill() {
+    if (manualShown) return;
+    manualShown = true;
+    manualPanel.classList.add("show");
+    manualPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    /* Get or create hold record */
+    var hold = null;
+    try { hold = JSON.parse(localStorage.getItem("jm_hold") || "null"); } catch (e) {}
+
+    if (!hold || !hold.expiresAt || hold.expiresAt < Date.now()) {
+      hold = {
+        expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+        amount: grandTotal,
+        startedAt: Date.now(),
+        ref: "JM-" + Math.random().toString(36).slice(2, 8).toUpperCase()
+      };
+      localStorage.setItem("jm_hold", JSON.stringify(hold));
+    } else {
+      /* Update amount if user changes add-ons mid-flow */
+      hold.amount = grandTotal;
+      localStorage.setItem("jm_hold", JSON.stringify(hold));
+    }
+
+    startCountdown(hold.expiresAt);
+    paintAttempts();
+  }
+
+  function startCountdown(expiresAt) {
+    var valueEl = $("countdownValue");
+    var boxEl = $("countdownBox");
+    var noteEl = $("countdownNote");
+
+    function tick() {
+      var remaining = expiresAt - Date.now();
+      if (remaining <= 0) {
+        valueEl.textContent = "00:00:00";
+        boxEl.classList.add("expired");
+        noteEl.textContent = "Your hold has expired. Please restart the booking.";
+        countdownExpired = true;
+        $("validateBtn").disabled = true;
+        return;
+      }
+      valueEl.textContent = formatCountdown(remaining);
+      countdownTimer = setTimeout(tick, 1000);
+    }
+    tick();
+  }
+
+  /* ---------- 11. Validation — 3 click rule ---------- */
+  var validateBtn = $("validateBtn");
+  var validateStatus = $("validateStatus");
+  var attemptsBox = $("attemptsBox");
+  var attemptsCount = 0;
+  var validating = false;
+  var validatedOk = false;
+
+  function paintAttempts() {
+    if (attemptsCount === 0) {
+      attemptsBox.style.display = "none";
+      return;
+    }
+    attemptsBox.style.display = "block";
+    $("attemptNum").textContent = attemptsCount;
+
+    /* Dots: 3 total */
+    var dots = "";
+    for (var i = 1; i <= 3; i++) {
+      var cls = "dot";
+      if (validatedOk && i === attemptsCount) cls += " success";
+      else if (i < attemptsCount) cls += " used";
+      else if (i === attemptsCount) cls += " current";
+      dots += '<span class="' + cls + '"></span>';
+    }
+    $("attemptDots").innerHTML = dots;
+  }
+
+  function validateAttempt() {
+    if (validating || validatedOk || countdownExpired) return;
+    if (attemptsCount >= 3) return;
+
+    validating = true;
+    validateBtn.disabled = true;
+    validateBtn.innerHTML = '<span class="spinner"></span> Checking with M-Pesa…';
+    validateStatus.className = "status-box error"; /* hide */
+
+    /* Different delay each attempt: 1.5s, 2.0s, 2.5s */
+    var delays = [1500, 2000, 2500];
+    var currentDelay = delays[attemptsCount] || 2000;
+
+    setTimeout(function () {
+      attemptsCount++;
+      paintAttempts();
+
+      if (attemptsCount < 3) {
+        /* Attempts 1 & 2: FAIL with specific message */
+        validating = false;
+        validateBtn.disabled = false;
+        validateBtn.textContent = "I have paid — validate payment";
+
+        var msg = attemptsCount === 1
+          ? "<strong>Payment not yet received.</strong> Please wait a moment and try again. If you paid via Paybill, it can take up to 30 seconds to reflect."
+          : "<strong>Payment still not received.</strong> Confirm you used the correct Paybill number and account number. Try once more.";
+        showStatus(validateStatus, "error", msg);
+        return;
+      }
+
+      /* Attempt 3: SUCCESS */
+      validatedOk = true;
+      validating = false;
+      validateBtn.disabled = true;
+      validateBtn.textContent = "Payment confirmed ✓";
+
+      /* Mark the dots as success */
+      paintAttempts();
+
+      showStatus(validateStatus, "success",
+        "<strong>Payment confirmed.</strong> Your booking is now confirmed.");
+
+      /* Clear the hold */
+      localStorage.removeItem("jm_hold");
+
+      /* Build booking record */
+      buildBookingRecord();
+
+      /* Send email via EmailJS */
+      sendItineraryEmail();
+
+      /* Show success block */
+      setTimeout(function () {
+        $("emailSentTo").textContent = passenger.primary.email;
+        $("confirmedRef").textContent = currentBooking.ref;
+        $("successCard").style.display = "block";
+        $("successCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 400);
+
+    }, currentDelay);
+  }
+
+  validateBtn.addEventListener("click", validateAttempt);
+
+  /* ---------- 12. Build booking record (used for email + PDF + storage) ---------- */
+  var currentBooking = null;
+  function buildBookingRecord() {
+    var hold = null;
+    try { hold = JSON.parse(localStorage.getItem("jm_hold") || "null"); } catch (e) {}
+
+    var ref = (hold && hold.ref) ||
+      ("JM-" + Math.random().toString(36).slice(2, 8).toUpperCase());
+
+    currentBooking = {
+      ref: ref,
+      flight: {
+        id: flight.id,
+        from: flight.from,
+        to: flight.to,
+        date: flight.date,
+        departure: flight.departure,
+        arrival: flight.arrival,
+        durationLabel: flight.durationLabel,
+        aircraft: flight.aircraft,
+        pax: pax,
+        fare: flight.fare
+      },
+      passenger: passenger,
+      addons: addons,
+      base: baseTotal,
+      bag: bagTotal,
+      seat: seatTotal,
+      total: grandTotal,
+      paidAt: Date.now(),
+      paidMethod: "M-Pesa (Paybill)"
+    };
+
+    /* Store both in sessionStorage (for confirmation page) and localStorage
+       (for manage-booking page and cross-session persistence) */
+    sessionStorage.setItem("jm_booking", JSON.stringify(currentBooking));
+
+    /* Booking history in localStorage */
+    try {
+      var history = JSON.parse(localStorage.getItem("jm_bookings_history") || "[]");
+      history.unshift(currentBooking);
+      /* Keep last 10 */
+      history = history.slice(0, 10);
+      localStorage.setItem("jm_bookings_history", JSON.stringify(history));
+    } catch (e) {}
+  }
+
+  /* ---------- 13. Email via EmailJS ---------- */
+  function formatPassengerDetails(p) {
+    /* Passengers list with numbers, IDs, DOB */
+    var out = [];
+    var primary = p.primary;
+    out.push(
+      "1. " +
+      (primary.title ? primary.title + " " : "") +
+      primary.firstName + " " + primary.lastName +
+      " — DOB " + (primary.dob || "N/A") +
+      " · " + (primary.idType || "ID") + " " + (primary.idNumber || "N/A") +
+      " · " + primary.country
+    );
+    if (Array.isArray(p.additional)) {
+      p.additional.forEach(function (ap, i) {
+        out.push(
+          (i + 2) + ". " +
+          (ap.title ? ap.title + " " : "") +
+          ap.firstName + " " + ap.lastName +
+          " — DOB " + (ap.dob || "N/A") +
+          " · " + (ap.idType || "ID") + " " + ap.idNumber +
+          " · " + ap.country
+        );
+      });
+    }
+    return out.join("\n");
+  }
+
+  function formatItineraryMessage(booking) {
+    var f = booking.flight;
+    var lines = [];
+    lines.push("FLIGHT ITINERARY");
+    lines.push("Booking reference: " + booking.ref);
+    lines.push("");
+    lines.push("Outbound");
+    lines.push("  Route: " + cityName(f.from) + " (" + shortCode(f.from) + ") → " +
+                             cityName(f.to) + " (" + shortCode(f.to) + ")");
+    lines.push("  Date: " + prettyDate(f.date));
+    lines.push("  Departure: " + f.departure + " · Arrival: " + f.arrival);
+    lines.push("  Duration: " + f.durationLabel);
+    lines.push("  Aircraft: " + f.aircraft);
+    lines.push("  Class: Economy");
+    lines.push("");
+    lines.push("Passengers: " + f.pax);
+    lines.push("Baggage: " + (booking.addons.baggage.label || "None"));
+    lines.push("Seats: " + (booking.addons.seat.label || "Auto-assigned"));
+    lines.push("");
+    lines.push("Total paid: KES " + booking.total.toLocaleString());
+    lines.push("Payment method: " + booking.paidMethod);
+    lines.push("");
+    lines.push("Boarding: Arrive at least 90 minutes before departure. " +
+               "Present this itinerary and your ID at the check-in counter.");
+    return lines.join("\n");
+  }
+
+  function sendItineraryEmail() {
+    /* Only runs if EmailJS script and keys are present */
+    if (!window.JM || !JM.emailjs || !JM.emailjs.publicKey) return;
+    if (JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") return;
+
+    var booking = currentBooking;
+    var templateParams = {
+      to_name: (passenger.primary.title ? passenger.primary.title + " " : "") +
+               passenger.primary.lastName,
+      email: passenger.primary.email,
+      booking_ref: booking.ref,
+      message: formatItineraryMessage(booking),
+      passenger_details: formatPassengerDetails(passenger),
+      total_paid: "KES " + booking.total.toLocaleString()
+    };
+
+    /* Load EmailJS SDK if not already present */
+    function doSend() {
+      try {
+        if (typeof emailjs === "undefined") return;
+        emailjs.send(
+          JM.emailjs.serviceId,
+          JM.emailjs.templateId,
+          templateParams
+        ).then(function () {
+          console.log("[EmailJS] Itinerary sent to", passenger.primary.email);
+        }).catch(function (err) {
+          console.warn("[EmailJS] send failed:", err);
+        });
+      } catch (e) {
+        console.warn("[EmailJS] error:", e);
+      }
+    }
+
+    if (typeof emailjs === "undefined") {
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
+      s.onload = function () {
+        try { emailjs.init(JM.emailjs.publicKey); } catch (e) {}
+        doSend();
+      };
+      document.head.appendChild(s);
+    } else {
+      doSend();
+    }
+  }
+
+  /* ---------- 14. Card panel — always fails ---------- */
+  var cardBtn = $("cardBtn");
+  var cardStatus = $("cardStatus");
+  var cardProcessing = false;
+
+  cardBtn.addEventListener("click", function () {
+    if (cardProcessing) return;
+    cardProcessing = true;
+    cardBtn.disabled = true;
+    cardBtn.innerHTML = '<span class="spinner"></span> Processing…';
+
+    cardStatus.className = "status-box error";
+    cardStatus.innerHTML = "";
+
+    setTimeout(function () {
+      cardProcessing = false;
+      cardBtn.disabled = false;
+      cardBtn.textContent = "Pay with card";
+
+      showStatus(cardStatus, "error",
+        "<strong>Card payment failed.</strong><br>" +
+        "We could not process your card. Please use M-Pesa instead — " +
+        "it is faster and more reliable for Kenya bookings.");
+    }, 2500);
+  });
+
+  /* ---------- 15. PDF itinerary (jsPDF + QRCode) ---------- */
+  var pdfBtn = $("pdfBtn");
+  pdfBtn.addEventListener("click", function () {
+    if (!currentBooking) {
+      alert("No booking to download yet. Please complete validation first.");
+      return;
+    }
+    generatePDF(currentBooking);
+  });
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function generatePDF(booking) {
+    pdfBtn.disabled = true;
+    var origHTML = pdfBtn.innerHTML;
+    pdfBtn.innerHTML = '<span class="spinner"></span> Generating PDF…';
+
+    try {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      }
+      if (typeof QRCode === "undefined") {
+        await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");
+      }
+
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ unit: "mm", format: "a4" });
+      var W = doc.internal.pageSize.getWidth();
+      var H = doc.internal.pageSize.getHeight();
+
+      /* ---- Header band ---- */
+      doc.setFillColor(226, 0, 119);
+      doc.rect(0, 0, W, 30, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(22);
+      doc.text("JAMBOJET", 14, 16);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text("E-Ticket / Itinerary", 14, 23);
+
+      doc.setFontSize(9);
+      doc.text("Booking Ref: " + booking.ref, W - 14, 16, { align: "right" });
+      doc.text(prettyDate(booking.flight.date), W - 14, 23, { align: "right" });
+
+      /* ---- Passenger summary ---- */
+      var y = 42;
+      doc.setTextColor(26, 26, 26);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text("PASSENGER", 14, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      var p = booking.passenger.primary;
+      doc.text(
+        (p.title ? p.title + " " : "") + p.firstName + " " + p.lastName,
+        14, y
+      );
+      y += 5;
+      doc.setTextColor(100, 100, 100);
+      doc.text("Email: " + p.email + "  ·  Phone: +" + p.phone, 14, y);
+      y += 5;
+      doc.text(p.idType + ": " + p.idNumber + "  ·  " + p.country, 14, y);
+      y += 10;
+
+      /* ---- Additional passengers if any ---- */
+      if (Array.isArray(booking.passenger.additional) && booking.passenger.additional.length) {
+        doc.setTextColor(26, 26, 26);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.text("Additional passengers", 14, y);
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        booking.passenger.additional.forEach(function (ap, i) {
+          doc.text(
+            (i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
+            " — " + ap.idType + " " + ap.idNumber + " · DOB " + ap.dob,
+            14, y
+          );
+          y += 5;
+        });
+        y += 5;
+      }
+
+      /* ---- Flight box ---- */
+      var f = booking.flight;
+      doc.setFillColor(250, 250, 252);
+      doc.setDrawColor(232, 232, 238);
+      doc.roundedRect(14, y, W - 28, 48, 3, 3, "FD");
+
+      doc.setTextColor(100, 100, 100);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      doc.text("ROUTE", 20, y + 8);
+      doc.text("DATE", 90, y + 8);
+      doc.text("DEPARTS", 130, y + 8);
+      doc.text("ARRIVES", 162, y + 8);
+      doc.text("DURATION", 20, y + 30);
+      doc.text("AIRCRAFT", 60, y + 30);
+      doc.text("CLASS", 120, y + 30);
+      doc.text("PASSENGERS", 148, y + 30);
+
+      doc.setTextColor(26, 26, 26);
+      doc.setFontSize(11);
+      doc.text(shortCode(f.from) + " → " + shortCode(f.to), 20, y + 14);
+      doc.text(f.date, 90, y + 14);
+      doc.text(f.departure, 130, y + 14);
+      doc.text(f.arrival, 162, y + 14);
+
+      doc.setFontSize(10);
+      doc.text(f.durationLabel, 20, y + 36);
+      doc.text(f.aircraft, 60, y + 36);
+      doc.text("Economy", 120, y + 36);
+      doc.text(String(f.pax), 148, y + 36);
+
+      y += 58;
+
+      /* ---- Add-ons ---- */
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(26, 26, 26);
+      doc.text("Add-ons", 14, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text("Baggage: " + (booking.addons.baggage.label || "None"), 14, y);
+      y += 5;
+      doc.text("Seats: " + (booking.addons.seat.label || "Auto-assigned"), 14, y);
+      y += 10;
+
+      /* ---- Payment total ---- */
+      doc.setDrawColor(226, 0, 119);
+      doc.setLineWidth(0.5);
+      doc.line(14, y, W - 14, y);
+      y += 8;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.setTextColor(226, 0, 119);
+      doc.text("Total paid: KES " + booking.total.toLocaleString(), 14, y);
+      y += 5;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(100, 100, 100);
+      doc.text("Payment method: " + booking.paidMethod, 14, y);
+      doc.text("Paid at: " + new Date(booking.paidAt).toLocaleString(), W - 14, y, { align: "right" });
+
+      y += 14;
+
+      /* ---- QR code ---- */
+      var qrText = "JAMBOJET|" + booking.ref + "|" +
+                   shortCode(f.from) + "-" + shortCode(f.to) + "|" +
+                   f.date + "|" + f.departure + "|" + f.pax + "PAX";
+      try {
+        var qrDataUrl = await new Promise(function (resolve, reject) {
+          QRCode.toDataURL(qrText, { width: 260, margin: 1 }, function (err, url) {
+            if (err) reject(err); else resolve(url);
+          });
+        });
+
+        /* QR box */
+        doc.setFillColor(250, 250, 252);
+        doc.setDrawColor(232, 232, 238);
+        doc.roundedRect(W - 14 - 52, y, 52, 52, 3, 3, "FD");
+        doc.addImage(qrDataUrl, "PNG", W - 14 - 48, y + 2, 48, 48);
+      } catch (err) {
+        doc.setTextColor(200, 0, 0);
+        doc.text("[QR code unavailable]", W - 14, y + 20, { align: "right" });
+      }
+
+      /* ---- Boarding instructions ---- */
+      doc.setTextColor(26, 26, 26);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.text("Boarding instructions", 14, y);
+      y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(60, 60, 60);
+      var instructions =
+        "1. Present this itinerary and your QR code at the Jambojet check-in counter " +
+        "or self-service kiosk. The QR code encodes your booking reference for verification.\n" +
+        "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before departure.\n" +
+        "3. Carry a valid government-issued ID matching the name on this itinerary.\n" +
+        "4. Baggage allowances are printed above. Oversized or excess baggage is chargeable at the airport.\n" +
+        "5. For changes or cancellations, use Manage Booking with your reference: " + booking.ref;
+      var lines = doc.splitTextToSize(instructions, W - 28 - 60);
+      doc.text(lines, 14, y);
+
+      /* ---- Footer ---- */
+      doc.setDrawColor(232, 232, 238);
+      doc.setLineWidth(0.2);
+      doc.line(14, H - 20, W - 14, H - 20);
+      doc.setFontSize(8);
+      doc.setTextColor(140, 140, 140);
+      doc.text(
+        "This document is generated automatically. It is not valid for travel without matching ID. " +
+        "Demonstration site — not affiliated with Jambojet Ltd.",
+        14, H - 14
+      );
+      doc.text("Page 1 of 1", W - 14, H - 14, { align: "right" });
+
+      /* Save */
+      doc.save("Jambojet_Itinerary_" + booking.ref + ".pdf");
+
+    } catch (err) {
+      console.error("[PDF] generation failed:", err);
+      alert("Could not generate the PDF. Please try again.");
+    } finally {
+      pdfBtn.disabled = false;
+      pdfBtn.innerHTML = origHTML;
+    }
+  }
+
+  /* ---------- 16. Boot ---- */
+  /* If a hold already exists from a previous visit, pre-show the manual panel
+     so the user sees the countdown and validate button immediately. */
+  try {
+    var existingHold = JSON.parse(localStorage.getItem("jm_hold") || "null");
+    if (existingHold && existingHold.expiresAt > Date.now()) {
+      showManualPaybill();
+      showStatus(stkStatus, "warn",
+        "<strong>Resuming previous payment.</strong> " +
+        "Your booking is still on hold. Complete the Paybill payment and validate below.");
+    }
+  } catch (e) {}
+
+})();
+</script>
+
+<!-- ============ FIREBASE — modular SDK v11.6.1 ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+function pick(obj, keys, fallback) {
+  if (!obj) return fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var path = keys[i];
+    var val = path.split(".").reduce(function (o, k) {
+      return o && o[k] !== undefined && o[k] !== null ? o[k] : undefined;
+    }, obj);
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return fallback;
+}
+
+try {
+  const app = initializeApp(window.JM.firebase);
+  const db = getFirestore(app);
+  const APP_ID = window.JM.appId || "jambojet-clone-app";
+
+  /* Payment config: paybill, account, name */
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "payment"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const cfg = window.__paymentGetConfig ? window.__paymentGetConfig()
+                : Object.assign({}, window.DEFAULTS);
+      const pb = pick(d, ["paybill","paybillNumber","paybill_number","businessNo","business_no","businessNumber","business_number","till","tillNumber","till_number","shortcode","shortCode"], null);
+      if (pb !== null) cfg.paybill = String(pb);
+      const ac = pick(d, ["account","accountNumber","account_number","accountNo","account_no","accountRef","account_ref"], null);
+      if (ac !== null) cfg.account = String(ac);
+      const pn = pick(d, ["paybillName","paybill_name","businessName","business_name","name","label","companyName","company_name"], null);
+      if (pn !== null) cfg.paybillName = String(pn);
+
+      if (window.__paymentSetConfig) window.__paymentSetConfig(cfg);
+    },
+    (err) => console.warn("Payment config listener error:", err && err.message || err)
+  );
+
+  /* Promo config: prices (kept fresh for downstream pages) */
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "promo"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const cfg = window.__paymentGetConfig ? window.__paymentGetConfig()
+                : Object.assign({}, window.DEFAULTS);
+      const eco = pick(d, ["economyPrice","economy_price","price_economy","economyFare","priceEconomy","economy.fare","economy.price","fares.economy","prices.economy"], null);
+      if (eco !== null) cfg.economyPrice = Number(eco);
+      const biz = pick(d, ["businessPrice","business_price","price_business","businessFare","priceBusiness","business.fare","business.price","fares.business","prices.business"], null);
+      if (biz !== null) cfg.businessPrice = Number(biz);
+      const adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days","advanceBookingDays","advance_booking_days","daysInAdvance","days_in_advance","offer.advanceDays"], null);
+      if (adv !== null) cfg.advanceDays = Number(adv);
+
+      /* Set config without re-painting paybill (only promo fields here) */
+      if (window.__paymentGetConfig) window.__paymentSetConfig(cfg);
+    },
+    (err) => console.warn("Promo config listener error:", err && err.message || err)
+  );
+} catch (e) {
+  console.warn("Firebase init failed — using DEFAULTS.", e);
+}
+</script>
+
+</body>
+</html>

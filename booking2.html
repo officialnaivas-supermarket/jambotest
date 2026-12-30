@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passenger Details | Jambojet</title>
+<meta name="description" content="Enter passenger details for your Jambojet booking.">
+<meta name="theme-color" content="#E20077">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · booking.html
+   Passenger details — standalone (only logo + favicon as images)
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F7F7FA; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --r-sm:8px; --r:14px; --r-lg:20px; --r-xl:28px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.05);
+  --sh:0 6px 20px rgba(26,26,26,.06);
+  --sh-lg:0 24px 60px rgba(26,26,26,.14);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--pill);font-weight:700;font-size:15px;
+  transition:transform .16s var(--ease),filter .16s var(--ease),box-shadow .16s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.28)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-ghost{border:2px solid var(--rose);color:var(--rose);padding:10px 22px}
+.btn-ghost:hover{background:var(--rose);color:#fff}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-sm{padding:9px 18px;font-size:14px}
+.btn-lg{padding:15px 30px;font-size:16px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+
+/* Header */
+.hdr{
+  position:sticky;top:0;z-index:60;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+.brand{flex:0 0 auto}
+.brand img{height:30px;width:auto}
+.nav{display:flex;align-items:center;gap:28px;font-size:14.5px;font-weight:600}
+.nav a{color:var(--ink-2);position:relative;padding:6px 0;transition:color .15s var(--ease)}
+.nav a:hover{color:var(--rose)}
+.nav a[aria-current="page"]{color:var(--rose)}
+.nav a[aria-current="page"]::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+  background:var(--rose);border-radius:2px;
+}
+.hdr-actions{display:flex;align-items:center;gap:12px}
+.burger{display:none;padding:8px;border-radius:var(--r-sm);color:var(--ink)}
+@media (max-width:940px){
+  .nav{
+    position:absolute;top:72px;left:0;right:0;
+    flex-direction:column;align-items:stretch;gap:0;
+    background:#fff;border-bottom:1px solid var(--line);
+    padding:8px 20px 16px;display:none;
+    box-shadow:0 12px 24px rgba(26,26,26,.08);
+  }
+  .nav.open{display:flex}
+  .nav a{padding:12px 4px;border-bottom:1px solid var(--line-2)}
+  .nav a:last-child{border-bottom:0}
+  .nav a[aria-current="page"]::after{display:none}
+  .burger{display:inline-flex}
+}
+@media (max-width:520px){ .hdr-actions .btn{display:none} }
+
+/* Progress */
+.progress{background:#fff;border-bottom:1px solid var(--line);padding:14px 0}
+.progress-in{
+  display:flex;align-items:center;gap:12px;
+  font-size:13px;color:var(--muted);overflow-x:auto;scrollbar-width:none;
+}
+.progress-in::-webkit-scrollbar{display:none}
+.pstep{display:flex;align-items:center;gap:8px;white-space:nowrap;flex:0 0 auto}
+.pstep-num{
+  width:22px;height:22px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--line-2);color:var(--muted-2);font-size:11px;font-weight:800;
+}
+.pstep.done .pstep-num{background:var(--green);color:#fff}
+.pstep.active .pstep-num{background:var(--rose);color:#fff}
+.pstep.active{color:var(--ink);font-weight:700}
+.pstep-sep{width:20px;height:1px;background:var(--line);flex:0 0 auto}
+
+/* Summary bar */
+.summary{background:#fff;border-bottom:1px solid var(--line);padding:20px 0}
+.summary-in{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.summary-route{display:flex;align-items:center;gap:16px;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.summary-route .code{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:6px 12px;border-radius:8px;background:var(--line-2);
+  font-size:15px;font-weight:800;
+}
+.summary-route .arrow{width:24px;height:24px;color:var(--rose);flex:0 0 auto}
+.summary-meta{display:flex;align-items:center;gap:18px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+.summary-meta strong{color:var(--ink);font-weight:700}
+.summary-edit{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--rose)}
+.summary-edit:hover{text-decoration:underline}
+.summary-edit svg{width:14px;height:14px}
+
+/* Layout */
+.results-wrap{
+  display:grid;grid-template-columns:1fr 320px;
+  gap:24px;padding:32px 0 56px;align-items:start;
+}
+@media (max-width:900px){ .results-wrap{grid-template-columns:1fr;gap:20px} }
+
+/* Form blocks */
+.section-block{margin-bottom:28px}
+.block-head{margin-bottom:14px}
+.block-head h2{font-size:16px;font-weight:800}
+.block-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.block-subhead{
+  font-size:12.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.block-subhead .sub-pill{
+  padding:2px 8px;border-radius:999px;background:var(--line-2);
+  color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.3px;
+}
+
+.card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:22px;
+  box-shadow:var(--sh-sm);
+}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid .field-full{grid-column:1/-1}
+.grid .field-half{grid-column:span 1}
+@media (max-width:560px){ .grid{grid-template-columns:1fr} }
+
+.field{display:flex;flex-direction:column;gap:6px;position:relative}
+.field label{
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);padding-left:2px;
+  display:flex;align-items:center;gap:6px;
+}
+.field label .req{color:var(--rose);font-size:14px;line-height:1}
+.field label .opt{
+  font-size:9.5px;font-weight:800;letter-spacing:.4px;
+  color:var(--muted-2);background:var(--line-2);
+  padding:2px 6px;border-radius:6px;text-transform:uppercase;
+}
+
+.field input,.field select,.field textarea{
+  padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;font-size:15px;width:100%;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
+}
+.field.invalid input,.field.invalid select,.field.invalid textarea{
+  border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1);
+}
+.field.valid input,.field.valid select,.field.valid textarea{
+  border-color:var(--green);
+}
+
+.field-hint{
+  font-size:12px;color:var(--muted);line-height:1.45;padding-left:2px;
+}
+.field-error{
+  font-size:12px;color:var(--danger);font-weight:600;line-height:1.45;
+  display:none;align-items:flex-start;gap:5px;padding-left:2px;
+}
+.field-error.show{display:flex}
+.field-error svg{width:13px;height:13px;flex:0 0 auto;margin-top:2px}
+
+/* Terms */
+.terms-box{
+  display:flex;gap:12px;align-items:flex-start;padding:16px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);
+  font-size:14px;cursor:pointer;line-height:1.5;
+  transition:border-color .15s var(--ease);
+}
+.terms-box:hover{border-color:var(--rose-lt)}
+.terms-box.invalid{border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1)}
+.terms-box input{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--rose);cursor:pointer}
+.terms-box a{color:var(--rose);font-weight:700;text-decoration:underline}
+
+/* Error banner */
+.error-banner{
+  padding:14px 18px;border-radius:12px;
+  background:var(--danger-bg);border:1px solid var(--danger-bd);color:#B71C1C;
+  font-size:13.5px;line-height:1.6;margin-bottom:20px;display:none;
+}
+.error-banner strong{display:block;margin-bottom:4px}
+.error-banner ul{list-style:none;padding-left:0}
+.error-banner li{padding:2px 0}
+
+/* Info pill */
+.info-pill{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:12px 14px;border-radius:12px;
+  background:#FFF8FC;border:1px solid #FFD6EB;
+  font-size:13px;color:var(--ink-2);line-height:1.5;
+  margin-bottom:14px;
+}
+.info-pill svg{width:16px;height:16px;color:var(--rose);flex:0 0 auto;margin-top:2px}
+.info-pill strong{color:var(--rose)}
+
+/* Actions */
+.form-actions{
+  display:flex;justify-content:space-between;gap:12px;
+  margin-top:12px;flex-wrap:wrap;
+}
+@media (max-width:520px){
+  .form-actions{flex-direction:column-reverse}
+  .form-actions .btn{width:100%}
+}
+
+/* Sidebar */
+.sidebar{position:sticky;top:96px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:900px){ .sidebar{position:static} }
+.side-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:22px;
+}
+.side-card h3{
+  font-size:13px;font-weight:800;letter-spacing:.4px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:16px;
+}
+.side-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;font-size:14px;border-bottom:1px solid var(--line-2);
+}
+.side-row:last-child{border-bottom:0;padding-bottom:0}
+.side-row span{color:var(--muted)}
+.side-row strong{font-weight:700}
+.side-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:16px;margin-top:8px;border-top:2px solid var(--line);
+  font-size:15px;font-weight:800;
+}
+.side-total .amount{font-size:22px;font-weight:800;color:var(--rose)}
+
+.flight-summary{font-size:13px}
+.fs-route{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:14px}
+.fs-route svg{width:14px;height:14px;color:var(--rose)}
+.fs-times{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;
+  padding:14px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+}
+.fs-times > div{display:flex;flex-direction:column;text-align:center}
+.fs-times strong{font-size:18px;font-weight:800;line-height:1}
+.fs-times span{
+  font-size:11px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;margin-top:3px;
+}
+.fs-arrow{color:var(--rose);font-weight:800}
+.fs-meta{padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fs-meta > div{display:flex;flex-direction:column}
+.fs-meta span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.fs-meta strong{font-size:13.5px;font-weight:700}
+
+/* Continue block (below summaries) */
+.continue-block{display:flex;flex-direction:column;gap:8px}
+.continue-hint{
+  font-size:12px;color:var(--muted);text-align:center;line-height:1.4;
+}
+
+/* Footer */
+.ftr{background:var(--ink);color:#C9C9D0;font-size:14px;padding:52px 0 24px}
+.ftr-top{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;
+  padding-bottom:36px;border-bottom:1px solid #2A2A30;
+}
+.ftr-logo{height:28px;width:auto;margin-bottom:14px}
+.ftr-brand p{color:#9A9AA5;font-size:13.5px;line-height:1.6;max-width:280px}
+.ftr h4{color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:14px}
+.ftr ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ftr ul a{color:#C9C9D0;font-size:13.5px}
+.ftr ul a:hover{color:#fff}
+.ftr-bot{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding-top:20px;font-size:12.5px;color:#6B6B75;
+}
+@media (max-width:820px){ .ftr-top{grid-template-columns:1fr 1fr;gap:26px} }
+@media (max-width:420px){ .ftr-top{grid-template-columns:1fr} }
+</style>
+</head>
+
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html" aria-label="Jambojet home">
+      <img src="assets/logo.svg" alt="Jambojet" width="160" height="30">
+    </a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="index.html">Book</a>
+      <a href="flights.html">Flights</a>
+      <a href="offers.html">Offers</a>
+      <a href="manage.html">Manage Booking</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="hdr-actions">
+      <a class="btn btn-rose btn-sm" href="index.html#search">Book Now</a>
+      <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ PROGRESS ============ -->
+  <div class="progress">
+    <div class="wrap progress-in" aria-label="Booking progress">
+      <div class="pstep done"><span class="pstep-num">1</span>Search</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep done"><span class="pstep-num">2</span>Select flight</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep active"><span class="pstep-num">3</span>Passengers</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep"><span class="pstep-num">4</span>Add-ons</div>
+      <span class="pstep-sep"></span>
+      <div class="pstep"><span class="pstep-num">5</span>Payment</div>
+    </div>
+  </div>
+
+  <!-- ============ SUMMARY BAR ============ -->
+  <section class="summary">
+    <div class="wrap summary-in">
+      <div class="summary-route">
+        <span class="code" id="sumFrom">—</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5l7 7-7 7V5z"/>
+        </svg>
+        <span class="code" id="sumTo">—</span>
+      </div>
+      <div class="summary-meta">
+        <span><strong id="sumDate">—</strong></span>
+        <span>departs <strong id="sumFlight">—</strong></span>
+        <span><strong id="sumPax">—</strong> passenger(s)</span>
+      </div>
+      <a class="summary-edit" href="flights.html">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
+        Change flight
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ MAIN LAYOUT ============ -->
+  <div class="wrap results-wrap">
+
+    <!-- ====== FORM COLUMN ====== -->
+    <form id="passengerForm" novalidate>
+
+      <div id="formErrors" class="error-banner" role="alert" aria-live="assertive"></div>
+
+      <div class="info-pill">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        <div>
+          <strong>Important:</strong> Names must match your government-issued ID or passport.
+          You will not be allowed to board if the name on your ticket does not match your ID.
+        </div>
+      </div>
+
+      <!-- PRIMARY PASSENGER -->
+      <div class="section-block">
+        <div class="block-head">
+          <h2>Primary passenger &amp; contact</h2>
+          <p>We will send your e-ticket and payment confirmation to this email.</p>
+        </div>
+        <div class="card">
+
+          <!-- Identity -->
+          <div class="block-subhead">
+            <span>Identity</span>
+            <span class="sub-pill">Must match your ID</span>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="p_title">Title <span class="req">*</span></label>
+              <select id="p_title" required>
+                <option value="">Choose…</option>
+                <option value="Mr">Mr</option>
+                <option value="Ms">Ms</option>
+                <option value="Mrs">Mrs</option>
+                <option value="Dr">Dr</option>
+              </select>
+              <div class="field-error" data-for="p_title"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_gender">Gender <span class="req">*</span></label>
+              <select id="p_gender" required>
+                <option value="">Choose…</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <div class="field-error" data-for="p_gender"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_firstName">First name <span class="req">*</span></label>
+              <input id="p_firstName" autocomplete="given-name" required>
+              <div class="field-hint">As it appears on your ID or passport.</div>
+              <div class="field-error" data-for="p_firstName"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_lastName">Last name <span class="req">*</span></label>
+              <input id="p_lastName" autocomplete="family-name" required>
+              <div class="field-error" data-for="p_lastName"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_dob">Date of birth <span class="req">*</span></label>
+              <input id="p_dob" type="date" required>
+              <div class="field-hint" id="p_dobHint">
+                Age determines fare class: infant (&lt; 2), child (2–11), adult (12+).
+              </div>
+              <div class="field-error" data-for="p_dob"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_ageGroup">Passenger type</label>
+              <input id="p_ageGroup" readonly tabindex="-1" style="background:#F7F7FA;color:var(--muted)">
+              <div class="field-hint">Auto-calculated from date of birth.</div>
+            </div>
+          </div>
+
+          <!-- ID -->
+          <div class="block-subhead" style="margin-top:22px">
+            <span>Identification</span>
+            <span class="sub-pill">Required for boarding</span>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="p_idType">ID type <span class="req">*</span></label>
+              <select id="p_idType" required>
+                <option value="">Choose…</option>
+                <option value="National ID">National ID</option>
+                <option value="Passport">Passport</option>
+                <option value="Alien ID">Alien ID</option>
+                <option value="Military ID">Military ID</option>
+              </select>
+              <div class="field-error" data-for="p_idType"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_idNumber">ID number <span class="req">*</span></label>
+              <input id="p_idNumber" required>
+              <div class="field-hint" id="p_idHint">Enter the number exactly as shown.</div>
+              <div class="field-error" data-for="p_idNumber"></div>
+            </div>
+          </div>
+
+          <!-- Contact -->
+          <div class="block-subhead" style="margin-top:22px">
+            <span>Contact</span>
+            <span class="sub-pill">Your e-ticket is sent here</span>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="p_email">Email <span class="req">*</span></label>
+              <input id="p_email" type="email" autocomplete="email" required>
+              <div class="field-hint">Confirmation and itinerary will be sent to this address.</div>
+              <div class="field-error" data-for="p_email"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_phone">Phone (for M-Pesa) <span class="req">*</span></label>
+              <input id="p_phone" type="tel" inputmode="tel" placeholder="07XX XXX XXX" required>
+              <div class="field-hint">Kenyan number starting with 07 or 01.</div>
+              <div class="field-error" data-for="p_phone"></div>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="block-subhead" style="margin-top:22px">
+            <span>Address</span>
+            <span class="sub-pill">Where you are based</span>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="p_country">Country <span class="req">*</span></label>
+              <select id="p_country" required>
+                <option value="">Choose country…</option>
+                <option value="Kenya">Kenya</option>
+                <option value="Uganda">Uganda</option>
+                <option value="Tanzania">Tanzania</option>
+                <option value="Rwanda">Rwanda</option>
+                <option value="South Sudan">South Sudan</option>
+                <option value="DR Congo">DR Congo</option>
+                <option value="Ethiopia">Ethiopia</option>
+                <option value="Somalia">Somalia</option>
+                <option value="Burundi">Burundi</option>
+                <option value="Zambia">Zambia</option>
+                <option value="Zimbabwe">Zimbabwe</option>
+                <option value="South Africa">South Africa</option>
+              </select>
+              <div class="field-hint">Jambojet operates within these countries.</div>
+              <div class="field-error" data-for="p_country"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_city">City / town <span class="req">*</span></label>
+              <input id="p_city" autocomplete="address-level2" required>
+              <div class="field-error" data-for="p_city"></div>
+            </div>
+
+            <div class="field field-full">
+              <label for="p_addressLine">Street address <span class="req">*</span></label>
+              <input id="p_addressLine" autocomplete="street-address" required>
+              <div class="field-hint">Building, house number, street.</div>
+              <div class="field-error" data-for="p_addressLine"></div>
+            </div>
+
+            <div class="field">
+              <label for="p_postalCode">Postal code <span class="opt">Optional</span></label>
+              <input id="p_postalCode" autocomplete="postal-code">
+              <div class="field-error" data-for="p_postalCode"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ADDITIONAL PASSENGERS -->
+      <div class="section-block" id="additionalSection" style="display:none">
+        <div class="block-head">
+          <h2>Additional passengers</h2>
+          <p>Each passenger must have their own ID details. Contact info is shared from above.</p>
+        </div>
+        <div id="additionalList"></div>
+      </div>
+
+      <!-- TERMS -->
+      <div class="section-block">
+        <label class="terms-box" id="termsBox">
+          <input type="checkbox" id="terms" required>
+          <span>
+            I have read and accept the
+            <a href="about.html#terms" target="_blank" rel="noopener">terms and conditions</a>
+            and the
+            <a href="about.html#privacy" target="_blank" rel="noopener">privacy policy</a>.
+            I confirm that all passenger details are correct and match their government-issued IDs.
+          </span>
+        </label>
+        <div class="field-error" data-for="terms" style="margin-top:8px"></div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="form-actions">
+        <a href="flights.html" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/>
+          </svg>
+          Back
+        </a>
+        <button type="submit" class="btn btn-rose btn-lg">
+          Continue to add-ons
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M8 5l7 7-7 7V5z"/>
+          </svg>
+        </button>
+      </div>
+
+    </form>
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="sidebar" aria-label="Booking summary">
+
+      <!-- Flight summary (top) -->
+      <div class="side-card">
+        <h3>Your flight</h3>
+        <div class="flight-summary">
+          <div class="fs-route">
+            <span id="sideFrom">—</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5l7 7-7 7V5z"/>
+            </svg>
+            <span id="sideTo">—</span>
+          </div>
+          <div class="fs-times">
+            <div><strong id="sideDep">—</strong><span>Departs</span></div>
+            <div class="fs-arrow">→</div>
+            <div><strong id="sideArr">—</strong><span>Arrives</span></div>
+          </div>
+          <div class="fs-meta">
+            <div><span>Date</span><strong id="sideDate">—</strong></div>
+            <div><span>Duration</span><strong id="sideDur">—</strong></div>
+            <div><span>Aircraft</span><strong id="sideAircraft">—</strong></div>
+            <div><span>Class</span><strong>Economy</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fare summary -->
+      <div class="side-card">
+        <h3>Fare summary</h3>
+        <div class="side-row">
+          <span>Fare per passenger</span>
+          <strong id="sideFare">—</strong>
+        </div>
+        <div class="side-row">
+          <span>Passengers</span>
+          <strong id="sidePax">—</strong>
+        </div>
+        <div class="side-row">
+          <span>Taxes</span>
+          <strong>Included</strong>
+        </div>
+        <div class="side-total">
+          <span>Total</span>
+          <span class="amount" id="sideTotal">—</span>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <div class="ftr-brand">
+        <img class="ftr-logo" src="assets/logo.svg" alt="Jambojet">
+        <p>Low-fare flights across Kenya. This is a demonstration site and is not affiliated with Jambojet Ltd.</p>
+      </div>
+      <div>
+        <h4>Book</h4>
+        <ul>
+          <li><a href="index.html">Search flights</a></li>
+          <li><a href="flights.html">Flights</a></li>
+          <li><a href="offers.html">Monthly offers</a></li>
+          <li><a href="manage.html">Manage booking</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About us</a></li>
+          <li><a href="about.html#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="about.html#terms">Terms &amp; conditions</a></li>
+          <li><a href="about.html#privacy">Privacy policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr-bot">
+      <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+      <span>Built for learning · not for real bookings</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ SHARED CONFIG (real credentials) ============ -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 4500,
+  businessPrice: 12000,
+  advanceDays: 7,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.delay = (ms) => new Promise((r) => setTimeout(r, ms));
+window.pad2 = (n) => String(n).padStart(2, "0");
+window.monthName = () =>
+  new Date().toLocaleString("en-US", { month: "long" });
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- ============ PAGE SCRIPT — booking.html only ============ -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Mobile menu ---------- */
+  var burger = $("burger");
+  var nav = $("nav");
+  burger.addEventListener("click", function () {
+    var isOpen = nav.classList.toggle("open");
+    burger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+  nav.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (window.innerWidth <= 940) {
+        nav.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+
+  /* ---------- 2. Read flight from sessionStorage ---------- */
+  var flight = null;
+  try { flight = JSON.parse(sessionStorage.getItem("jm_flight") || "null"); }
+  catch (e) { /* ignore */ }
+
+  if (!flight || !flight.from || !flight.to) {
+    location.href = "index.html#search";
+    return;
+  }
+
+  var pax = Math.max(1, Number(flight.pax) || 1);
+
+  /* ---------- 3. Helpers ---------- */
+  function shortCode(str) {
+    var m = String(str).match(/\(([^)]+)\)/);
+    return m ? m[1] : str;
+  }
+  function cityName(str) {
+    return String(str).replace(/\s*\([^)]+\)\s*/, "").trim();
+  }
+  function prettyDate(iso) {
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString("en-US", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric"
+    });
+  }
+  function money(n) {
+    return "KES " + Number(n || 0).toLocaleString();
+  }
+  function normalizePhone(raw) {
+    var digits = String(raw).replace(/[^\d]/g, "");
+    if (digits.length === 10 && digits[0] === "0") digits = "254" + digits.slice(1);
+    else if (digits.length === 9) digits = "254" + digits;
+    return digits;
+  }
+  function isValidPhone(raw) {
+    var n = normalizePhone(raw);
+    return /^254[71]\d{8}$/.test(n);
+  }
+  function isValidEmail(s) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  }
+  function calcAge(dobStr) {
+    if (!dobStr) return null;
+    var dob = new Date(dobStr + "T00:00:00");
+    if (isNaN(dob)) return null;
+    var now = new Date();
+    var age = now.getFullYear() - dob.getFullYear();
+    var m = now.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+    return age;
+  }
+  function ageGroupFromAge(age) {
+    if (age === null) return "";
+    if (age < 2) return "Infant";
+    if (age < 12) return "Child";
+    return "Adult";
+  }
+  function ageGroupFromDob(dobStr) {
+    var age = calcAge(dobStr);
+    return ageGroupFromAge(age);
+  }
+
+  /* ---------- 4. Paint summary bar ---------- */
+  $("sumFrom").textContent = shortCode(flight.from);
+  $("sumTo").textContent = shortCode(flight.to);
+  $("sumDate").textContent = prettyDate(flight.date);
+  $("sumFlight").textContent = flight.departure || "—";
+  $("sumPax").textContent = pax;
+
+  /* ---------- 5. Paint sidebar ---------- */
+  $("sideFrom").textContent = cityName(flight.from);
+  $("sideTo").textContent = cityName(flight.to);
+  $("sideDep").textContent = flight.departure || "—";
+  $("sideArr").textContent = flight.arrival || "—";
+  $("sideDate").textContent = prettyDate(flight.date);
+  $("sideDur").textContent = flight.durationLabel || "—";
+  $("sideAircraft").textContent = flight.aircraft || "—";
+  $("sideFare").textContent = money(flight.fare);
+  $("sidePax").textContent = pax;
+  $("sideTotal").textContent = money(flight.fare * pax);
+
+  /* ---------- 6. Auto-calc age group for primary ---------- */
+  $("p_dob").addEventListener("change", function () {
+    var dobStr = this.value;
+    var age = calcAge(dobStr);
+    var group = ageGroupFromAge(age);
+    $("p_ageGroup").value = group;
+
+    /* Validate date not in the future */
+    if (dobStr) {
+      var dob = new Date(dobStr + "T00:00:00");
+      if (dob > new Date()) {
+        setFieldError("p_dob", "Date of birth cannot be in the future.");
+      } else if (age !== null && age > 120) {
+        setFieldError("p_dob", "Please enter a valid date of birth.");
+      } else {
+        clearFieldError("p_dob");
+      }
+    }
+  });
+
+  /* ---------- 7. Build additional passengers ---------- */
+  function additionalPassengerHTML(index) {
+    return (
+      '<div class="card" style="margin-bottom:14px" data-passenger="' + index + '">' +
+        '<div class="block-subhead">' +
+          '<span>Passenger ' + index + '</span>' +
+          '<span class="sub-pill">Own ID required</span>' +
+        '</div>' +
+        '<div class="grid">' +
+          '<div class="field">' +
+            '<label for="p' + index + '_title">Title <span class="req">*</span></label>' +
+            '<select id="p' + index + '_title" required>' +
+              '<option value="">Choose…</option>' +
+              '<option value="Mr">Mr</option>' +
+              '<option value="Ms">Ms</option>' +
+              '<option value="Mrs">Mrs</option>' +
+              '<option value="Dr">Dr</option>' +
+            '</select>' +
+            '<div class="field-error" data-for="p' + index + '_title"></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_gender">Gender <span class="req">*</span></label>' +
+            '<select id="p' + index + '_gender" required>' +
+              '<option value="">Choose…</option>' +
+              '<option value="Male">Male</option>' +
+              '<option value="Female">Female</option>' +
+              '<option value="Other">Other</option>' +
+              '<option value="Prefer not to say">Prefer not to say</option>' +
+            '</select>' +
+            '<div class="field-error" data-for="p' + index + '_gender"></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_firstName">First name <span class="req">*</span></label>' +
+            '<input id="p' + index + '_firstName" required>' +
+            '<div class="field-error" data-for="p' + index + '_firstName"></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_lastName">Last name <span class="req">*</span></label>' +
+            '<input id="p' + index + '_lastName" required>' +
+            '<div class="field-error" data-for="p' + index + '_lastName"></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_dob">Date of birth <span class="req">*</span></label>' +
+            '<input id="p' + index + '_dob" type="date" required>' +
+            '<div class="field-error" data-for="p' + index + '_dob"></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_ageGroup">Passenger type</label>' +
+            '<input id="p' + index + '_ageGroup" readonly tabindex="-1" style="background:#F7F7FA;color:var(--muted)">' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_idType">ID type <span class="req">*</span></label>' +
+            '<select id="p' + index + '_idType" required>' +
+              '<option value="">Choose…</option>' +
+              '<option value="National ID">National ID</option>' +
+              '<option value="Passport">Passport</option>' +
+              '<option value="Alien ID">Alien ID</option>' +
+              '<option value="Military ID">Military ID</option>' +
+            '</select>' +
+            '<div class="field-error" data-for="p' + index + '_idType"></div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="p' + index + '_idNumber">ID number <span class="req">*</span></label>' +
+            '<input id="p' + index + '_idNumber" required>' +
+            '<div class="field-error" data-for="p' + index + '_idNumber"></div>' +
+          '</div>' +
+          '<div class="field field-full">' +
+            '<label for="p' + index + '_country">Country <span class="req">*</span></label>' +
+            '<select id="p' + index + '_country" required>' +
+              '<option value="">Choose country…</option>' +
+              '<option value="Kenya">Kenya</option>' +
+              '<option value="Uganda">Uganda</option>' +
+              '<option value="Tanzania">Tanzania</option>' +
+              '<option value="Rwanda">Rwanda</option>' +
+              '<option value="South Sudan">South Sudan</option>' +
+              '<option value="DR Congo">DR Congo</option>' +
+              '<option value="Ethiopia">Ethiopia</option>' +
+              '<option value="Somalia">Somalia</option>' +
+              '<option value="Burundi">Burundi</option>' +
+              '<option value="Zambia">Zambia</option>' +
+              '<option value="Zimbabwe">Zimbabwe</option>' +
+              '<option value="South Africa">South Africa</option>' +
+            '</select>' +
+            '<div class="field-error" data-for="p' + index + '_country"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  if (pax > 1) {
+    $("additionalSection").style.display = "block";
+    var out = "";
+    for (var i = 2; i <= pax; i++) out += additionalPassengerHTML(i);
+    $("additionalList").innerHTML = out;
+
+    /* Wire up age auto-calc for additional passengers */
+    for (var j = 2; j <= pax; j++) {
+      (function (idx) {
+        var dobEl = $("p" + idx + "_dob");
+        if (!dobEl) return;
+        dobEl.addEventListener("change", function () {
+          var age = calcAge(this.value);
+          $("p" + idx + "_ageGroup").value = ageGroupFromAge(age);
+          if (this.value) {
+            var d = new Date(this.value + "T00:00:00");
+            if (d > new Date()) {
+              setFieldError("p" + idx + "_dob", "Date of birth cannot be in the future.");
+            } else if (age !== null && age > 120) {
+              setFieldError("p" + idx + "_dob", "Please enter a valid date of birth.");
+            } else {
+              clearFieldError("p" + idx + "_dob");
+            }
+          }
+        });
+      })(j);
+    }
+  }
+
+  /* ---------- 8. Error handling helpers ---------- */
+  function setFieldError(fieldId, message) {
+    var fieldEl = $(fieldId);
+    if (fieldEl) {
+      var wrap = fieldEl.closest(".field");
+      if (wrap) {
+        wrap.classList.add("invalid");
+        wrap.classList.remove("valid");
+      }
+    }
+    var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
+    if (errEl) {
+      errEl.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+          '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>' +
+        '</svg>' +
+        '<span>' + message + '</span>';
+      errEl.classList.add("show");
+    }
+  }
+  function clearFieldError(fieldId) {
+    var fieldEl = $(fieldId);
+    if (fieldEl) {
+      var wrap = fieldEl.closest(".field");
+      if (wrap) {
+        wrap.classList.remove("invalid");
+        if (fieldEl.value) wrap.classList.add("valid");
+      }
+    }
+    var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
+    if (errEl) {
+      errEl.innerHTML = "";
+      errEl.classList.remove("show");
+    }
+  }
+  function clearAllErrors() {
+    document.querySelectorAll(".field.invalid").forEach(function (f) {
+      f.classList.remove("invalid");
+    });
+    document.querySelectorAll(".field.valid").forEach(function (f) {
+      f.classList.remove("valid");
+    });
+    document.querySelectorAll(".field-error").forEach(function (e) {
+      e.innerHTML = "";
+      e.classList.remove("show");
+    });
+    var box = $("formErrors");
+    box.style.display = "none";
+    box.innerHTML = "";
+  }
+  function showErrorSummary(errors) {
+    if (!errors.length) return;
+    var box = $("formErrors");
+    box.innerHTML =
+      "<strong>Please fix " + errors.length + " issue" + (errors.length === 1 ? "" : "s") + ":</strong><ul>" +
+      errors.map(function (e) { return "<li>• " + e + "</li>"; }).join("") +
+      "</ul>";
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  /* Clear per-field error as the user edits */
+  document.querySelectorAll(".field input, .field select").forEach(function (el) {
+    el.addEventListener("input", function () {
+      var wrap = el.closest(".field");
+      if (wrap) wrap.classList.remove("invalid");
+    });
+    el.addEventListener("change", function () {
+      var wrap = el.closest(".field");
+      if (wrap) wrap.classList.remove("invalid");
+    });
+  });
+
+  /* Terms box highlight clearing */
+  $("terms").addEventListener("change", function () {
+    if (this.checked) {
+      $("termsBox").classList.remove("invalid");
+      clearFieldError("terms");
+    }
+  });
+
+  /* ---------- 9. Validation ---------- */
+  function validatePrimary() {
+    var errors = [];
+
+    var title = $("p_title").value.trim();
+    if (!title) {
+      setFieldError("p_title", "Select a title.");
+      errors.push("Primary passenger title is required.");
+    } else clearFieldError("p_title");
+
+    var gender = $("p_gender").value.trim();
+    if (!gender) {
+      setFieldError("p_gender", "Select a gender.");
+      errors.push("Primary passenger gender is required.");
+    } else clearFieldError("p_gender");
+
+    var firstName = $("p_firstName").value.trim();
+    if (firstName.length < 2) {
+      setFieldError("p_firstName", "Enter at least 2 characters.");
+      errors.push("Primary first name is required.");
+    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(firstName)) {
+      setFieldError("p_firstName", "Letters, spaces, hyphens and apostrophes only.");
+      errors.push("Primary first name contains invalid characters.");
+    } else clearFieldError("p_firstName");
+
+    var lastName = $("p_lastName").value.trim();
+    if (lastName.length < 2) {
+      setFieldError("p_lastName", "Enter at least 2 characters.");
+      errors.push("Primary last name is required.");
+    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(lastName)) {
+      setFieldError("p_lastName", "Letters, spaces, hyphens and apostrophes only.");
+      errors.push("Primary last name contains invalid characters.");
+    } else clearFieldError("p_lastName");
+
+    var dob = $("p_dob").value;
+    if (!dob) {
+      setFieldError("p_dob", "Date of birth is required.");
+      errors.push("Primary date of birth is required.");
+    } else {
+      var age = calcAge(dob);
+      if (age === null) {
+        setFieldError("p_dob", "Enter a valid date.");
+        errors.push("Primary date of birth is invalid.");
+      } else if (age < 0) {
+        setFieldError("p_dob", "Date of birth cannot be in the future.");
+        errors.push("Primary date of birth is in the future.");
+      } else if (age > 120) {
+        setFieldError("p_dob", "Enter a valid date of birth.");
+        errors.push("Primary date of birth looks invalid.");
+      } else if (age < 2 && pax > 1) {
+        /* infants must travel with an adult but not alone - already have adult by definition */
+        clearFieldError("p_dob");
+      } else {
+        clearFieldError("p_dob");
+      }
+    }
+
+    var idType = $("p_idType").value.trim();
+    if (!idType) {
+      setFieldError("p_idType", "Select an ID type.");
+      errors.push("Primary ID type is required.");
+    } else clearFieldError("p_idType");
+
+    var idNumber = $("p_idNumber").value.trim();
+    if (idNumber.length < 5) {
+      setFieldError("p_idNumber", "Enter at least 5 characters.");
+      errors.push("Primary ID number is required.");
+    } else if (!/^[A-Za-z0-9\/-]+$/.test(idNumber)) {
+      setFieldError("p_idNumber", "Letters, numbers, hyphens and slashes only.");
+      errors.push("Primary ID number contains invalid characters.");
+    } else clearFieldError("p_idNumber");
+
+    var email = $("p_email").value.trim();
+    if (!isValidEmail(email)) {
+      setFieldError("p_email", "Enter a valid email address.");
+      errors.push("A valid email is required — your e-ticket is sent here.");
+    } else clearFieldError("p_email");
+
+    var phone = $("p_phone").value.trim();
+    if (!isValidPhone(phone)) {
+      setFieldError("p_phone", "Enter a valid Kenyan number (07XX XXX XXX or 01XX XXX XXX).");
+      errors.push("A valid Kenyan phone number is required for M-Pesa.");
+    } else clearFieldError("p_phone");
+
+    var country = $("p_country").value.trim();
+    if (!country) {
+      setFieldError("p_country", "Select your country of residence.");
+      errors.push("Primary country is required.");
+    } else clearFieldError("p_country");
+
+    var city = $("p_city").value.trim();
+    if (city.length < 2) {
+      setFieldError("p_city", "Enter your city or town.");
+      errors.push("Primary city / town is required.");
+    } else clearFieldError("p_city");
+
+    var addressLine = $("p_addressLine").value.trim();
+    if (addressLine.length < 5) {
+      setFieldError("p_addressLine", "Enter at least 5 characters (building, house number, street).");
+      errors.push("Primary street address is required.");
+    } else clearFieldError("p_addressLine");
+
+    /* Postal code optional, but if provided validate roughly */
+    var postalCode = $("p_postalCode").value.trim();
+    if (postalCode) {
+      if (!/^[A-Za-z0-9 -]{3,10}$/.test(postalCode)) {
+        setFieldError("p_postalCode", "Enter a valid postal code (3–10 characters).");
+        errors.push("Primary postal code format looks invalid.");
+      } else clearFieldError("p_postalCode");
+    } else clearFieldError("p_postalCode");
+
+    return errors;
+  }
+
+  function validateAdditional(index) {
+    var errors = [];
+    var prefix = "p" + index + "_";
+
+    if (!$(prefix + "title").value) {
+      setFieldError(prefix + "title", "Select a title.");
+      errors.push("Passenger " + index + " title is required.");
+    } else clearFieldError(prefix + "title");
+
+    if (!$(prefix + "gender").value) {
+      setFieldError(prefix + "gender", "Select a gender.");
+      errors.push("Passenger " + index + " gender is required.");
+    } else clearFieldError(prefix + "gender");
+
+    var fn = $(prefix + "firstName").value.trim();
+    if (fn.length < 2) {
+      setFieldError(prefix + "firstName", "Enter at least 2 characters.");
+      errors.push("Passenger " + index + " first name is required.");
+    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(fn)) {
+      setFieldError(prefix + "firstName", "Letters, spaces, hyphens and apostrophes only.");
+      errors.push("Passenger " + index + " first name contains invalid characters.");
+    } else clearFieldError(prefix + "firstName");
+
+    var ln = $(prefix + "lastName").value.trim();
+    if (ln.length < 2) {
+      setFieldError(prefix + "lastName", "Enter at least 2 characters.");
+      errors.push("Passenger " + index + " last name is required.");
+    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(ln)) {
+      setFieldError(prefix + "lastName", "Letters, spaces, hyphens and apostrophes only.");
+      errors.push("Passenger " + index + " last name contains invalid characters.");
+    } else clearFieldError(prefix + "lastName");
+
+    var dob = $(prefix + "dob").value;
+    if (!dob) {
+      setFieldError(prefix + "dob", "Date of birth is required.");
+      errors.push("Passenger " + index + " date of birth is required.");
+    } else {
+      var age = calcAge(dob);
+      if (age === null) {
+        setFieldError(prefix + "dob", "Enter a valid date.");
+        errors.push("Passenger " + index + " date of birth is invalid.");
+      } else if (age < 0) {
+        setFieldError(prefix + "dob", "Date of birth cannot be in the future.");
+        errors.push("Passenger " + index + " date of birth is in the future.");
+      } else if (age > 120) {
+        setFieldError(prefix + "dob", "Enter a valid date of birth.");
+        errors.push("Passenger " + index + " date of birth looks invalid.");
+      } else clearFieldError(prefix + "dob");
+    }
+
+    if (!$(prefix + "idType").value) {
+      setFieldError(prefix + "idType", "Select an ID type.");
+      errors.push("Passenger " + index + " ID type is required.");
+    } else clearFieldError(prefix + "idType");
+
+    var idNumber = $(prefix + "idNumber").value.trim();
+    if (idNumber.length < 5) {
+      setFieldError(prefix + "idNumber", "Enter at least 5 characters.");
+      errors.push("Passenger " + index + " ID number is required.");
+    } else if (!/^[A-Za-z0-9\/-]+$/.test(idNumber)) {
+      setFieldError(prefix + "idNumber", "Letters, numbers, hyphens and slashes only.");
+      errors.push("Passenger " + index + " ID number contains invalid characters.");
+    } else clearFieldError(prefix + "idNumber");
+
+    if (!$(prefix + "country").value) {
+      setFieldError(prefix + "country", "Select a country.");
+      errors.push("Passenger " + index + " country is required.");
+    } else clearFieldError(prefix + "country");
+
+    return errors;
+  }
+
+  /* ---------- 10. Submit ---------- */
+  $("passengerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    clearAllErrors();
+
+    var errors = [];
+
+    /* Primary */
+    errors = errors.concat(validatePrimary());
+
+    /* Additional */
+    var additional = [];
+    for (var i = 2; i <= pax; i++) {
+      var prefix = "p" + i + "_";
+      errors = errors.concat(validateAdditional(i));
+      additional.push({
+        title: $(prefix + "title").value.trim(),
+        gender: $(prefix + "gender").value.trim(),
+        firstName: $(prefix + "firstName").value.trim(),
+        lastName: $(prefix + "lastName").value.trim(),
+        dob: $(prefix + "dob").value,
+        ageGroup: $(prefix + "ageGroup").value,
+        idType: $(prefix + "idType").value.trim(),
+        idNumber: $(prefix + "idNumber").value.trim(),
+        country: $(prefix + "country").value.trim()
+      });
+    }
+
+    /* Terms */
+    if (!$("terms").checked) {
+      $("termsBox").classList.add("invalid");
+      var termsErr = document.querySelector('.field-error[data-for="terms"]');
+      if (termsErr) {
+        termsErr.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+            '<path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>' +
+          '</svg>' +
+          '<span>You must accept the terms and conditions to continue.</span>';
+        termsErr.classList.add("show");
+      }
+      errors.push("You must accept the terms and conditions to continue.");
+    }
+
+    if (errors.length) {
+      showErrorSummary(errors);
+      return;
+    }
+
+    /* Build payload */
+    var primaryDob = $("p_dob").value;
+    var primary = {
+      title: $("p_title").value.trim(),
+      gender: $("p_gender").value.trim(),
+      firstName: $("p_firstName").value.trim(),
+      lastName: $("p_lastName").value.trim(),
+      dob: primaryDob,
+      ageGroup: ageGroupFromDob(primaryDob),
+      idType: $("p_idType").value.trim(),
+      idNumber: $("p_idNumber").value.trim(),
+      email: $("p_email").value.trim(),
+      phone: normalizePhone($("p_phone").value.trim()),
+      country: $("p_country").value.trim(),
+      city: $("p_city").value.trim(),
+      addressLine: $("p_addressLine").value.trim(),
+      postalCode: $("p_postalCode").value.trim()
+    };
+
+    sessionStorage.setItem("jm_passenger", JSON.stringify({
+      primary: primary,
+      additional: additional,
+      pax: pax,
+      termsAccepted: true,
+      savedAt: Date.now()
+    }));
+
+    location.href = "addons.html";
+  });
+
+  /* ---------- 11. Prefill draft ---------- */
+  try {
+    var draft = JSON.parse(sessionStorage.getItem("jm_passenger") || "null");
+    if (draft && draft.primary) {
+      var p = draft.primary;
+      if (p.title) $("p_title").value = p.title;
+      if (p.gender) $("p_gender").value = p.gender;
+      if (p.firstName) $("p_firstName").value = p.firstName;
+      if (p.lastName) $("p_lastName").value = p.lastName;
+      if (p.dob) {
+        $("p_dob").value = p.dob;
+        $("p_ageGroup").value = ageGroupFromDob(p.dob);
+      }
+      if (p.idType) $("p_idType").value = p.idType;
+      if (p.idNumber) $("p_idNumber").value = p.idNumber;
+      if (p.email) $("p_email").value = p.email;
+      if (p.phone) $("p_phone").value = p.phone;
+      if (p.country) $("p_country").value = p.country;
+      if (p.city) $("p_city").value = p.city;
+      if (p.addressLine) $("p_addressLine").value = p.addressLine;
+      if (p.postalCode) $("p_postalCode").value = p.postalCode;
+      $("terms").checked = !!draft.termsAccepted;
+
+      if (pax > 1 && Array.isArray(draft.additional)) {
+        draft.additional.forEach(function (ap, idx) {
+          var n = idx + 2;
+          var prefix = "p" + n + "_";
+          if (ap.title) $(prefix + "title").value = ap.title;
+          if (ap.gender) $(prefix + "gender").value = ap.gender;
+          if (ap.firstName) $(prefix + "firstName").value = ap.firstName;
+          if (ap.lastName) $(prefix + "lastName").value = ap.lastName;
+          if (ap.dob) {
+            $(prefix + "dob").value = ap.dob;
+            $(prefix + "ageGroup").value = ageGroupFromDob(ap.dob);
+          }
+          if (ap.idType) $(prefix + "idType").value = ap.idType;
+          if (ap.idNumber) $(prefix + "idNumber").value = ap.idNumber;
+          if (ap.country) $(prefix + "country").value = ap.country;
+        });
+      }
+    }
+  } catch (e) { /* silent */ }
+
+})();
+</script>
+
+<!-- ============ FIREBASE — modular SDK v11.6.1 ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+function pick(obj, keys, fallback) {
+  if (!obj) return fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var path = keys[i];
+    var val = path.split(".").reduce(function (o, k) {
+      return o && o[k] !== undefined && o[k] !== null ? o[k] : undefined;
+    }, obj);
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return fallback;
+}
+
+try {
+  const app = initializeApp(window.JM.firebase);
+  const db = getFirestore(app);
+  const APP_ID = window.JM.appId || "jambojet-clone-app";
+
+  /* Keep window.JM_CONFIG fresh so downstream pages read latest values */
+  window.JM_CONFIG = window.JM_CONFIG || Object.assign({}, window.DEFAULTS);
+
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "promo"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const eco = pick(d, ["economyPrice","economy_price","price_economy","economyFare","priceEconomy","economy.fare","economy.price","fares.economy","prices.economy"], null);
+      if (eco !== null) window.JM_CONFIG.economyPrice = Number(eco);
+      const biz = pick(d, ["businessPrice","business_price","price_business","businessFare","priceBusiness","business.fare","business.price","fares.business","prices.business"], null);
+      if (biz !== null) window.JM_CONFIG.businessPrice = Number(biz);
+      const adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days","advanceBookingDays","advance_booking_days","daysInAdvance","days_in_advance","offer.advanceDays"], null);
+      if (adv !== null) window.JM_CONFIG.advanceDays = Number(adv);
+    },
+    (err) => console.warn("Promo config listener error:", err && err.message || err)
+  );
+
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "payment"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const pb = pick(d, ["paybill","paybillNumber","paybill_number","businessNo","business_no","businessNumber","business_number","till","tillNumber","till_number","shortcode","shortCode"], null);
+      if (pb !== null) window.JM_CONFIG.paybill = String(pb);
+      const ac = pick(d, ["account","accountNumber","account_number","accountNo","account_no","accountRef","account_ref"], null);
+      if (ac !== null) window.JM_CONFIG.account = String(ac);
+      const pn = pick(d, ["paybillName","paybill_name","businessName","business_name","name","label","companyName","company_name"], null);
+      if (pn !== null) window.JM_CONFIG.paybillName = String(pn);
+    },
+    (err) => console.warn("Payment config listener error:", err && err.message || err)
+  );
+} catch (e) {
+  console.warn("Firebase init failed — using DEFAULTS.", e);
+}
+</script>
+
+</body>
+</html>

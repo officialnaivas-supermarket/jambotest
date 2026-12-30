@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monthly Offers | Jambojet</title>
+<meta name="description" content="This month's offers and fares. Fly Kenya from KSH 999 with promo code JM999.">
+<meta name="theme-color" content="#E20077">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · offers.html
+   Monthly offers — standalone (only logo + favicon as images)
+   Dynamic KSH 999 starting offer, promo code, Basic/Smart fares
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F5F5F7; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --warn:#B36A00; --warn-bg:#FFF7DB; --warn-bd:#FFDD03;
+  --ok:#1B5E20; --ok-bg:#E8F5E9; --ok-bd:#C8E6C9;
+  --r-sm:8px; --r:14px; --r-lg:18px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.06);
+  --sh:0 6px 20px rgba(26,26,26,.08);
+  --sh-lg:0 20px 50px rgba(26,26,26,.16);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:var(--pill);font-weight:800;font-size:14.5px;
+  transition:transform .15s var(--ease),filter .15s var(--ease),box-shadow .15s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.25)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-yellow:hover{filter:brightness(1.03);transform:translateY(-1px)}
+.btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-sm{padding:9px 16px;font-size:13px}
+.btn-lg{padding:14px 28px;font-size:15.5px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+
+.tag{
+  display:inline-block;padding:5px 12px;border-radius:var(--pill);
+  font-size:11.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+  background:var(--yellow);color:var(--ink);
+}
+.tag.green{background:var(--green);color:var(--ink)}
+.tag.rose{background:var(--rose);color:#fff}
+.tag.outline{background:#fff;color:var(--rose);border:1.5px solid var(--rose)}
+.tag.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+.hdr-in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:64px;gap:12px}
+.hdr-left{display:flex;align-items:center;gap:8px}
+.back-btn{padding:6px;color:var(--rose);border-radius:8px;display:inline-flex}
+.back-btn svg{width:24px;height:24px}
+.hdr-center{display:flex;justify-content:center}
+.hdr-center img{height:30px;width:auto}
+.hdr-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.user-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:var(--pill);
+  background:#FFF0F8;border:1px solid #FFD6EB;color:var(--rose);
+  font-size:12.5px;font-weight:800;
+}
+.user-chip .uc-pts{
+  background:var(--yellow);color:var(--ink);
+  padding:1px 6px;border-radius:99px;font-size:11px;font-weight:800;
+}
+.user-avatar-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.user-avatar-btn .ua-dot{
+  position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;
+  background:var(--green);border:2px solid #fff;display:none;
+}
+
+/* =========================================================
+   HERO — Dynamic offer banner
+   ========================================================= */
+.offers-hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,221,3,.22), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(255,255,255,.12), transparent 50%),
+    linear-gradient(135deg, var(--rose) 0%, var(--rose-dk) 65%, #5B0030 100%);
+  padding:48px 0 54px;
+}
+.offers-hero-in{
+  position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;
+}
+@media (max-width:840px){ .offers-hero-in{grid-template-columns:1fr;gap:22px} }
+.offers-hero-left .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:var(--pill);
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  backdrop-filter:blur(6px);margin-bottom:16px;
+}
+.offers-hero h1{
+  font-size:clamp(28px,4vw,48px);font-weight:900;line-height:1.05;
+  letter-spacing:-.03em;margin-bottom:14px;
+}
+.offers-hero h1 .accent{color:var(--yellow)}
+.offers-hero p{
+  font-size:clamp(14.5px,1.5vw,17px);opacity:.95;max-width:520px;line-height:1.55;
+}
+.offers-hero .hero-cta{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* Offer summary card (right side of hero) */
+.hero-offer-card{
+  background:rgba(0,0,0,.18);border:1.5px solid rgba(255,221,3,.55);
+  border-radius:18px;padding:22px;backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;gap:12px;
+}
+.hero-offer-card .hoc-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.hero-offer-card .hoc-label{
+  font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#FFE8F4;
+}
+.hero-offer-card .hoc-price{
+  display:flex;align-items:baseline;gap:6px;
+}
+.hero-offer-card .hoc-price .cur{font-size:15px;font-weight:800;color:#FFE8F4}
+.hero-offer-card .hoc-price .amt{
+  font-size:44px;font-weight:900;color:var(--yellow);line-height:1;letter-spacing:-.02em;
+}
+.hero-offer-card .hoc-price .per{font-size:12px;font-weight:600;color:#FFE8F4;margin-left:4px}
+.hero-offer-card .hoc-code{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-radius:12px;
+  background:var(--yellow);color:var(--ink);
+  cursor:pointer;
+  transition:transform .15s var(--ease);
+  border:1.5px dashed var(--ink);
+}
+.hero-offer-card .hoc-code:hover{transform:translateY(-1px)}
+.hero-offer-card .hoc-code .code-lbl{
+  font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;line-height:1;
+  margin-bottom:4px;
+}
+.hero-offer-card .hoc-code .code-val{
+  font-family:'SF Mono',Menlo,Consolas,monospace;
+  font-size:20px;font-weight:900;letter-spacing:.04em;line-height:1;
+}
+.hero-offer-card .hoc-code .code-copy{
+  font-size:10.5px;font-weight:900;letter-spacing:.3px;text-transform:uppercase;
+  padding:5px 10px;border-radius:6px;
+  background:var(--ink);color:var(--yellow);
+}
+.hero-offer-card .hoc-note{font-size:11.5px;line-height:1.45;color:#FFE8F4}
+.hero-offer-card .hoc-note strong{color:var(--yellow)}
+
+/* =========================================================
+   SECTIONS
+   ========================================================= */
+.section-wrap{padding:44px 0 44px}
+.section-wrap.white{background:#fff}
+.section-wrap.grey{background:var(--bg)}
+.sec-head{max-width:640px;margin-bottom:28px}
+.sec-head h2{font-size:clamp(22px,2.8vw,30px);font-weight:900}
+.sec-head p{color:var(--muted);margin-top:8px;font-size:14.5px;line-height:1.55}
+
+/* =========================================================
+   FARE CLASSES — Basic & Smart
+   ========================================================= */
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){ .class-grid{grid-template-columns:1fr} }
+.class-card{
+  position:relative;overflow:hidden;
+  background:#fff;border-radius:18px;padding:24px;
+  border:1px solid var(--line);box-shadow:var(--sh-sm);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease);
+}
+.class-card:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.class-card.basic{border-top:5px solid var(--yellow)}
+.class-card.smart{border-top:5px solid var(--rose)}
+.class-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.class-name{font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.class-badge{
+  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;text-transform:uppercase;
+  background:#FFF8DB;color:#7A6300;
+}
+.class-card.smart .class-badge{background:#FFF0F8;color:var(--rose)}
+.class-price{
+  font-size:40px;font-weight:900;letter-spacing:-.02em;line-height:1;color:var(--ink);
+  display:flex;align-items:baseline;gap:6px;
+}
+.class-price .cur{font-size:15px;font-weight:800;color:var(--muted);align-self:flex-start;margin-top:6px}
+.class-price .per{font-size:12px;font-weight:600;color:var(--muted);align-self:flex-end;margin-bottom:6px}
+.class-desc{font-size:13.5px;color:var(--muted);margin:10px 0 14px;line-height:1.55}
+.class-perks{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.class-perks li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.class-perks li svg{width:16px;height:16px;color:var(--green);flex:0 0 auto;margin-top:2px}
+.class-card.smart .class-perks li svg{color:var(--rose)}
+
+/* =========================================================
+   RULES & EXCLUSIONS
+   ========================================================= */
+.rules-card{
+  padding:20px 22px;border-radius:18px;
+  background:linear-gradient(135deg,#FFF8FC 0%,#FFFFFF 60%);
+  border:1px solid #FFD6EB;
+  display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;
+  margin-bottom:16px;
+}
+@media (max-width:640px){ .rules-card{grid-template-columns:1fr;gap:12px} }
+.rules-icon{
+  width:48px;height:48px;border-radius:12px;flex:0 0 auto;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(226,0,119,.1);color:var(--rose);
+}
+.rules-icon svg{width:24px;height:24px}
+.rules-body h3{font-size:16px;font-weight:900;margin-bottom:6px}
+.rules-body p{font-size:13.5px;color:var(--muted);line-height:1.6}
+.rules-body p strong{color:var(--ink);font-weight:800}
+
+/* Exclusion badges row */
+.excl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.excl-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  background:var(--warn-bg);border:1px solid var(--warn-bd);
+  color:var(--warn);font-size:11.5px;font-weight:800;letter-spacing:.2px;
+}
+.excl-pill svg{width:13px;height:13px}
+
+/* =========================================================
+   ROUTE GRID
+   ========================================================= */
+.dest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:840px){ .dest-grid{grid-template-columns:1fr 1fr} }
+@media (max-width:520px){ .dest-grid{grid-template-columns:1fr} }
+.dest-card{
+  position:relative;overflow:hidden;padding:20px;min-height:160px;
+  border-radius:18px;color:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .2s var(--ease);
+  cursor:pointer;text-align:left;
+  border:0;width:100%;
+}
+.dest-card:hover{transform:translateY(-3px)}
+.dest-card::after{
+  content:"";position:absolute;inset:auto -30px -30px auto;
+  width:170px;height:170px;border-radius:50%;
+  background:rgba(255,255,255,.09);
+  transition:transform .3s var(--ease);
+}
+.dest-card:hover::after{transform:scale(1.15)}
+.dest-1{background:linear-gradient(135deg,#E20077,#9B0052)}
+.dest-2{background:linear-gradient(135deg,#FF6B1A,#E20077)}
+.dest-3{background:linear-gradient(135deg,#1E88E5,#5B2E9E)}
+.dest-4{background:linear-gradient(135deg,#2E7D32,#A6CE00)}
+.dest-5{background:linear-gradient(135deg,#C2185B,#5D1049)}
+.dest-6{background:linear-gradient(135deg,#00838F,#004D56)}
+.dest-code{
+  display:inline-block;padding:5px 10px;border-radius:var(--pill);
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);
+  font-size:11px;font-weight:900;letter-spacing:.6px;
+  position:relative;z-index:1;align-self:flex-start;
+}
+.dest-name{font-size:18px;font-weight:900;letter-spacing:-.02em;position:relative;z-index:1}
+.dest-meta{
+  font-size:12px;opacity:.9;margin-top:4px;position:relative;z-index:1;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.dest-meta .price-tag{
+  font-size:12.5px;font-weight:900;
+  padding:3px 9px;border-radius:6px;
+  background:rgba(255,255,255,.25);
+}
+.dest-meta .excl{
+  font-size:10.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;
+  padding:2px 7px;border-radius:5px;
+  background:rgba(0,0,0,.25);
+}
+
+/* =========================================================
+   FAQ accordion
+   ========================================================= */
+.faq-list{display:flex;flex-direction:column;gap:10px}
+.faq-item{
+  background:#fff;border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;
+  transition:box-shadow .18s var(--ease);
+}
+.faq-item[open]{box-shadow:var(--sh)}
+.faq-item summary{
+  padding:14px 18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:14.5px;font-weight:800;color:var(--ink);
+  list-style:none;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{
+  content:"+";font-size:22px;font-weight:300;color:var(--rose);
+  transition:transform .18s var(--ease);line-height:1;
+}
+.faq-item[open] summary::after{content:"−"}
+.faq-item .faq-body{
+  padding:0 18px 16px;
+  font-size:13.5px;color:var(--muted);line-height:1.65;
+}
+.faq-item .faq-body p + p{margin-top:8px}
+.faq-item .faq-body strong{color:var(--ink);font-weight:800}
+
+/* =========================================================
+   CTA banner
+   ========================================================= */
+.cta{padding:20px 0 50px}
+.cta-inner{
+  position:relative;overflow:hidden;
+  padding:44px 36px;border-radius:24px;
+  background:linear-gradient(135deg,var(--ink) 0%,#2A1520 100%);
+  color:#fff;text-align:center;
+}
+.cta-inner::before{
+  content:"";position:absolute;inset:-40% -10% auto auto;
+  width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,0,119,.4),transparent 60%);
+  pointer-events:none;
+}
+.cta-inner h2{position:relative;font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:-.02em}
+.cta-inner p{position:relative;opacity:.85;max-width:520px;margin:12px auto 22px;font-size:14.5px;line-height:1.55}
+.cta-inner .btn{position:relative}
+
+/* Footer */
+.ftr{background:var(--ink);color:#C9C9D0;font-size:12.5px;padding:30px 0 18px}
+.ftr-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11.5px;color:#8F8F98}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="hdr-left">
+      <a class="back-btn" href="index.html" aria-label="Back to home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6l-6 6 6 6"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hdr-center">
+      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+    </div>
+    <div class="hdr-right">
+      <span class="user-chip" id="userChip" style="display:none">
+        <span id="userChipName">User</span>
+        <span class="uc-pts"><span id="userChipPts">0</span> pts</span>
+      </span>
+      <button type="button" class="user-avatar-btn" id="userAvatarBtn" aria-label="Account">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+        </svg>
+        <span class="ua-dot" id="userAvatarDot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- =========================================================
+       DYNAMIC OFFER HERO
+       ========================================================= -->
+  <section class="offers-hero">
+    <div class="wrap offers-hero-in">
+      <div class="offers-hero-left">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+          Offer updated <span id="offerMonth">—</span>
+        </span>
+        <h1>
+          Fly Kenya for <span class="accent">KSH <span id="heroPriceTop">999</span></span>
+          <br>
+          <span style="font-size:.65em;font-weight:800;opacity:.95">this month with <span id="heroPromoTop">JM999</span></span>
+        </h1>
+        <p>
+          Our lowest fares of the month — one-way Basic from
+          <strong>KSH <span id="heroPriceBody">999</span></strong>.
+          Book ahead to unlock the offer. Excludes the Mombasa route.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-yellow btn-lg" href="index.html#book">Book now</a>
+          <a class="btn btn-ghost btn-lg" href="#fares" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">
+            See fares
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-offer-card">
+        <div class="hoc-top">
+          <span class="hoc-label">Starting fare</span>
+          <span class="tag" id="hocMonthTag">—</span>
+        </div>
+        <div class="hoc-price">
+          <span class="cur">KSH</span>
+          <span class="amt" id="hocPrice">999</span>
+          <span class="per">one-way</span>
+        </div>
+        <div class="hoc-code" id="hocCode" role="button" tabindex="0" aria-label="Copy promo code">
+          <div style="text-align:left">
+            <div class="code-lbl">Use promo code</div>
+            <div class="code-val" id="hocCodeVal">JM999</div>
+          </div>
+          <span class="code-copy" id="hocCodeCopy">Copy</span>
+        </div>
+        <div class="hoc-note">
+          Apply code <strong id="hocCodeNote">JM999</strong> before searching.
+          Valid for one-way bookings at least <strong id="hocAdvance">2</strong> day(s) in advance.
+          <span style="display:block;margin-top:4px;opacity:.85">Round-trip is excluded from offers.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FARE CLASSES — Basic & Smart
+       ========================================================= -->
+  <section class="section-wrap white" id="fares">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>This month's fare classes</h2>
+        <p>Two simple fares: <strong>Basic</strong> for the lowest price, <strong>Smart</strong> for a more flexible trip with extra perks. Taxes included.</p>
+      </div>
+
+      <div class="class-grid">
+
+        <!-- BASIC -->
+        <div class="class-card basic">
+          <div class="class-card-top">
+            <span class="class-name">Basic</span>
+            <span class="class-badge">Best value</span>
+          </div>
+          <div class="class-price">
+            <span class="cur">KSH</span><span id="basicPrice">999</span>
+            <span class="per">one-way · taxes included</span>
+          </div>
+          <p class="class-desc">
+            Our lowest fare — perfect for weekend trips, family visits and quick business hops.
+          </p>
+          <ul class="class-perks">
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              7 kg hand luggage included
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              Standard seat assigned at check-in
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              Earn 1× loyalty points
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              Pay via M-Pesa or card
+            </li>
+          </ul>
+          <a class="btn btn-rose btn-block" href="index.html#book" data-preset="basic">
+            Book Basic
+          </a>
+        </div>
+
+        <!-- SMART -->
+        <div class="class-card smart">
+          <div class="class-card-top">
+            <span class="class-name">Smart</span>
+            <span class="class-badge">Extra perks</span>
+          </div>
+          <div class="class-price">
+            <span class="cur">KSH</span><span id="smartPrice">1,350</span>
+            <span class="per">one-way · taxes included</span>
+          </div>
+          <p class="class-desc">
+            More comfort, better baggage, priority service and double loyalty points — ideal for frequent flyers.
+          </p>
+          <ul class="class-perks">
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              15 kg checked baggage included
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              Free standard seat pick
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              Priority boarding &amp; flexible changes
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+              Earn 2× loyalty points
+            </li>
+          </ul>
+          <a class="btn btn-dark btn-block" href="index.html#book" data-preset="smart">
+            Book Smart
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       RULES & EXCLUSIONS
+       ========================================================= -->
+  <section class="section-wrap grey">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How the offer works</h2>
+        <p>A few simple rules to keep the offer fair and clear.</p>
+      </div>
+
+      <div class="rules-card">
+        <div class="rules-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm12 8v10H5V10h14z"/>
+          </svg>
+        </div>
+        <div class="rules-body">
+          <h3>Advance booking rule</h3>
+          <p>
+            To qualify for this month's offer, book at least
+            <strong id="advanceDays">2</strong> day<span id="advanceDaysPlural">s</span> before departure.
+            Flights departing sooner are still available — see the search results for live pricing.
+          </p>
+          <div class="excl-row">
+            <span class="excl-pill">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              Excludes Mombasa route
+            </span>
+            <span class="excl-pill">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              One-way only — round-trip excluded from offers
+            </span>
+            <span class="excl-pill">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+              Subject to seat availability
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-card">
+        <div class="rules-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 10h-2V8a2 2 0 0 0-2-2h-4.2l1.6-1.6L13 3 9 7l-4 4 1.4 1.4L7 11.8V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4h-2v-4h2v-2zm-6 8h-4v-6h4v6z"/>
+          </svg>
+        </div>
+        <div class="rules-body">
+          <h3>Promo code <strong id="promoRuleText">JM999</strong></h3>
+          <p>
+            Enter the code <strong id="promoRuleText2">JM999</strong> on the home page
+            <em>before</em> searching. The discount is applied automatically to the Basic and Smart fares
+            on eligible routes. Not valid for Mombasa or round-trip bookings.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       POPULAR ROUTES
+       ========================================================= -->
+  <section class="section-wrap white">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Popular routes this month</h2>
+        <p>Tap a route to prefill your search with the promo already applied.</p>
+      </div>
+
+      <div class="dest-grid">
+        <button type="button" class="dest-card dest-1" data-to="Mombasa (MBA)" data-from="Nairobi (NBO)" data-excluded="true">
+          <span class="dest-code">NBO → MBA</span>
+          <div>
+            <div class="dest-name">Nairobi → Mombasa</div>
+            <div class="dest-meta">
+              <span class="price-tag">from KSH <span class="route-price" data-mult="1.00">—</span></span>
+              <span class="excl">No promo</span>
+            </div>
+          </div>
+        </button>
+        <button type="button" class="dest-card dest-2" data-to="Kisumu (KIS)" data-from="Nairobi (NBO)">
+          <span class="dest-code">NBO → KIS</span>
+          <div>
+            <div class="dest-name">Nairobi → Kisumu</div>
+            <div class="dest-meta">
+              <span class="price-tag">from KSH <span class="route-price" data-mult="1.05">—</span></span>
+            </div>
+          </div>
+        </button>
+        <button type="button" class="dest-card dest-3" data-to="Eldoret (EDL)" data-from="Nairobi (NBO)">
+          <span class="dest-code">NBO → EDL</span>
+          <div>
+            <div class="dest-name">Nairobi → Eldoret</div>
+            <div class="dest-meta">
+              <span class="price-tag">from KSH <span class="route-price" data-mult="1.02">—</span></span>
+            </div>
+          </div>
+        </button>
+        <button type="button" class="dest-card dest-4" data-to="Malindi (MYD)" data-from="Nairobi (NBO)">
+          <span class="dest-code">NBO → MYD</span>
+          <div>
+            <div class="dest-name">Nairobi → Malindi</div>
+            <div class="dest-meta">
+              <span class="price-tag">from KSH <span class="route-price" data-mult="1.08">—</span></span>
+            </div>
+          </div>
+        </button>
+        <button type="button" class="dest-card dest-5" data-to="Diani (UKA)" data-from="Nairobi (NBO)">
+          <span class="dest-code">NBO → UKA</span>
+          <div>
+            <div class="dest-name">Nairobi → Diani</div>
+            <div class="dest-meta">
+              <span class="price-tag">from KSH <span class="route-price" data-mult="1.10">—</span></span>
+            </div>
+          </div>
+        </button>
+        <button type="button" class="dest-card dest-6" data-to="Entebbe (EBB)" data-from="Nairobi (NBO)">
+          <span class="dest-code">NBO → EBB</span>
+          <div>
+            <div class="dest-name">Nairobi → Entebbe</div>
+            <div class="dest-meta">
+              <span class="price-tag">from KSH <span class="route-price" data-mult="1.35">—</span></span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FAQ
+       ========================================================= -->
+  <section class="section-wrap grey">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Offer terms &amp; common questions</h2>
+        <p>A few things to know before you book.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Who can use this offer?</summary>
+          <div class="faq-body">
+            Anyone can book at the offered fares. Fares apply to the routes shown on this page
+            and are subject to seat availability. Offer valid while seats last.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>When does the offer end?</summary>
+          <div class="faq-body">
+            The offer runs throughout <strong id="faqMonth">this month</strong> and may be extended
+            or ended early. Book in advance to lock in the fare.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Are taxes included in the fare?</summary>
+          <div class="faq-body">
+            Yes. Every fare shown on this page already includes taxes and fees — the price you
+            see at checkout is the price you pay.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>What is the difference between Basic and Smart?</summary>
+          <div class="faq-body">
+            <p><strong>Basic</strong> is our lowest fare — includes 7 kg hand luggage and seat assignment at check-in.</p>
+            <p><strong>Smart</strong> costs more but includes 15 kg checked baggage, free standard seat pick, priority boarding, flexible changes, and 2× loyalty points.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I use the promo code on round-trip bookings?</summary>
+          <div class="faq-body">
+            No — the promo code applies to <strong>one-way bookings only</strong>. Round-trip fares are already discounted on eligible routes.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I use the promo code on the Mombasa route?</summary>
+          <div class="faq-body">
+            No — the Mombasa route is excluded from this offer. You can still book at our regular fares.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I pay?</summary>
+          <div class="faq-body">
+            M-Pesa Paybill or card. After checkout, your booking is held for 2 hours while you
+            complete payment. Your itinerary is emailed as soon as payment is confirmed.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I change or cancel my booking?</summary>
+          <div class="faq-body">
+            Yes, subject to the fare rules. Use <strong>Manage Booking</strong> with your booking reference
+            and last name. Cancellation refunds depend on when you cancel.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Do I earn loyalty points on this offer?</summary>
+          <div class="faq-body">
+            Yes. All bookings earn loyalty points — 1× for Basic and 2× for Smart. You can redeem points
+            at checkout for extra savings. Sign in to sync your balance across devices.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CTA
+       ========================================================= -->
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-inner">
+        <h2>Ready to book this month's fare?</h2>
+        <p>Pick your route, date and passengers — apply promo code <strong id="ctaPromo">JM999</strong> — and check out in under two minutes.</p>
+        <a class="btn btn-yellow btn-lg" href="index.html#book">Search flights</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+    <span>Monthly offers · KSH 999 start · Basic &amp; Smart</span>
+  </div>
+</footer>
+
+<!-- =========================================================
+     SHARED CONFIG
+     ========================================================= -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 999,
+  businessPrice: 7500,
+  advanceDays: 2,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET",
+  promoCode: "JM999",
+  promoDiscountPct: 15,
+  promoExcludeRoute: "Mombasa (MBA)"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.delay = (ms) => new Promise((r) => setTimeout(r, ms));
+window.pad2 = (n) => String(n).padStart(2, "0");
+window.monthName = () => new Date().toLocaleString("en-US", { month: "long" });
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- =========================================================
+     PAGE SCRIPT — offers.html
+     ========================================================= -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Config state ---------- */
+  var CONFIG = Object.assign({}, window.DEFAULTS);
+  window.__offersGetConfig = function () { return CONFIG; };
+  window.__offersSetConfig = function (cfg) { CONFIG = cfg; paint(); };
+
+  /* ---------- 2. Paint everything from CONFIG ---------- */
+  function paint() {
+    var eco = Number(CONFIG.economyPrice) || 999;
+    var smart = Math.round((eco * 1.35) / 50) * 50; /* Smart = Basic × 1.35 rounded to 50 */
+    var adv = Math.max(1, Number(CONFIG.advanceDays) || 2);
+    var promo = CONFIG.promoCode || "JM999";
+    var month = monthName();
+
+    /* Hero */
+    $("offerMonth").textContent = month;
+    $("hocMonthTag").textContent = month + " offer";
+    $("heroPriceTop").textContent = eco.toLocaleString();
+    $("heroPriceBody").textContent = eco.toLocaleString();
+    $("heroPromoTop").textContent = promo;
+    $("hocPrice").textContent = eco.toLocaleString();
+    $("hocCodeVal").textContent = promo;
+    $("hocCodeNote").textContent = promo;
+    $("hocAdvance").textContent = adv;
+
+    /* Fare classes */
+    $("basicPrice").textContent = eco.toLocaleString();
+    $("smartPrice").textContent = smart.toLocaleString();
+
+    /* Advance rule */
+    $("advanceDays").textContent = adv;
+    $("advanceDaysPlural").textContent = adv === 1 ? "" : "s";
+
+    /* Promo mentions */
+    $("promoRuleText").textContent = promo;
+    $("promoRuleText2").textContent = promo;
+    $("ctaPromo").textContent = promo;
+
+    /* FAQ month */
+    $("faqMonth").textContent = month;
+
+    /* Route card prices */
+    document.querySelectorAll(".route-price").forEach(function (el) {
+      var mult = Number(el.getAttribute("data-mult")) || 1;
+      var price = Math.round((eco * mult) / 50) * 50;
+      el.textContent = price.toLocaleString();
+    });
+  }
+  paint();
+
+  /* ---------- 3. Copy promo code ---------- */
+  function copyText(text, feedbackEl) {
+    if (!text) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(function () {
+        if (feedbackEl) {
+          var orig = feedbackEl.textContent;
+          feedbackEl.textContent = "Copied ✓";
+          setTimeout(function () { feedbackEl.textContent = orig; }, 1500);
+        }
+      }).catch(function () { fallbackCopy(text, feedbackEl); });
+    } else {
+      fallbackCopy(text, feedbackEl);
+    }
+  }
+  function fallbackCopy(text, feedbackEl) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    if (feedbackEl) {
+      var orig = feedbackEl.textContent;
+      feedbackEl.textContent = "Copied ✓";
+      setTimeout(function () { feedbackEl.textContent = orig; }, 1500);
+    }
+  }
+
+  $("hocCode").addEventListener("click", function () {
+    copyText(CONFIG.promoCode || "JM999", $("hocCodeCopy"));
+  });
+  $("hocCode").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      copyText(CONFIG.promoCode || "JM999", $("hocCodeCopy"));
+    }
+  });
+
+  /* ---------- 4. Route cards → prefill search ---------- */
+  document.querySelectorAll(".dest-card[data-to]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      var to = card.getAttribute("data-to");
+      var from = card.getAttribute("data-from") || "Nairobi (NBO)";
+      var excluded = card.getAttribute("data-excluded") === "true";
+
+      /* Prefill search in sessionStorage */
+      var search = {
+        from: from,
+        to: to,
+        date: "",
+        returnDate: null,
+        tripType: "oneway",
+        pax: 1,
+        promoCode: excluded ? null : (CONFIG.promoCode || "JM999"),
+        promoDiscountPct: excluded ? 0 : (CONFIG.promoDiscountPct || 15),
+        savedAt: Date.now()
+      };
+      sessionStorage.setItem("jm_search", JSON.stringify(search));
+
+      /* If excluded (Mombasa), show a small notice before redirecting */
+      if (excluded) {
+        var msg = "Note: The Mombasa route is excluded from this month's offer. Continue to search Mombasa at regular fares?";
+        if (!confirm(msg)) return;
+      }
+      location.href = "index.html#book";
+    });
+  });
+
+  /* ---------- 5. Preset buttons (Basic / Smart) ---------- */
+  document.querySelectorAll("[data-preset]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cls = btn.getAttribute("data-preset");
+      try { sessionStorage.setItem("jm_class_preset", cls); } catch (e) {}
+    });
+  });
+
+  /* ---------- 6. Smooth scroll for anchors ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var href = a.getAttribute("href");
+      if (href.length > 1) {
+        var target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+  });
+
+  /* ---------- 7. Auth chip visuals ---------- */
+  try {
+    var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
+    if (u) {
+      $("userChipName").textContent = (u.name || "User").split(" ")[0];
+      $("userChipPts").textContent = u.loyaltyPoints || 0;
+      $("userChip").style.display = "inline-flex";
+      $("userAvatarDot").style.display = "block";
+    }
+  } catch (e) {}
+
+  $("userAvatarBtn").addEventListener("click", function () {
+    location.href = "index.html#book";
+  });
+
+})();
+</script>
+
+<!-- =========================================================
+     FIREBASE — modular SDK v11.6.1 (live promo config sync)
+     ========================================================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+function pick(obj, keys, fallback) {
+  if (!obj) return fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var path = keys[i];
+    var val = path.split(".").reduce(function (o, k) {
+      return o && o[k] !== undefined && o[k] !== null ? o[k] : undefined;
+    }, obj);
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return fallback;
+}
+
+try {
+  const app = initializeApp(window.JM.firebase);
+  const db = getFirestore(app);
+  const APP_ID = window.JM.appId || "jambojet-clone-app";
+
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "promo"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const cfg = window.__offersGetConfig
+        ? window.__offersGetConfig()
+        : Object.assign({}, window.DEFAULTS);
+
+      const eco = pick(d, [
+        "economyPrice","economy_price","startingOffer","startingPrice",
+        "offerPrice","fares.economy","prices.economy"
+      ], null);
+      if (eco !== null) cfg.economyPrice = Number(eco);
+
+      const biz = pick(d, [
+        "businessPrice","business_price","fares.business","prices.business"
+      ], null);
+      if (biz !== null) cfg.businessPrice = Number(biz);
+
+      const adv = pick(d, [
+        "advanceDays","advance_days","minAdvanceDays","min_advance_days"
+      ], null);
+      if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
+
+      const promo = pick(d, ["promoCode","promo_code","offer.promoCode"], null);
+      if (promo !== null) cfg.promoCode = String(promo);
+
+      const pct = pick(d, ["promoDiscountPct","promo_discount_pct","offer.discountPct"], null);
+      if (pct !== null) cfg.promoDiscountPct = Number(pct);
+
+      const excl = pick(d, ["promoExcludeRoute","promo_exclude_route","offer.excludeRoute"], null);
+      if (excl !== null) cfg.promoExcludeRoute = String(excl);
+
+      if (window.__offersSetConfig) window.__offersSetConfig(cfg);
+    },
+    (err) => console.warn("Promo listener:", err)
+  );
+} catch (e) {
+  console.warn("Firebase init failed — using DEFAULTS.", e);
+}
+</script>
+
+</body>
+</html>

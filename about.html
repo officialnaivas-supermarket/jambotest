@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About | Jambojet</title>
+<meta name="description" content="About Jambojet — low-fare flights across Kenya. FAQ, loyalty, terms and privacy.">
+<meta name="theme-color" content="#E20077">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · about.html
+   About / FAQ / Contact / Terms / Privacy
+   Standalone — only logo + favicon as images
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F5F5F7; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --warn:#B36A00; --warn-bg:#FFF7DB; --warn-bd:#FFDD03;
+  --ok:#1B5E20; --ok-bg:#E8F5E9; --ok-bd:#C8E6C9;
+  --r-sm:8px; --r:14px; --r-lg:18px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.06);
+  --sh:0 6px 20px rgba(26,26,26,.08);
+  --sh-lg:0 20px 50px rgba(26,26,26,.16);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:var(--pill);font-weight:800;font-size:14.5px;
+  transition:transform .15s var(--ease),filter .15s var(--ease),box-shadow .15s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.25)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-sm{padding:9px 16px;font-size:13px}
+.btn-lg{padding:14px 28px;font-size:15.5px}
+.btn-block{width:100%}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+.hdr-in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:64px;gap:12px}
+.hdr-left{display:flex;align-items:center;gap:8px}
+.back-btn{padding:6px;color:var(--rose);border-radius:8px;display:inline-flex}
+.back-btn svg{width:24px;height:24px}
+.hdr-center{display:flex;justify-content:center}
+.hdr-center img{height:30px;width:auto}
+.hdr-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.user-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:var(--pill);
+  background:#FFF0F8;border:1px solid #FFD6EB;color:var(--rose);
+  font-size:12.5px;font-weight:800;
+}
+.user-chip .uc-pts{
+  background:var(--yellow);color:var(--ink);
+  padding:1px 6px;border-radius:99px;font-size:11px;font-weight:800;
+}
+.user-avatar-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.user-avatar-btn .ua-dot{
+  position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;
+  background:var(--green);border:2px solid #fff;display:none;
+}
+
+/* Hero */
+.about-hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(135deg,var(--rose) 0%,var(--rose-dk) 52%,#1A0F22 100%);
+  padding:56px 0 64px;
+}
+.about-hero::before{
+  content:"";position:absolute;inset:auto -10% -30% auto;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle at center,rgba(255,221,3,.28),transparent 65%);
+  pointer-events:none;
+}
+.about-hero::after{
+  content:"";position:absolute;top:-20%;left:-8%;
+  width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle at center,rgba(255,255,255,.12),transparent 68%);
+  pointer-events:none;
+}
+.about-hero-in{position:relative;max-width:660px}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:var(--pill);
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  backdrop-filter:blur(6px);
+}
+.about-hero h1{
+  font-size:clamp(28px,4.2vw,48px);font-weight:900;line-height:1.05;
+  letter-spacing:-.03em;margin:18px 0 14px;
+}
+.about-hero h1 .accent{color:var(--yellow)}
+.about-hero p{font-size:clamp(14.5px,1.6vw,17px);opacity:.92;max-width:540px;line-height:1.55}
+.hero-stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.hero-stats > div{display:flex;flex-direction:column}
+.hero-stats strong{font-size:22px;font-weight:900;line-height:1}
+.hero-stats span{font-size:11.5px;opacity:.72;margin-top:4px;letter-spacing:.3px}
+
+/* Anchor nav */
+.anchor-nav{
+  background:#fff;border-bottom:1px solid var(--line);
+  position:sticky;top:64px;z-index:50;
+}
+.anchor-nav-in{
+  display:flex;gap:6px;padding:10px 0;overflow-x:auto;scrollbar-width:none;
+}
+.anchor-nav-in::-webkit-scrollbar{display:none}
+.anchor-link{
+  flex:0 0 auto;padding:7px 14px;border-radius:var(--pill);
+  font-size:13px;font-weight:800;color:var(--muted);
+  background:#fff;border:1.5px solid var(--line);
+  transition:all .15s var(--ease);
+  white-space:nowrap;
+}
+.anchor-link:hover{border-color:var(--rose);color:var(--rose)}
+.anchor-link.active{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+/* Sections */
+.section{padding:48px 0}
+.section + .section{border-top:1px solid var(--line)}
+.section-head{max-width:680px;margin-bottom:26px}
+.section-head h2{font-size:clamp(22px,2.8vw,30px);font-weight:900;letter-spacing:-.02em}
+.section-head p{color:var(--muted);margin-top:8px;font-size:14.5px;line-height:1.6}
+
+/* Prose */
+.prose{max-width:760px;font-size:14.5px;line-height:1.75;color:var(--ink-2)}
+.prose p{margin-bottom:12px}
+.prose p:last-child{margin-bottom:0}
+.prose strong{color:var(--ink);font-weight:800}
+.prose a{color:var(--rose);font-weight:800;text-decoration:underline}
+.prose ul,.prose ol{padding-left:22px;margin:8px 0 12px}
+.prose li{padding:3px 0}
+
+/* Value cards */
+.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+@media (max-width:840px){ .values-grid{grid-template-columns:1fr 1fr} }
+@media (max-width:520px){ .values-grid{grid-template-columns:1fr} }
+.value-card{
+  padding:20px;border-radius:18px;background:#fff;
+  border:1px solid var(--line);box-shadow:var(--sh-sm);
+}
+.value-card .vc-ico{
+  width:42px;height:42px;border-radius:11px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(226,0,119,.08);color:var(--rose);margin-bottom:12px;
+}
+.value-card .vc-ico svg{width:20px;height:20px}
+.value-card h3{font-size:15px;font-weight:900;margin-bottom:6px}
+.value-card p{font-size:13px;color:var(--muted);line-height:1.55}
+
+/* Fare class cards */
+.fare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+@media (max-width:760px){ .fare-grid{grid-template-columns:1fr} }
+.fare-card{
+  position:relative;overflow:hidden;padding:22px;
+  border-radius:18px;border:1px solid var(--line);background:#fff;
+  box-shadow:var(--sh-sm);
+}
+.fare-card.basic{border-top:5px solid var(--yellow)}
+.fare-card.smart{border-top:5px solid var(--rose)}
+.fare-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.fare-name{font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.fare-badge{
+  padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:900;text-transform:uppercase;
+  background:#FFF8DB;color:#7A6300;
+}
+.fare-card.smart .fare-badge{background:#FFF0F8;color:var(--rose)}
+.fare-card h3{font-size:18px;font-weight:900;margin-bottom:6px;color:var(--ink)}
+.fare-card p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px}
+.fare-perks{list-style:none;display:flex;flex-direction:column;gap:8px}
+.fare-perks li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink-2);line-height:1.5}
+.fare-perks li svg{width:15px;height:15px;color:var(--green);flex:0 0 auto;margin-top:2px}
+.fare-card.smart .fare-perks li svg{color:var(--rose)}
+
+/* Loyalty cards */
+.loyalty-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+@media (max-width:760px){ .loyalty-grid{grid-template-columns:1fr} }
+.loyalty-tier{
+  padding:20px;border-radius:18px;background:#fff;
+  border:1px solid var(--line);box-shadow:var(--sh-sm);
+  position:relative;
+}
+.loyalty-tier .lt-badge{
+  display:inline-block;padding:4px 10px;border-radius:999px;
+  font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.loyalty-tier.basic-tier .lt-badge{background:#FFF8DB;color:#7A6300}
+.loyalty-tier.smart-tier .lt-badge{background:#FFF0F8;color:var(--rose)}
+.loyalty-tier.business-tier .lt-badge{background:#E8F5E9;color:#1B5E20}
+.loyalty-tier h3{font-size:15px;font-weight:900;margin-bottom:6px}
+.loyalty-tier p{font-size:13px;color:var(--muted);line-height:1.55}
+.loyalty-tier .lt-mult{
+  font-size:28px;font-weight:900;color:var(--rose);line-height:1;margin:10px 0 6px;
+}
+
+/* Steps / timeline */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+@media (max-width:840px){ .steps{grid-template-columns:1fr 1fr} }
+@media (max-width:520px){ .steps{grid-template-columns:1fr} }
+.step{padding:18px 16px;background:#fff;border-radius:16px;border:1px solid var(--line)}
+.step-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;
+  background:var(--rose);color:#fff;font-weight:900;font-size:13px;
+  margin-bottom:10px;
+}
+.step h3{font-size:14px;font-weight:900;margin-bottom:4px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+/* Contact grid */
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+@media (max-width:760px){ .contact-grid{grid-template-columns:1fr} }
+.contact-card{
+  padding:20px;border-radius:18px;background:#fff;
+  border:1px solid var(--line);box-shadow:var(--sh-sm);
+}
+.contact-card .cc-ico{
+  width:42px;height:42px;border-radius:11px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(226,0,119,.08);color:var(--rose);margin-bottom:12px;
+}
+.contact-card .cc-ico svg{width:20px;height:20px}
+.contact-card h3{font-size:14.5px;font-weight:900;margin-bottom:6px}
+.contact-card p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:8px}
+.contact-card a{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:13.5px;font-weight:800;color:var(--rose);
+}
+.contact-card a:hover{text-decoration:underline}
+.contact-card a svg{width:13px;height:13px}
+
+/* FAQ accordion */
+.faq-list{display:flex;flex-direction:column;gap:10px;max-width:840px}
+.faq-item{
+  background:#fff;border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;
+  transition:box-shadow .18s var(--ease);
+}
+.faq-item[open]{box-shadow:var(--sh)}
+.faq-item summary{
+  padding:14px 18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:14.5px;font-weight:800;color:var(--ink);
+  list-style:none;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{
+  content:"+";font-size:22px;font-weight:300;color:var(--rose);
+  transition:transform .18s var(--ease);line-height:1;
+}
+.faq-item[open] summary::after{content:"−"}
+.faq-item .faq-body{padding:0 18px 16px;font-size:13.5px;color:var(--muted);line-height:1.65}
+.faq-item .faq-body p + p{margin-top:8px}
+.faq-item .faq-body strong{color:var(--ink);font-weight:800}
+.faq-item .faq-body a{color:var(--rose);font-weight:800;text-decoration:underline}
+
+/* Terms / privacy */
+.terms-list{max-width:840px}
+.terms-list h3{font-size:15px;font-weight:900;color:var(--ink);margin:20px 0 8px}
+.terms-list h3:first-child{margin-top:0}
+.terms-list p,.terms-list li{font-size:14px;color:var(--ink-2);line-height:1.7}
+.terms-list ul,.terms-list ol{padding-left:22px;margin:6px 0 12px}
+.terms-list li{padding:2px 0}
+.terms-list a{color:var(--rose);font-weight:800;text-decoration:underline}
+
+/* Callout */
+.callout{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;border-radius:12px;
+  background:#FFF8FC;border:1px solid #FFD6EB;
+  font-size:13.5px;color:var(--ink-2);line-height:1.6;
+  max-width:840px;margin-bottom:14px;
+}
+.callout svg{width:17px;height:17px;color:var(--rose);flex:0 0 auto;margin-top:2px}
+.callout strong{color:var(--rose)}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+.callout.warn svg{color:var(--warn)}
+.callout.warn strong{color:#7A4F00}
+
+/* CTA */
+.cta{padding:20px 0 50px}
+.cta-inner{
+  position:relative;overflow:hidden;
+  padding:44px 36px;border-radius:24px;
+  background:linear-gradient(135deg,var(--ink) 0%,#2A1520 100%);
+  color:#fff;text-align:center;
+}
+.cta-inner::before{
+  content:"";position:absolute;inset:-40% -10% auto auto;
+  width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,0,119,.4),transparent 60%);
+  pointer-events:none;
+}
+.cta-inner h2{position:relative;font-size:clamp(22px,3vw,32px);font-weight:900;letter-spacing:-.02em}
+.cta-inner p{position:relative;opacity:.85;max-width:520px;margin:12px auto 22px;font-size:14.5px;line-height:1.55}
+.cta-inner .btn{position:relative}
+
+/* Footer */
+.ftr{background:var(--ink);color:#C9C9D0;font-size:12.5px;padding:30px 0 18px}
+.ftr-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11.5px;color:#8F8F98}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="hdr-left">
+      <a class="back-btn" href="index.html" aria-label="Back to home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6l-6 6 6 6"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hdr-center">
+      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+    </div>
+    <div class="hdr-right">
+      <span class="user-chip" id="userChip" style="display:none">
+        <span id="userChipName">User</span>
+        <span class="uc-pts"><span id="userChipPts">0</span> pts</span>
+      </span>
+      <button type="button" class="user-avatar-btn" id="userAvatarBtn" aria-label="Account">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+        </svg>
+        <span class="ua-dot" id="userAvatarDot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- =========================================================
+       HERO
+       ========================================================= -->
+  <section class="about-hero">
+    <div class="wrap about-hero-in">
+      <span class="hero-eyebrow">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        Demonstration site
+      </span>
+      <h1>Flying Kenya, <span class="accent">simply.</span></h1>
+      <p>Low-fare domestic and regional flights, booked in under two minutes. Earn loyalty points on every booking. This is a demonstration project — not affiliated with Jambojet Ltd.</p>
+
+      <div class="hero-stats">
+        <div><strong>7+</strong><span>Destinations</span></div>
+        <div><strong>4</strong><span>Flights/day</span></div>
+        <div><strong>48h</strong><span>Check-in window</span></div>
+        <div><strong>2h</strong><span>Payment hold</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ANCHOR NAV
+       ========================================================= -->
+  <nav class="anchor-nav" aria-label="Section navigation">
+    <div class="wrap anchor-nav-in">
+      <a class="anchor-link" href="#story">Our story</a>
+      <a class="anchor-link" href="#fares">Fare classes</a>
+      <a class="anchor-link" href="#loyalty">Loyalty</a>
+      <a class="anchor-link" href="#how">How it works</a>
+      <a class="anchor-link" href="#faq">FAQ</a>
+      <a class="anchor-link" href="#contact">Contact</a>
+      <a class="anchor-link" href="#terms">Terms</a>
+      <a class="anchor-link" href="#privacy">Privacy</a>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       STORY
+       ========================================================= -->
+  <section class="section" id="story">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Our story</h2>
+        <p>A quick introduction to what this site is and how it works.</p>
+      </div>
+
+      <div class="prose">
+        <p>
+          <strong>Jambojet Demo</strong> is a self-contained flight booking experience built for learning.
+          It demonstrates a complete flow: search, select a flight, enter passenger details, add baggage
+          and seats, pay via M-Pesa (simulated), and receive a downloadable itinerary with a QR code.
+        </p>
+        <p>
+          The site is <strong>not affiliated with Jambojet Ltd.</strong> It uses the brand colours and
+          general layout patterns of a low-cost Kenyan carrier as a design reference only. No real
+          bookings are made, no real payments are processed, and no data leaves your browser except
+          what you see in the page itself.
+        </p>
+        <p>
+          Because this is a demonstration, payments are simulated: the M-Pesa STK push always times out
+          after six seconds, and the card option always fails. Both exist to showcase how a real fallback
+          to manual Paybill would work. The manual Paybill path is the one that succeeds — after three
+          validation clicks.
+        </p>
+        <p>
+          Your booking data lives entirely in your browser's <strong>localStorage</strong> and
+          <strong>sessionStorage</strong>. When you sign in (optional), bookings and loyalty points also
+          sync to your account in Firestore so you can access them from any device.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FARE CLASSES
+       ========================================================= -->
+  <section class="section" id="fares">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Two simple fare classes</h2>
+        <p>Choose the fare that fits your trip. Both include taxes and fees.</p>
+      </div>
+
+      <div class="fare-grid">
+
+        <div class="fare-card basic">
+          <div class="fare-card-top">
+            <span class="fare-name">Basic</span>
+            <span class="fare-badge">Best value</span>
+          </div>
+          <h3>Lowest price, no frills</h3>
+          <p>Perfect for weekend trips, family visits and quick business hops. Everything you need to get there.</p>
+          <ul class="fare-perks">
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>7 kg hand luggage included</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Standard seat assigned at check-in</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Earn 1× loyalty points</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Pay via M-Pesa or card</li>
+          </ul>
+        </div>
+
+        <div class="fare-card smart">
+          <div class="fare-card-top">
+            <span class="fare-name">Smart</span>
+            <span class="fare-badge">Extra perks</span>
+          </div>
+          <h3>More comfort, more flexibility</h3>
+          <p>Higher price but includes checked baggage, free seat pick, priority boarding, and flexible changes.</p>
+          <ul class="fare-perks">
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>15 kg checked baggage included</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Free standard seat pick</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Priority boarding &amp; flexible changes</li>
+            <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Earn 2× loyalty points</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       LOYALTY
+       ========================================================= -->
+  <section class="section" id="loyalty">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Loyalty points</h2>
+        <p>Earn points every time you fly. Redeem at checkout for a discount (100 pts = KES 100).</p>
+      </div>
+
+      <div class="prose" style="margin-bottom:16px">
+        <p>
+          Loyalty points are earned on every booking and can be redeemed against future bookings.
+          Points are calculated on <strong>total paid</strong> per booking, at a rate of 1 point per
+          KES 100 spent, multiplied by the fare class multiplier.
+        </p>
+        <p>
+          You don't need an account to book, but <strong>only signed-in users</strong> can sync their
+          loyalty balance across devices. Anonymous bookings still earn points locally in this browser.
+        </p>
+      </div>
+
+      <div class="loyalty-grid">
+
+        <div class="loyalty-tier basic-tier">
+          <span class="lt-badge">Basic fare</span>
+          <h3>Earn 1×</h3>
+          <div class="lt-mult">1×</div>
+          <p>1 point per KES 100 spent on a Basic fare booking.</p>
+        </div>
+
+        <div class="loyalty-tier smart-tier">
+          <span class="lt-badge">Smart fare</span>
+          <h3>Earn 2×</h3>
+          <div class="lt-mult">2×</div>
+          <p>2 points per KES 100 spent on a Smart fare booking.</p>
+        </div>
+
+        <div class="loyalty-tier business-tier">
+          <span class="lt-badge">Business fare</span>
+          <h3>Earn 3×</h3>
+          <div class="lt-mult">3×</div>
+          <p>3 points per KES 100 spent on a Business fare booking.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       HOW IT WORKS
+       ========================================================= -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How booking works</h2>
+        <p>Four steps. Two minutes. Done.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>Search flights</h3>
+          <p>Pick route, date and passengers. Apply promo code if you have one.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>Choose a fare</h3>
+          <p>Basic or Smart. Add baggage and seats if you need them.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>Pay via M-Pesa</h3>
+          <p>STK push to your phone or manual Paybill. Booking held for 2 hours.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">4</span>
+          <h3>Fly</h3>
+          <p>Online check-in opens 48 hours before departure. Board with your QR code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       FAQ
+       ========================================================= -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Frequently asked questions</h2>
+        <p>Answers to the things users ask most often.</p>
+      </div>
+
+      <div class="faq-list">
+
+        <details class="faq-item">
+          <summary>Is this a real airline booking site?</summary>
+          <div class="faq-body">
+            <p>No. This is a <strong>demonstration project</strong> built for learning. It is not affiliated with Jambojet Ltd, and no real bookings, payments, or flights are made.</p>
+            <p>The booking flow, storage, PDF, and EmailJS integration are real in the technical sense — but the "payment" is simulated and the "confirmation" is a local artifact.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>What is the difference between Basic and Smart fares?</summary>
+          <div class="faq-body">
+            <p><strong>Basic</strong> is our lowest fare — 7 kg hand luggage, seat assignment at check-in, and 1× loyalty points. Perfect for quick trips.</p>
+            <p><strong>Smart</strong> costs more but includes 15 kg checked baggage, free standard seat pick, priority boarding, flexible changes, and 2× loyalty points.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>How do I earn and redeem loyalty points?</summary>
+          <div class="faq-body">
+            <p>You earn points on every booking at a rate of <strong>1 point per KES 100</strong> spent, multiplied by your fare class (1× Basic, 2× Smart, 3× Business).</p>
+            <p>To redeem, sign in and enter the number of points at checkout. <strong>100 pts = KES 100</strong>. The discount is applied to your total before payment.</p>
+            <p>Points earned on a booking are added to your account once payment is confirmed. Anonymous bookings earn points locally on this browser only.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Do I need an account to book?</summary>
+          <div class="faq-body">
+            <p><strong>No — accounts are optional.</strong> You can complete a booking anonymously and your booking will be stored in your browser's local storage.</p>
+            <p>Creating an account (or signing in) gives you additional benefits: loyalty points synced across devices, booking history synced to Firestore, and a "My bookings" view on Manage Booking.</p>
+            <p>Sign in with email and password. If you forget your password, use the Forgot password link — Firebase will email you a reset link.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>How does payment work?</summary>
+          <div class="faq-body">
+            <p>You can choose M-Pesa or Card at the payment step. Both are simulated:</p>
+            <p><strong>M-Pesa</strong> sends an STK push, waits six seconds, then reports a timeout. The booking is put on hold and the page shows a manual Paybill. <strong>Card</strong> always fails after a two-second delay.</p>
+            <p>To complete a booking, use the Paybill shown on the payment page. After that, click the validate button three times — the first two will fail, the third confirms. This is a deliberate demonstration of a fallback validation flow.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>How long is my booking held?</summary>
+          <div class="faq-body">
+            <p>After the STK push fails, your booking is <strong>held for 2 hours</strong>. A countdown appears on the payment page and continues even if you refresh.</p>
+            <p>If the countdown reaches zero, the validate button is disabled. You will need to start a new booking.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>How many flights per day?</summary>
+          <div class="faq-body">
+            <p>We show up to <strong>4 flights per day</strong> on most routes — morning, midday and evening options. The <strong>Mombasa route</strong> has a reduced schedule of only <strong>1 flight per day</strong>.</p>
+            <p>Flights departing <strong>tomorrow</strong> are limited — typically 0–1 seats remaining — with higher last-minute pricing. Booking earlier gives you both better prices and more choice.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I book a round trip?</summary>
+          <div class="faq-body">
+            <p>Yes — use the <strong>Round Trip</strong> toggle on the home page. On the flights page you'll pick an outbound flight, then a return flight.</p>
+            <p>Note: <strong>Round-trip bookings are excluded from the monthly offer</strong>. Promo codes apply to one-way bookings only. Mombasa is also excluded from offers.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>When can I check in online?</summary>
+          <div class="faq-body">
+            <p><strong>Online check-in opens exactly 48 hours before departure</strong> and closes 30 minutes before. You can check in from the <strong>Manage Booking</strong> page using your reference and last name.</p>
+            <p>Once checked in, you get a boarding pass PDF. If you check in after downloading the itinerary, your booking state changes to "Checked in ✓" and a boarding pass download button appears.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>What information is sent to Firebase?</summary>
+          <div class="faq-body">
+            <p>When you sign in, your booking details (flight, passengers, add-ons, total) and loyalty balance are saved to Firestore so you can access them from any device.</p>
+            <p>Pricing and Paybill config are read from Firestore so all users see the latest values. Nothing is written to Firestore without you signing in.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I cancel a booking?</summary>
+          <div class="faq-body">
+            <p>Yes. On the Manage Booking page, click <strong>Cancel booking</strong> and confirm in the modal. The booking will be marked as cancelled: the banner turns red, and the PDF and email buttons are disabled.</p>
+            <p>This is a demonstration of the cancellation state. No refund is issued because no payment was taken.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Why is the flight more expensive when I book close to departure?</summary>
+          <div class="faq-body">
+            <p>Flights departing within the next few days cost more — especially tomorrow. This mirrors real airline pricing where last-minute seats are more expensive.</p>
+            <p>If the admin portal has synced prices from Firestore, the date-based premium is disabled and admin prices apply as-is. Otherwise, a multiplier between 1.05× and 1.8× is applied depending on how soon you fly.</p>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CONTACT
+       ========================================================= -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Contact</h2>
+        <p>These channels are for demonstration purposes only.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <span class="cc-ico">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+          </span>
+          <h3>Email</h3>
+          <p>Questions about a booking, an itinerary, or the site itself.</p>
+          <a href="mailto:support@jambojet.demo">
+            support@jambojet.demo
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l7 7-7 7V5z"/></svg>
+          </a>
+        </div>
+        <div class="contact-card">
+          <span class="cc-ico">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.98.98 0 0 0-1 .24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66a.98.98 0 0 0 .24-1c-.35-1.1-.54-2.28-.54-3.5 0-.55-.45-1-1-1H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 1-.63 1-1.18v-3.45c0-.55-.45-.99-1-.99z"/>
+            </svg>
+          </span>
+          <h3>Phone</h3>
+          <p>Speak to a support agent during business hours.</p>
+          <a href="tel:+254734104400">
+            +254 734 104 400
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l7 7-7 7V5z"/></svg>
+          </a>
+        </div>
+        <div class="contact-card">
+          <span class="cc-ico">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
+          </span>
+          <h3>Office</h3>
+          <p>Demonstration address — not a real office.</p>
+          <span style="font-size:13.5px;font-weight:800;color:var(--ink)">Nairobi, Kenya</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TERMS
+       ========================================================= -->
+  <section class="section" id="terms">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Terms &amp; conditions</h2>
+        <p>The short version of the rules this site operates under.</p>
+      </div>
+
+      <div class="callout warn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        <div>
+          <strong>Demonstration site.</strong> This is a learning project. Nothing on this
+          site constitutes a real airline ticket, a real payment, or a real legal agreement.
+          Do not enter real card or M-Pesa details.
+        </div>
+      </div>
+
+      <div class="terms-list">
+        <h3>1. About this site</h3>
+        <p>
+          Jambojet Demo is provided for educational purposes. It is not affiliated with,
+          endorsed by, or connected to Jambojet Ltd or any other airline.
+        </p>
+
+        <h3>2. Bookings</h3>
+        <ul>
+          <li>Bookings made through this site are stored in your browser and, if you sign in, in your Firestore account.</li>
+          <li>No flight is actually reserved. No real ticket is issued.</li>
+          <li>Booking references are random strings generated locally.</li>
+        </ul>
+
+        <h3>3. Fares</h3>
+        <ul>
+          <li>Basic fares include 7 kg hand luggage only. Checked baggage and seat selection may be chargeable.</li>
+          <li>Smart fares include 15 kg checked baggage, free standard seat selection, priority boarding, and flexible change options.</li>
+          <li>Smart fares cost more than Basic fares. Both include taxes and fees.</li>
+          <li>Fares shown on the offers page reflect the current monthly promotion and are subject to availability.</li>
+        </ul>
+
+        <h3>4. Promo codes</h3>
+        <ul>
+          <li>Promo codes are valid for <strong>one-way bookings only</strong>. Round-trip bookings are excluded.</li>
+          <li>The <strong>Mombasa route</strong> is excluded from the monthly promotion and from all promo codes.</li>
+          <li>The current promo code (<code>JM999</code>) is subject to change at any time.</li>
+          <li>Promo codes must be entered before searching to be applied.</li>
+        </ul>
+
+        <h3>5. Loyalty points</h3>
+        <ul>
+          <li>Points are earned on every booking at 1 point per KES 100 spent, multiplied by the fare class (1× Basic, 2× Smart, 3× Business).</li>
+          <li>Points can be redeemed at a rate of 100 pts = KES 100 towards booking totals.</li>
+          <li>Signed-in users have their points balance synced to their account. Anonymous users earn points locally in this browser only.</li>
+          <li>Points earned on cancelled bookings may be reversed.</li>
+        </ul>
+
+        <h3>6. Payments</h3>
+        <ul>
+          <li>All payment flows are simulated.</li>
+          <li>Do not use real card details. The card field is a demonstration only.</li>
+          <li>M-Pesa STK push is simulated and always times out. This is intentional.</li>
+          <li>The manual Paybill numbers shown are placeholders — do not send real money to them.</li>
+          <li>Bookings are held for 2 hours while you complete payment.</li>
+        </ul>
+
+        <h3>7. Online check-in</h3>
+        <ul>
+          <li>Online check-in opens <strong>48 hours before departure</strong> and closes 30 minutes before.</li>
+          <li>Once you check in, you can download a boarding pass PDF.</li>
+          <li>You can still change seats or add baggage at the airport counter (subject to availability).</li>
+        </ul>
+
+        <h3>8. Itinerary PDF</h3>
+        <ul>
+          <li>The PDF is generated in your browser and is not valid for travel.</li>
+          <li>The QR code encodes the booking reference for demonstration.</li>
+          <li>The boarding instructions reflect typical airline practice but are for illustration.</li>
+        </ul>
+
+        <h3>9. Email</h3>
+        <p>
+          If you complete the booking flow, an itinerary may be sent to the email address you
+          provided. This is done via EmailJS. Do not use an email address you do not control.
+        </p>
+
+        <h3>10. Availability</h3>
+        <p>
+          This site is provided "as-is" with no guarantee of uptime, accuracy, or fitness for
+          any particular purpose. Dynamic prices, promo codes, and Paybill data may be changed
+          at any time by the site owner.
+        </p>
+
+        <h3>11. Changes</h3>
+        <p>
+          These terms may change without notice. Continued use of the site indicates
+          acceptance of the current version.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PRIVACY
+       ========================================================= -->
+  <section class="section" id="privacy">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Privacy</h2>
+        <p>What data is collected, where it is stored, and how it is used.</p>
+      </div>
+
+      <div class="terms-list">
+        <h3>1. What we collect</h3>
+        <p>Only what you enter into the forms on this site:</p>
+        <ul>
+          <li>Passenger name, gender, date of birth, ID type, ID number</li>
+          <li>Email and phone number</li>
+          <li>Country, city, address, postal code</li>
+          <li>Flight selection, add-ons, and payment method preference</li>
+          <li>If you sign in: your email address, name, and password (managed by Firebase Authentication)</li>
+        </ul>
+
+        <h3>2. Where it is stored</h3>
+        <p>Data is stored in two places:</p>
+        <ul>
+          <li><strong>Your browser</strong> — sessionStorage for the current booking flow, localStorage for recent bookings and cached user profile.</li>
+          <li><strong>Firebase Firestore</strong> — if you sign in, your bookings and loyalty balance are stored under <code>users/{yourUserId}/</code>. Pricing and Paybill config are read from <code>config/</code>.</li>
+        </ul>
+        <p>Nothing is uploaded to a server except:</p>
+        <ul>
+          <li>Firestore reads — the site reads prices and Paybill details from public Firestore config documents</li>
+          <li>Firestore writes — only when you sign in, your bookings and loyalty balance are saved to your account</li>
+          <li>EmailJS requests — when you complete a booking, your email, name, and itinerary summary are sent to EmailJS to trigger the email</li>
+        </ul>
+
+        <h3>3. How to delete your data</h3>
+        <p>You can delete your data at any time:</p>
+        <ul>
+          <li>Clear browser data for this site (cookies, storage, cache)</li>
+          <li>Or open Developer Tools → Application → Local Storage and Session Storage, and delete the entries starting with <strong>jm_</strong></li>
+          <li>If you have an account, your Firestore data can be deleted by the site owner</li>
+        </ul>
+
+        <h3>4. Third parties</h3>
+        <p>This site uses the following third-party services:</p>
+        <ul>
+          <li><strong>Firebase Auth &amp; Firestore</strong> — for accounts, bookings, loyalty, and config</li>
+          <li><strong>EmailJS</strong> — for sending itinerary emails</li>
+          <li><strong>jsDelivr and cdnjs</strong> — for loading the PDF and QR code libraries</li>
+        </ul>
+        <p>Each of these services has its own privacy policy. The site itself does not sell or share your data.</p>
+
+        <h3>5. Children</h3>
+        <p>
+          This site is not intended for children under 13. Passenger details for minors should
+          be entered by a parent or guardian.
+        </p>
+
+        <h3>6. Contact</h3>
+        <p>
+          Privacy questions can be sent to
+          <a href="mailto:support@jambojet.demo">support@jambojet.demo</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       CTA
+       ========================================================= -->
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-inner">
+        <h2>Ready to try the booking flow?</h2>
+        <p>Search flights, choose Basic or Smart, enter passenger details, add baggage and seats, and walk through the payment simulation end-to-end.</p>
+        <a class="btn btn-yellow btn-lg" href="index.html#book">Search flights</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+    <span>Basic &amp; Smart fares · loyalty points · 48h check-in</span>
+  </div>
+</footer>
+
+<!-- =========================================================
+     SHARED CONFIG
+     ========================================================= -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 999,
+  businessPrice: 7500,
+  advanceDays: 2,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET",
+  promoCode: "JM999",
+  promoDiscountPct: 15,
+  promoExcludeRoute: "Mombasa (MBA)"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.pad2 = (n) => String(n).padStart(2, "0");
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- =========================================================
+     PAGE SCRIPT — about.html
+     ========================================================= -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Anchor nav — highlight active section on scroll ---------- */
+  var sections = ["story", "fares", "loyalty", "how", "faq", "contact", "terms", "privacy"];
+  var anchorLinks = {};
+  sections.forEach(function (id) {
+    var link = document.querySelector('.anchor-link[href="#' + id + '"]');
+    if (link) anchorLinks[id] = link;
+  });
+
+  function setActive(id) {
+    sections.forEach(function (s) {
+      var link = anchorLinks[s];
+      if (!link) return;
+      if (s === id) link.classList.add("active");
+      else link.classList.remove("active");
+    });
+  }
+
+  function updateActiveSection() {
+    var offsetTop = 130;
+    var current = null;
+    sections.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.top <= offsetTop && rect.bottom > offsetTop) current = id;
+    });
+    if (current) setActive(current);
+  }
+
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (!ticking) {
+      requestAnimationFrame(function () {
+        updateActiveSection();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  /* ---------- 2. Smooth scroll for anchor links ---------- */
+  document.querySelectorAll(".anchor-link").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      var href = link.getAttribute("href");
+      if (href && href.charAt(0) === "#") {
+        var target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          var y = target.getBoundingClientRect().top + window.pageYOffset - 120;
+          window.scrollTo({ top: y, behavior: "smooth" });
+          setActive(href.replace("#", ""));
+        }
+      }
+    });
+  });
+
+  /* ---------- 3. Handle URL hash on load ---------- */
+  function handleHashOnLoad() {
+    var hash = location.hash;
+    if (!hash) return;
+    var id = hash.replace("#", "");
+    var target = document.getElementById(id);
+    if (target) {
+      setTimeout(function () {
+        var y = target.getBoundingClientRect().top + window.pageYOffset - 120;
+        window.scrollTo({ top: y, behavior: "smooth" });
+        setActive(id);
+      }, 80);
+    }
+  }
+  handleHashOnLoad();
+  window.addEventListener("hashchange", handleHashOnLoad);
+
+  /* ---------- 4. Initial active state ---------- */
+  updateActiveSection();
+
+  /* ---------- 5. Auth chip visual cache ---------- */
+  try {
+    var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
+    if (u) {
+      $("userChipName").textContent = (u.name || "User").split(" ")[0];
+      $("userChipPts").textContent = u.loyaltyPoints || 0;
+      $("userChip").style.display = "inline-flex";
+      $("userAvatarDot").style.display = "block";
+    }
+  } catch (e) {}
+
+  $("userAvatarBtn").addEventListener("click", function () {
+    location.href = "index.html#book";
+  });
+
+})();
+</script>
+
+</body>
+</html>

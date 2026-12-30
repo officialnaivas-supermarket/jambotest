@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add-ons | Jambojet</title>
+<meta name="description" content="Add checked baggage and choose your seat.">
+<meta name="theme-color" content="#E20077">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+<style>
+/* =========================================================
+   Jambojet · addons.html
+   Baggage & seats — standalone (only logo + favicon as images)
+   Supports Basic / Smart / Business fare tiers
+   ========================================================= */
+
+:root{
+  --rose:#E20077; --rose-dk:#9B0052; --rose-lt:#FF4DA6;
+  --yellow:#FFDD03; --green:#A6CE00;
+  --ink:#1A1A1A; --ink-2:#3A3A3F; --muted:#66666F; --muted-2:#9A9AA5;
+  --line:#E8E8EE; --line-2:#F1F1F5; --bg:#F5F5F7; --card:#FFFFFF;
+  --danger:#D32F2F; --danger-bg:#FFEBEE; --danger-bd:#FFCDD2;
+  --warn:#B36A00; --warn-bg:#FFF7DB; --warn-bd:#FFDD03;
+  --ok:#1B5E20; --ok-bg:#E8F5E9; --ok-bd:#C8E6C9;
+  --r-sm:8px; --r:14px; --r-lg:18px; --pill:999px;
+  --sh-sm:0 1px 3px rgba(26,26,26,.06);
+  --sh:0 6px 20px rgba(26,26,26,.08);
+  --sh-lg:0 20px 50px rgba(26,26,26,.16);
+  --ease:cubic-bezier(.4,0,.2,1); --max:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+main{flex:1}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
+
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 20px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:var(--pill);font-weight:800;font-size:14.5px;
+  transition:transform .15s var(--ease),filter .15s var(--ease),box-shadow .15s var(--ease);
+  white-space:nowrap;line-height:1;
+}
+.btn:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.25)}
+.btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
+.btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-sm{padding:9px 16px;font-size:13px}
+.btn-lg{padding:14px 28px;font-size:15.5px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+.hdr-in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;height:64px;gap:12px}
+.hdr-left{display:flex;align-items:center;gap:8px}
+.back-btn{padding:6px;color:var(--rose);border-radius:8px;display:inline-flex}
+.back-btn svg{width:24px;height:24px}
+.hdr-center{display:flex;justify-content:center}
+.hdr-center img{height:30px;width:auto}
+.hdr-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.user-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 10px;border-radius:var(--pill);
+  background:#FFF0F8;border:1px solid #FFD6EB;color:var(--rose);
+  font-size:12.5px;font-weight:800;
+}
+.user-chip .uc-pts{
+  background:var(--yellow);color:var(--ink);
+  padding:1px 6px;border-radius:99px;font-size:11px;font-weight:800;
+}
+.user-avatar-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.user-avatar-btn .ua-dot{
+  position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;
+  background:var(--green);border:2px solid #fff;display:none;
+}
+
+/* Stepper */
+.stepper{background:#fff;border-bottom:1px solid var(--line);padding:12px 0}
+.stepper-in{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:13px;font-weight:700;color:var(--muted);flex-wrap:wrap;
+}
+.stepper-item{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.stepper-num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--line-2);color:var(--muted-2);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;
+}
+.stepper-item.active{color:var(--rose)}
+.stepper-item.active .stepper-num{background:var(--rose);color:#fff}
+.stepper-item.done .stepper-num{background:var(--green);color:#fff}
+.stepper-sep{width:16px;height:1px;background:var(--line)}
+
+/* Route bar */
+.route-bar{padding:18px 0 4px}
+.route-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:clamp(19px,2.4vw,24px);font-weight:900;color:var(--rose);
+  letter-spacing:-.01em;
+}
+.route-title .plane-badge{
+  width:34px;height:34px;border-radius:50%;
+  background:#fff;border:2px solid var(--rose);
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--rose);flex:0 0 auto;
+}
+.route-title .plane-badge svg{width:18px;height:18px}
+.route-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.route-meta strong{color:var(--ink)}
+
+/* Layout */
+.layout{
+  display:grid;grid-template-columns:1fr 320px;
+  gap:22px;padding:14px 0 48px;align-items:start;
+}
+@media (max-width:920px){ .layout{grid-template-columns:1fr;gap:18px} }
+
+/* Cards & sections */
+.section-block{margin-bottom:20px}
+.block-head{margin-bottom:10px}
+.block-head h2{font-size:16px;font-weight:800}
+.block-head p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:18px;padding:20px;box-shadow:var(--sh-sm);
+}
+.card + .card{margin-top:12px}
+
+/* Info pill */
+.info-pill{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:11px 14px;border-radius:12px;
+  background:#FFF8FC;border:1px solid #FFD6EB;
+  font-size:12.5px;color:var(--ink-2);line-height:1.5;
+  margin-bottom:14px;
+}
+.info-pill svg{width:16px;height:16px;color:var(--rose);flex:0 0 auto;margin-top:2px}
+.info-pill strong{color:var(--rose)}
+.info-pill.smart{
+  background:#FFF8FC;border-color:#FFD6EB;
+}
+.info-pill.business{
+  background:#F3FBE0;border-color:var(--green);
+}
+.info-pill.business svg{color:#4A6600}
+.info-pill.business strong{color:#4A6600}
+
+/* Included perks banner */
+.included-banner{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 16px;border-radius:14px;
+  background:linear-gradient(135deg,#F3FBE0 0%,#E8F5E9 100%);
+  border:1px solid #C8E6C9;color:#1B5E20;
+  font-size:13px;line-height:1.55;margin-bottom:14px;
+}
+.included-banner svg{width:20px;height:20px;color:var(--green);flex:0 0 auto;margin-top:1px}
+.included-banner strong{color:#1B5E20}
+
+/* Baggage options */
+.opt-list{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;
+  align-items:center;padding:14px;
+  border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;cursor:pointer;
+  transition:border-color .15s var(--ease),background .15s var(--ease),box-shadow .15s var(--ease);
+  position:relative;
+}
+.opt:hover{border-color:var(--rose-lt);background:#FFF8FC}
+.opt.selected{border-color:var(--rose);background:#FFF8FC;box-shadow:0 4px 14px rgba(226,0,119,.1)}
+.opt.free-included{
+  border-color:var(--green);background:#F3FBE0;
+}
+.opt.free-included.selected{
+  border-color:var(--green);background:#E8F5E9;box-shadow:0 4px 14px rgba(166,206,0,.18);
+}
+.opt input[type="radio"]{
+  width:18px;height:18px;accent-color:var(--rose);cursor:pointer;margin:0;flex:0 0 auto;
+}
+.opt-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.opt-title{font-size:14px;font-weight:800;color:var(--ink)}
+.opt-desc{font-size:12px;color:var(--muted);line-height:1.45}
+.opt-price{font-size:14px;font-weight:900;color:var(--ink);white-space:nowrap;text-align:right}
+.opt-price .free{color:var(--green)}
+.opt-price .unit{font-weight:600;color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+.opt-price .strike{
+  display:block;font-size:11px;font-weight:700;color:var(--muted);
+  text-decoration:line-through;margin-top:2px;
+}
+.opt-ico{
+  width:34px;height:34px;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(226,0,119,.08);color:var(--rose);flex:0 0 auto;
+}
+.opt.free-included .opt-ico{background:rgba(166,206,0,.18);color:#4A6600}
+.opt-ico svg{width:18px;height:18px}
+
+/* Seat type selector */
+.seat-type-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media (max-width:520px){ .seat-type-list{grid-template-columns:1fr} }
+.seat-type{
+  display:flex;align-items:flex-start;gap:10px;padding:14px;
+  border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;cursor:pointer;
+  transition:border-color .15s var(--ease),background .15s var(--ease);
+}
+.seat-type:hover{border-color:var(--rose-lt);background:#FFF8FC}
+.seat-type.selected{border-color:var(--rose);background:#FFF8FC;box-shadow:0 4px 14px rgba(226,0,119,.1)}
+.seat-type.free-included{border-color:var(--green);background:#F3FBE0}
+.seat-type.free-included.selected{border-color:var(--green);background:#E8F5E9;box-shadow:0 4px 14px rgba(166,206,0,.18)}
+.seat-type input[type="radio"]{
+  width:18px;height:18px;accent-color:var(--rose);cursor:pointer;margin:2px 0 0 0;flex:0 0 auto;
+}
+.seat-type .st-title{font-size:14px;font-weight:800;margin-bottom:2px}
+.seat-type .st-desc{font-size:12px;color:var(--muted);line-height:1.45}
+.seat-type .st-price{font-size:12px;font-weight:900;color:var(--rose);margin-top:4px}
+.seat-type.free-included .st-price{color:#4A6600}
+
+/* Passenger tabs */
+.pax-tabs{display:none;margin-bottom:14px}
+.pax-tabs.show{display:block}
+.pax-tabs-label{
+  font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;
+}
+.pax-tab-row{display:flex;gap:8px;flex-wrap:wrap}
+.pax-tab{
+  padding:8px 12px;border-radius:10px;
+  background:#fff;border:1.5px solid var(--line);
+  font-size:12.5px;font-weight:800;color:var(--ink-2);
+  cursor:pointer;
+  display:flex;align-items:center;gap:6px;
+  transition:border-color .15s var(--ease),background .15s var(--ease);
+}
+.pax-tab:hover{border-color:var(--rose-lt)}
+.pax-tab.active{border-color:var(--rose);background:#FFF8FC;color:var(--rose)}
+.pax-tab .seat-chip{
+  padding:2px 6px;border-radius:6px;background:var(--line-2);
+  font-size:10.5px;font-weight:900;color:var(--muted);
+}
+.pax-tab.active .seat-chip{background:var(--rose);color:#fff}
+
+/* Seat map */
+.seatmap-wrap{display:none;margin-top:16px}
+.seatmap-wrap.show{display:block}
+.seatmap{
+  background:#FAFAFC;border:1px solid var(--line);border-radius:14px;
+  padding:16px 12px;display:flex;flex-direction:column;gap:6px;
+  overflow-x:auto;
+}
+.seatmap-head,
+.seatmap-row{
+  display:grid;grid-template-columns:24px 32px 32px 22px 32px 32px 24px;
+  gap:5px;align-items:center;min-width:230px;
+}
+.seatmap-head{
+  padding-bottom:8px;border-bottom:1px solid var(--line-2);
+  font-size:10.5px;font-weight:800;color:var(--muted);
+  letter-spacing:.5px;text-transform:uppercase;text-align:center;
+}
+.rowlabel{font-size:10.5px;font-weight:800;color:var(--muted-2);text-align:center}
+.aisle{text-align:center;color:var(--muted-2);font-size:10px}
+
+.seat{
+  width:32px;height:32px;border-radius:7px;
+  border:1.5px solid var(--line);background:#fff;
+  color:var(--ink-2);font-size:10.5px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .12s var(--ease),border-color .15s var(--ease),background .15s var(--ease);
+  padding:0;
+}
+.seat:hover:not(.unavailable):not(.selected):not(.taken-by-other){
+  border-color:var(--rose);transform:scale(1.06);
+}
+.seat.extra{background:#FFF8DB;border-color:#F5D500;color:#7A6300}
+.seat.extra:hover:not(.unavailable):not(.selected):not(.taken-by-other){
+  background:#FFED9E;border-color:var(--rose);
+}
+.seat.selected{
+  background:var(--rose);border-color:var(--rose);color:#fff;
+  box-shadow:0 4px 10px rgba(226,0,119,.3);
+}
+.seat.taken-by-other{
+  background:var(--green);border-color:var(--green);color:#fff;
+  cursor:not-allowed;box-shadow:0 4px 10px rgba(166,206,0,.3);
+}
+.seat.unavailable{
+  background:#F1F1F5;border-color:var(--line);color:var(--muted-2);
+  cursor:not-allowed;text-decoration:line-through;
+}
+.seat.unavailable:hover{transform:none}
+.seat.free-seat{
+  box-shadow:inset 0 0 0 2px var(--green);
+}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;
+  font-size:11.5px;color:var(--muted);
+}
+.legend-item{display:inline-flex;align-items:center;gap:6px}
+.legend-swatch{
+  width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line);
+}
+.legend-swatch.avail{background:#fff}
+.legend-swatch.extra{background:#FFF8DB;border-color:#F5D500}
+.legend-swatch.selected{background:var(--rose);border-color:var(--rose)}
+.legend-swatch.taken{background:var(--green);border-color:var(--green)}
+.legend-swatch.unavailable{background:#F1F1F5}
+
+.seat-picked{
+  display:none;margin-top:12px;padding:10px 14px;
+  background:#FFF8FC;border:1px solid var(--rose);border-radius:10px;
+  font-size:12.5px;color:var(--ink-2);
+  align-items:center;gap:10px;
+}
+.seat-picked.show{display:flex}
+.seat-picked strong{color:var(--rose)}
+.seat-picked .price{color:var(--muted);font-weight:700}
+
+.seat-note{
+  margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.5;
+}
+
+/* Error banner */
+.error-banner{
+  padding:12px 16px;border-radius:12px;
+  background:var(--danger-bg);border:1px solid var(--danger-bd);color:#B71C1C;
+  font-size:13px;line-height:1.55;margin-bottom:14px;display:none;
+}
+.error-banner strong{display:block;margin-bottom:4px}
+.error-banner ul{list-style:none;padding-left:0}
+.error-banner li{padding:2px 0}
+
+/* Actions */
+.form-actions{
+  display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;
+}
+@media (max-width:520px){
+  .form-actions{flex-direction:column-reverse}
+  .form-actions .btn{width:100%}
+}
+
+/* Sidebar */
+.sidebar{position:sticky;top:82px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:920px){ .sidebar{position:static} }
+.side-card{
+  background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;
+}
+.side-card h3{
+  font-size:11.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.side-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;font-size:13px;border-bottom:1px solid var(--line-2);gap:8px;
+}
+.side-row:last-child{border-bottom:0}
+.side-row span{color:var(--muted);flex:0 0 auto}
+.side-row strong{font-weight:800;text-align:right;font-size:12.5px;line-height:1.35}
+.side-row .included-pill{
+  display:inline-block;padding:2px 8px;border-radius:999px;
+  background:#E8F5E9;color:#1B5E20;font-size:11px;font-weight:900;
+  text-transform:uppercase;letter-spacing:.3px;
+}
+.side-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:12px;margin-top:6px;border-top:2px solid var(--line);
+  font-size:14px;font-weight:900;
+}
+.side-total .amount{font-size:19px;font-weight:900;color:var(--rose)}
+
+/* Trip summary mini card */
+.trip-card{
+  padding:12px 14px;border-radius:14px;
+  background:linear-gradient(135deg,#FFF8FC 0%,#FFFFFF 100%);
+  border:1px solid #FFD6EB;font-size:12px;line-height:1.5;
+}
+.trip-card .tc-route{
+  display:flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:900;color:var(--ink);margin-bottom:8px;
+}
+.trip-card .tc-route svg{width:14px;height:14px;color:var(--rose)}
+.trip-card .tc-leg{
+  padding:8px 0;border-top:1px dashed var(--line);
+}
+.trip-card .tc-leg:first-of-type{border-top:0;padding-top:2px}
+.trip-card .tc-leg-title{
+  font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--rose);margin-bottom:4px;
+}
+.trip-card .tc-times{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
+}
+.trip-card .tc-times > div{display:flex;flex-direction:column;text-align:center}
+.trip-card .tc-times strong{font-size:14px;font-weight:900;line-height:1}
+.trip-card .tc-times span{font-size:10.5px;color:var(--muted);margin-top:2px}
+.trip-card .tc-meta{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:6px;font-size:11px;color:var(--muted);
+}
+.trip-card .tc-fare-badge{
+  display:inline-block;padding:2px 8px;border-radius:999px;
+  font-size:10.5px;font-weight:900;letter-spacing:.3px;text-transform:uppercase;
+  background:var(--yellow);color:var(--ink);
+}
+.trip-card .tc-fare-badge.smart{background:var(--rose);color:#fff}
+.trip-card .tc-fare-badge.business{background:var(--green);color:var(--ink)}
+
+/* Footer */
+.ftr{background:var(--ink);color:#C9C9D0;font-size:12.5px;padding:30px 0 18px}
+.ftr-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11.5px;color:#8F8F98}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     HEADER
+     ========================================================= -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div class="hdr-left">
+      <a class="back-btn" href="booking.html" aria-label="Back to passengers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6l-6 6 6 6"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hdr-center">
+      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+    </div>
+    <div class="hdr-right">
+      <span class="user-chip" id="userChip" style="display:none">
+        <span id="userChipName">User</span>
+        <span class="uc-pts"><span id="userChipPts">0</span> pts</span>
+      </span>
+      <button type="button" class="user-avatar-btn" id="userAvatarBtn" aria-label="Account">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/>
+        </svg>
+        <span class="ua-dot" id="userAvatarDot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================
+     STEPPER
+     ========================================================= -->
+<div class="stepper">
+  <div class="wrap stepper-in" aria-label="Booking steps">
+    <div class="stepper-item done"><span class="stepper-num">1</span>Select Flight</div>
+    <span class="stepper-sep"></span>
+    <div class="stepper-item done"><span class="stepper-num">2</span>Passengers</div>
+    <span class="stepper-sep"></span>
+    <div class="stepper-item active"><span class="stepper-num">3</span>Add-ons</div>
+    <span class="stepper-sep"></span>
+    <div class="stepper-item"><span class="stepper-num">4</span>Payment</div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap route-bar">
+    <div class="route-title">
+      <span class="plane-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16z"/>
+        </svg>
+      </span>
+      <span id="routeTitle">—</span>
+    </div>
+    <div class="route-meta" id="routeMeta">—</div>
+  </div>
+
+  <div class="wrap layout">
+
+    <!-- ====== FORM COLUMN ====== -->
+    <div>
+
+      <div id="formErrors" class="error-banner" role="alert"></div>
+
+      <!-- Fare perks banner (shows extra inclusions for Smart/Business) -->
+      <div class="included-banner" id="farePerksBanner" style="display:none">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+        </svg>
+        <div id="farePerksText">—</div>
+      </div>
+
+      <!-- BAGGAGE -->
+      <div class="section-block">
+        <div class="block-head">
+          <h2>Checked baggage</h2>
+          <p id="bagHeadSub">Add a checked bag per passenger. All fares include 7 kg hand luggage.</p>
+        </div>
+        <div class="card">
+          <div class="info-pill" id="bagInfoPill">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+            <div>
+              Baggage is priced <strong>per passenger</strong>.
+              Total includes all <span id="paxBagCount">—</span> passenger(s).
+            </div>
+          </div>
+
+          <div class="opt-list" id="bagList" role="radiogroup" aria-label="Baggage options">
+
+            <label class="opt selected" data-bag="0">
+              <input type="radio" name="bag" value="0" checked>
+              <div class="opt-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20 8h-3V6a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2z"/>
+                </svg>
+              </div>
+              <div class="opt-body">
+                <div class="opt-title">Hand luggage only</div>
+                <div class="opt-desc">One cabin bag up to 7 kg. Included in every fare.</div>
+              </div>
+              <div class="opt-price"><span class="free">Free</span></div>
+            </label>
+
+            <label class="opt" data-bag="1500" id="optBag15">
+              <input type="radio" name="bag" value="1500">
+              <div class="opt-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 10a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3-10H9V6a3 3 0 0 1 6 0v2z"/>
+                </svg>
+              </div>
+              <div class="opt-body">
+                <div class="opt-title">+15 kg checked bag</div>
+                <div class="opt-desc" id="bag15Desc">Standard checked baggage. Ideal for a week-long trip.</div>
+              </div>
+              <div class="opt-price" id="bag15Price">
+                KES 1,500 <span class="unit">/ passenger</span>
+              </div>
+            </label>
+
+            <label class="opt" data-bag="2500" id="optBag20">
+              <input type="radio" name="bag" value="2500">
+              <div class="opt-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20 8h-3V6a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2zM9 6H7a2 2 0 0 1 2-2v2zm8 0v-2a2 2 0 0 1 2 2h-2zM6 18a2 2 0 0 1-2-2h16a2 2 0 0 1-2 2H6z"/>
+                </svg>
+              </div>
+              <div class="opt-body">
+                <div class="opt-title">+20 kg checked bag</div>
+                <div class="opt-desc">Extra capacity for longer stays or multiple travellers.</div>
+              </div>
+              <div class="opt-price">
+                KES 2,500 <span class="unit">/ passenger</span>
+              </div>
+            </label>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- SEATS -->
+      <div class="section-block">
+        <div class="block-head">
+          <h2>Seats</h2>
+          <p id="seatHeadSub">Auto-assign at check-in, or choose your seats from the cabin map.</p>
+        </div>
+
+        <div class="card">
+
+          <div class="seat-type-list" role="radiogroup" aria-label="Seat type">
+
+            <label class="seat-type selected" data-seat-type="auto" id="optSeatAuto">
+              <input type="radio" name="seatType" value="auto" checked>
+              <div>
+                <div class="st-title">Auto-assign</div>
+                <div class="st-desc">We choose seats for you at check-in. No extra cost.</div>
+                <div class="st-price" id="autoPrice">Free</div>
+              </div>
+            </label>
+
+            <label class="seat-type" data-seat-type="pick" id="optSeatPick">
+              <input type="radio" name="seatType" value="pick">
+              <div>
+                <div class="st-title">Choose your seats</div>
+                <div class="st-desc">Pick from the cabin map. Standard from KES 500, extra legroom from KES 900.</div>
+                <div class="st-price" id="pickPrice">From KES 500 / passenger</div>
+              </div>
+            </label>
+
+          </div>
+
+          <!-- Passenger tabs (multi-pax) -->
+          <div class="pax-tabs" id="paxTabs">
+            <div class="pax-tabs-label">Selecting seat for:</div>
+            <div class="pax-tab-row" id="paxTabRow"></div>
+          </div>
+
+          <!-- Seat map -->
+          <div class="seatmap-wrap" id="seatmapWrap">
+            <div class="seatmap-head">
+              <span></span><span>A</span><span>C</span>
+              <span></span><span>D</span><span>F</span><span></span>
+            </div>
+            <div id="seatmapRows"></div>
+
+            <div class="legend">
+              <span class="legend-item"><span class="legend-swatch avail"></span>Available · KES 500 (or free)</span>
+              <span class="legend-item"><span class="legend-swatch extra"></span>Extra legroom · KES 900</span>
+              <span class="legend-item"><span class="legend-swatch selected"></span>Your pick</span>
+              <span class="legend-item"><span class="legend-swatch taken"></span>Another passenger</span>
+              <span class="legend-item"><span class="legend-swatch unavailable"></span>Taken</span>
+            </div>
+
+            <div class="seat-picked" id="seatPicked">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+              </svg>
+              <span>Seat <strong id="pickedSeatLabel">—</strong> for <strong id="pickedSeatWho">—</strong>
+                <span class="price" id="pickedSeatPrice"></span></span>
+            </div>
+
+            <div class="seat-note" id="seatNote"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+      <div class="form-actions">
+        <a href="booking.html" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/>
+          </svg>
+          Back to passengers
+        </a>
+        <button type="button" id="continueBtn" class="btn btn-rose btn-lg">
+          Continue to payment
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M8 5l7 7-7 7V5z"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="sidebar" aria-label="Booking summary">
+
+      <!-- Trip summary (top) -->
+      <div class="side-card">
+        <h3>Your trip</h3>
+        <div class="trip-card" id="tripCard">
+          <div class="tc-route">
+            <span id="tcRoute">—</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5l7 7-7 7V5z"/>
+            </svg>
+          </div>
+          <div id="tcLegs"></div>
+        </div>
+      </div>
+
+      <!-- Fare summary (above continue) -->
+      <div class="side-card">
+        <h3>Fare summary</h3>
+        <div class="side-row"><span>Base fare × <span id="paxCount1">—</span></span><strong id="sideBase">—</strong></div>
+        <div class="side-row" id="sidePromoRow" style="display:none"><span>Promo discount</span><strong id="sidePromo" style="color:var(--green)">—</strong></div>
+        <div class="side-row"><span>Baggage</span><strong id="sideBag">—</strong></div>
+        <div class="side-row"><span>Seats</span><strong id="sideSeat">—</strong></div>
+        <div class="side-row"><span>Taxes &amp; fees</span><strong>Included</strong></div>
+        <div class="side-total">
+          <span>Total</span>
+          <span class="amount" id="sideTotal">—</span>
+        </div>
+      </div>
+
+      <!-- Continue button below summary -->
+      <button type="button" class="btn btn-rose btn-lg btn-block" id="continueBtnSidebar">
+        Continue to payment
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M8 5l7 7-7 7V5z"/>
+        </svg>
+      </button>
+
+    </aside>
+
+  </div>
+</main>
+
+<!-- =========================================================
+     FOOTER
+     ========================================================= -->
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+    <span>Add-ons · fare perks auto-applied</span>
+  </div>
+</footer>
+
+<!-- =========================================================
+     SHARED CONFIG
+     ========================================================= -->
+<script>
+window.JM = {
+  firebase: {
+    apiKey: "AIzaSyB6IpC9pJaefnh9_WPy_RR19vBTTzh70JU",
+    authDomain: "jambo-611a6.firebaseapp.com",
+    projectId: "jambo-611a6",
+    storageBucket: "jambo-611a6.firebasestorage.app",
+    messagingSenderId: "825938355806",
+    appId: "1:825938355806:web:6e358fdf6abb4a8287b6cf"
+  },
+  appId: "jambojet-clone-app",
+  emailjs: {
+    publicKey: "V_Ve8vPtKwhGaDf_f",
+    serviceId: "service_gp81xho",
+    templateId: "template_y0nstjf"
+  }
+};
+
+window.DEFAULTS = {
+  economyPrice: 999,
+  businessPrice: 7500,
+  advanceDays: 2,
+  paybill: "9188111",
+  account: "300419",
+  paybillName: "JAMBOJET",
+  promoCode: "JM999",
+  promoDiscountPct: 15,
+  promoExcludeRoute: "Mombasa (MBA)"
+};
+
+window.$ = (id) => document.getElementById(id);
+window.delay = (ms) => new Promise((r) => setTimeout(r, ms));
+window.pad2 = (n) => String(n).padStart(2, "0");
+window.monthName = () => new Date().toLocaleString("en-US", { month: "long" });
+
+$("yr").textContent = new Date().getFullYear();
+</script>
+
+<!-- =========================================================
+     PAGE SCRIPT — addons.html
+     ========================================================= -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Read flight + passenger state ---------- */
+  var flight = null, passenger = null;
+  try { flight    = JSON.parse(sessionStorage.getItem("jm_flight")    || "null"); } catch (e) {}
+  try { passenger = JSON.parse(sessionStorage.getItem("jm_passenger") || "null"); } catch (e) {}
+
+  if (!flight || !flight.from || !flight.to) { location.href = "index.html#book"; return; }
+  if (!passenger || !passenger.primary)     { location.href = "booking.html"; return; }
+
+  var pax = Math.max(1, Number(flight.pax) || 1);
+  var tripType = flight.tripType || "oneway";
+  var fareClassRaw = flight.fareClass || "Basic";
+  var fareType = (flight.fareType || fareClassRaw || "basic").toLowerCase();
+
+  var isBusiness = fareType === "business" || fareClassRaw.toLowerCase() === "business";
+  var isSmart    = fareType === "smart"    || fareClassRaw.toLowerCase() === "smart";
+  var isBasic    = !isBusiness && !isSmart;
+
+  /* Passenger names for seat-picker labels */
+  var passengerNames = [];
+  passengerNames.push(
+    (passenger.primary.title ? passenger.primary.title + " " : "") +
+    passenger.primary.firstName + " " + passenger.primary.lastName
+  );
+  if (Array.isArray(passenger.additional)) {
+    passenger.additional.forEach(function (ap) {
+      passengerNames.push(
+        (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName
+      );
+    });
+  }
+  passengerNames = passengerNames.slice(0, pax);
+
+  /* ---------- 2. Helpers ---------- */
+  function shortCode(str) {
+    var m = String(str).match(/\(([^)]+)\)/);
+    return m ? m[1] : str;
+  }
+  function cityName(str) {
+    return String(str).replace(/\s*\([^)]+\)\s*/, "").trim();
+  }
+  function prettyDate(iso) {
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d)) return iso || "—";
+    return d.toLocaleDateString("en-US", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric"
+    });
+  }
+  function money(n) { return "KES " + Number(n || 0).toLocaleString(); }
+  function hashString(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) {
+      h = ((h << 5) + h) + s.charCodeAt(i);
+      h = h & 0xffffffff;
+    }
+    return Math.abs(h);
+  }
+
+  /* ---------- 3. Route header ---------- */
+  $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
+
+  var metaParts = [];
+  metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
+  metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
+  metaParts.push("<span>Fare: <strong>" + fareClassRaw + "</strong></span>");
+  $("routeMeta").innerHTML = metaParts.join("");
+
+  /* ---------- 4. Fare perks banner + per-tier baggage/seat rules ---------- */
+  /* Rules:
+     - Business: 15 kg bag included FREE, seat pick FREE (including extra legroom rows? we keep
+       extra legroom paid if they pick it, but standard free)
+     - Smart: 15 kg bag included FREE, standard seat pick FREE, extra legroom paid
+     - Basic: bags and seats paid */
+
+  var BAG_FREE = isBusiness || isSmart;
+  var STANDARD_SEAT_FREE = isBusiness || isSmart;
+  var EXTRA_LEGROOM_FREE = isBusiness; /* Business gets extra legroom free */
+
+  var SEAT_STANDARD = 500;
+  var SEAT_EXTRA = 900;
+
+  /* Paint fare perks banner */
+  if (isBusiness || isSmart) {
+    var banner = $("farePerksBanner");
+    banner.style.display = "flex";
+    var txt = "";
+    if (isBusiness) {
+      txt = "<strong>Business fare</strong> includes 15 kg checked bag, free standard seat pick, " +
+            "extra legroom upgrades free, priority boarding and 3× loyalty points.";
+    } else if (isSmart) {
+      txt = "<strong>Smart fare</strong> includes 15 kg checked bag, free standard seat pick, " +
+            "priority boarding and 2× loyalty points. Extra legroom seats are available for KES 900.";
+    }
+    $("farePerksText").innerHTML = txt;
+  }
+
+  /* Mark baggage option as "included" if Smart/Business */
+  if (BAG_FREE) {
+    var opt15 = $("optBag15");
+    opt15.classList.add("free-included");
+    opt15.querySelector("input").value = "0"; /* free when selected */
+    opt15.setAttribute("data-bag", "0");
+    $("bag15Desc").textContent = "Included in your " + fareClassRaw + " fare.";
+    $("bag15Price").innerHTML = '<span class="free">Included</span>' +
+      '<span class="strike">KES 1,500</span>';
+    $("bagHeadSub").textContent = "Your " + fareClassRaw + " fare already includes 15 kg checked baggage.";
+  }
+
+  /* Mark seat-type card as "included" */
+  if (STANDARD_SEAT_FREE) {
+    $("optSeatPick").classList.add("free-included");
+    $("pickPrice").textContent = "Free standard seat (extra legroom from KES " + SEAT_EXTRA + ")";
+  }
+
+  /* ---------- 5. Trip summary sidebar ---------- */
+  function renderTripCard() {
+    $("tcRoute").textContent = cityName(flight.from) + " (" + shortCode(flight.from) + ") → " +
+                               cityName(flight.to) + " (" + shortCode(flight.to) + ")";
+    var html = "";
+
+    var ob = flight.outbound || {
+      date: flight.date, departure: flight.departure, arrival: flight.arrival,
+      durationLabel: flight.durationLabel, aircraft: flight.aircraft,
+      fareClass: fareClassRaw, fareType: fareType
+    };
+    var obClass = ob.fareClass || fareClassRaw;
+
+    html +=
+      '<div class="tc-leg">' +
+        '<div class="tc-leg-title">Outbound · ' + prettyDate(ob.date) + '</div>' +
+        '<div class="tc-times">' +
+          '<div><strong>' + (ob.departure || "—") + '</strong><span>' + shortCode(flight.from) + '</span></div>' +
+          '<div style="color:var(--rose);font-weight:900">→</div>' +
+          '<div><strong>' + (ob.arrival || "—") + '</strong><span>' + shortCode(flight.to) + '</span></div>' +
+        '</div>' +
+        '<div class="tc-meta">' +
+          '<span>' + (ob.aircraft || "") + (ob.durationLabel ? ' · ' + ob.durationLabel : '') + '</span>' +
+          '<span class="tc-fare-badge' + (obClass.toLowerCase() === "smart" ? " smart" :
+                                                 obClass.toLowerCase() === "business" ? " business" : "") + '">' +
+            obClass + '</span>' +
+        '</div>' +
+      '</div>';
+
+    if (tripType === "round" && flight.returnLeg) {
+      var rl = flight.returnLeg;
+      var rlClass = rl.fareClass || fareClassRaw;
+      html +=
+        '<div class="tc-leg">' +
+          '<div class="tc-leg-title">Return · ' + prettyDate(rl.date) + '</div>' +
+          '<div class="tc-times">' +
+            '<div><strong>' + (rl.departure || "—") + '</strong><span>' + shortCode(rl.from) + '</span></div>' +
+            '<div style="color:var(--rose);font-weight:900">→</div>' +
+            '<div><strong>' + (rl.arrival || "—") + '</strong><span>' + shortCode(rl.to) + '</span></div>' +
+          '</div>' +
+          '<div class="tc-meta">' +
+            '<span>' + (rl.aircraft || "") + (rl.durationLabel ? ' · ' + rl.durationLabel : '') + '</span>' +
+            '<span class="tc-fare-badge' + (rlClass.toLowerCase() === "smart" ? " smart" :
+                                                   rlClass.toLowerCase() === "business" ? " business" : "") + '">' +
+              rlClass + '</span>' +
+          '</div>' +
+        '</div>';
+    }
+    $("tcLegs").innerHTML = html;
+  }
+  renderTripCard();
+
+  /* ---------- 6. State ---------- */
+  var state = {
+    bagPrice: BAG_FREE ? 0 : 0,      /* default hand luggage only = 0 */
+    bagIncluded: BAG_FREE,
+    seatType: "auto",                /* "auto" | "pick" */
+    seatPicks: new Array(pax).fill(null), /* per-pax {code, price, extra, free} | null */
+    activePaxIdx: 0
+  };
+
+  /* ---------- 7. Baggage UI ---------- */
+  var bagOpts = document.querySelectorAll("#bagList .opt");
+  bagOpts.forEach(function (opt) {
+    opt.addEventListener("click", function () {
+      bagOpts.forEach(function (o) { o.classList.remove("selected"); });
+      opt.classList.add("selected");
+      opt.querySelector("input").checked = true;
+      state.bagPrice = Number(opt.getAttribute("data-bag")) || 0;
+      paintSummary();
+    });
+  });
+
+  /* ---------- 8. Seat type UI ---------- */
+  var seatTypeOpts = document.querySelectorAll(".seat-type");
+  var seatmapWrap = $("seatmapWrap");
+  var paxTabs = $("paxTabs");
+  var paxTabRow = $("paxTabRow");
+
+  seatTypeOpts.forEach(function (opt) {
+    opt.addEventListener("click", function () {
+      seatTypeOpts.forEach(function (o) { o.classList.remove("selected"); });
+      opt.classList.add("selected");
+      opt.querySelector("input").checked = true;
+      state.seatType = opt.getAttribute("data-seat-type");
+
+      if (state.seatType === "pick") {
+        seatmapWrap.classList.add("show");
+        if (pax > 1) paxTabs.classList.add("show");
+        rebuildSeatMap();
+        paintPaxTabs();
+        paintSeatPicked();
+      } else {
+        seatmapWrap.classList.remove("show");
+        paxTabs.classList.remove("show");
+        state.seatPicks = new Array(pax).fill(null);
+        state.activePaxIdx = 0;
+        paintSeatPicked();
+      }
+      paintSummary();
+      paintSeatNote();
+    });
+  });
+
+  /* ---------- 9. Passenger tabs ---------- */
+  function paintPaxTabs() {
+    if (pax <= 1) return;
+    var html = "";
+    for (var i = 0; i < pax; i++) {
+      var pick = state.seatPicks[i];
+      var chip = pick ? pick.code : "—";
+      var active = i === state.activePaxIdx ? " active" : "";
+      html +=
+        '<button type="button" class="pax-tab' + active + '" data-pax="' + i + '">' +
+          'Passenger ' + (i + 1) +
+          '<span class="seat-chip">' + chip + '</span>' +
+        '</button>';
+    }
+    paxTabRow.innerHTML = html;
+    paxTabRow.querySelectorAll(".pax-tab").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.activePaxIdx = Number(btn.getAttribute("data-pax"));
+        rebuildSeatMap();
+        paintPaxTabs();
+        paintSeatPicked();
+      });
+    });
+  }
+
+  /* ---------- 10. Seat map ---------- */
+  var ROWS = 12;
+  var COLS = ["A", "C", "D", "F"];
+  var EXTRA_ROWS = [1, 2];
+  var seatSeed = hashString(flight.id || (flight.from + flight.to + flight.date));
+
+  function seatIsTaken(row, col) {
+    var h = hashString(seatSeed + "|" + row + col);
+    return (h % 100) < 18;
+  }
+  function seatIsExtra(row) { return EXTRA_ROWS.indexOf(row) !== -1; }
+
+  function seatCodeToInfo(code) {
+    if (!code) return null;
+    var row = Number(code.replace(/[^0-9]/g, ""));
+    var isExtra = seatIsExtra(row);
+    /* If Business: extra legroom is free too */
+    var isFree = false;
+    if (isBusiness) isFree = true;
+    else if (STANDARD_SEAT_FREE && !isExtra) isFree = true;
+
+    var price = isFree ? 0 : (isExtra ? SEAT_EXTRA : SEAT_STANDARD);
+    return { code: code, extra: isExtra, free: isFree, price: price };
+  }
+
+  function seatTakenByOther(code, currentIdx) {
+    for (var i = 0; i < state.seatPicks.length; i++) {
+      if (i === currentIdx) continue;
+      if (state.seatPicks[i] && state.seatPicks[i].code === code) return true;
+    }
+    return false;
+  }
+
+  function rebuildSeatMap() {
+    var html = "";
+    var myPick = state.seatPicks[state.activePaxIdx];
+    var myPickCode = myPick ? myPick.code : null;
+
+    for (var r = 1; r <= ROWS; r++) {
+      html += '<div class="seatmap-row" data-row="' + r + '">';
+      html += '<span class="rowlabel">' + r + '</span>';
+
+      COLS.forEach(function (c, idx) {
+        if (idx === 2) html += '<span class="aisle">·</span>';
+
+        var code = r + c;
+        var taken = seatIsTaken(r, c);
+        var extra = seatIsExtra(r);
+        var isMine = myPickCode === code;
+        var isOther = seatTakenByOther(code, state.activePaxIdx);
+
+        var cls = "seat";
+        if (taken) cls += " unavailable";
+        else if (isMine) cls += " selected";
+        else if (isOther) cls += " taken-by-other";
+        else if (extra) cls += " extra";
+        if (!taken && !isOther && !isMine) {
+          var info = seatCodeToInfo(code);
+          if (info && info.free) cls += " free-seat";
+        }
+
+        var disabled = taken || isOther;
+        html +=
+          '<button type="button" class="' + cls + '" ' +
+            'data-seat="' + code + '" ' +
+            'data-extra="' + (extra ? "1" : "0") + '" ' +
+            (disabled ? 'disabled aria-disabled="true"' : '') +
+            ' aria-label="Seat ' + code + (taken ? " unavailable" : "") + '">' +
+            code +
+          '</button>';
+
+        if (idx === 3) html += '<span class="aisle">·</span>';
+      });
+
+      html += '</div>';
+    }
+
+    $("seatmapRows").innerHTML = html;
+
+    $("seatmapRows").querySelectorAll(".seat:not(.unavailable):not(.taken-by-other)").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var code = btn.getAttribute("data-seat");
+        var info = seatCodeToInfo(code);
+        state.seatPicks[state.activePaxIdx] = info;
+
+        if (pax > 1) {
+          var next = -1;
+          for (var i = 0; i < pax; i++) {
+            if (!state.seatPicks[i]) { next = i; break; }
+          }
+          if (next !== -1) state.activePaxIdx = next;
+        }
+
+        rebuildSeatMap();
+        paintPaxTabs();
+        paintSeatPicked();
+        paintSeatNote();
+        paintSummary();
+      });
+    });
+  }
+
+  /* ---------- 11. Seat picked banner ---------- */
+  function paintSeatPicked() {
+    var pick = state.seatPicks[state.activePaxIdx];
+    var banner = $("seatPicked");
+    if (!pick) {
+      banner.classList.remove("show");
+      return;
+    }
+    $("pickedSeatLabel").textContent = pick.code;
+    $("pickedSeatWho").textContent = passengerNames[state.activePaxIdx] || ("Passenger " + (state.activePaxIdx + 1));
+    $("pickedSeatPrice").textContent = pick.free
+      ? " · Included in your fare"
+      : " · " + money(pick.price) + " per passenger";
+    banner.classList.add("show");
+  }
+
+  /* ---------- 12. Seat note ---------- */
+  function paintSeatNote() {
+    var note = $("seatNote");
+    if (state.seatType !== "pick") {
+      note.textContent = "";
+      return;
+    }
+    var total = "Rows 1–2 have extra legroom";
+    if (isBusiness) {
+      total += " — free with Business class.";
+    } else if (STANDARD_SEAT_FREE) {
+      total += " — standard seats are free; extra legroom costs " + money(SEAT_EXTRA) + ".";
+    } else {
+      total += " — " + money(SEAT_EXTRA) + ". Other seats " + money(SEAT_STANDARD) + ".";
+    }
+    if (pax > 1) {
+      var pickedAll = state.seatPicks.every(function (p) { return p !== null; });
+      if (pickedAll) {
+        total += " All passengers have seats — you can continue to payment.";
+      } else {
+        total += " Currently on Passenger " + (state.activePaxIdx + 1) + " of " + pax + ".";
+      }
+    }
+    note.textContent = total;
+  }
+
+  /* ---------- 13. Fare summary ---------- */
+  function seatCostTotal() {
+    if (state.seatType !== "pick") return 0;
+    return state.seatPicks.reduce(function (sum, p) { return sum + (p ? p.price : 0); }, 0);
+  }
+  function bagCostTotal() { return state.bagPrice * pax; }
+  function baseCostTotal() {
+    /* Base is the fare we've been handed (already includes any promo) */
+    if (flight.outbound) {
+      var total = Number(flight.outbound.fare || 0) * pax;
+      if (tripType === "round" && flight.returnLeg) total += Number(flight.returnLeg.fare || 0) * pax;
+      return total;
+    }
+    return Number(flight.fare || 0) * pax;
+  }
+  function grandTotal() { return baseCostTotal() + bagCostTotal() + seatCostTotal(); }
+
+  function paintSummary() {
+    $("paxCount1").textContent = pax;
+    $("sideBase").textContent = money(baseCostTotal());
+
+    if (flight.promoCode && Number(flight.promoDiscountPct || 0) > 0) {
+      $("sidePromoRow").style.display = "";
+      var basePrePromo = 0;
+      if (flight.outbound) {
+        basePrePromo += Number(flight.outbound.baseFare || flight.outbound.fare || 0) * pax;
+        if (tripType === "round" && flight.returnLeg) {
+          basePrePromo += Number(flight.returnLeg.baseFare || flight.returnLeg.fare || 0) * pax;
+        }
+      } else {
+        basePrePromo += Number(flight.baseFare || flight.fare || 0) * pax;
+      }
+      var discount = basePrePromo - baseCostTotal();
+      if (discount > 0) $("sidePromo").textContent = "-" + money(discount);
+    } else {
+      $("sidePromoRow").style.display = "none";
+    }
+
+    /* Baggage */
+    if (state.bagPrice === 0 && BAG_FREE) {
+      $("sideBag").innerHTML = '<span class="included-pill">Included</span>';
+    } else if (state.bagPrice === 0) {
+      $("sideBag").textContent = "Free";
+    } else {
+      $("sideBag").textContent = money(bagCostTotal());
+    }
+
+    /* Seats */
+    if (state.seatType !== "pick") {
+      $("sideSeat").textContent = "Free (auto)";
+    } else {
+      var seatTotal = seatCostTotal();
+      if (seatTotal === 0) {
+        $("sideSeat").innerHTML = '<span class="included-pill">Included</span>';
+      } else {
+        $("sideSeat").textContent = money(seatTotal);
+      }
+    }
+
+    $("sideTotal").textContent = money(grandTotal());
+  }
+
+  /* ---------- 14. Continue ---------- */
+  function handleContinue() {
+    var box = $("formErrors");
+    box.style.display = "none";
+    box.innerHTML = "";
+
+    if (state.seatType === "pick") {
+      var missingIdx = state.seatPicks.findIndex(function (p) { return !p; });
+      if (missingIdx !== -1) {
+        box.innerHTML =
+          "<strong>Please fix 1 issue:</strong><ul><li>• Select a seat for " +
+          (passengerNames[missingIdx] || ("Passenger " + (missingIdx + 1))) +
+          " or switch back to Auto-assign.</li></ul>";
+        box.style.display = "block";
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (pax > 1) {
+          state.activePaxIdx = missingIdx;
+          rebuildSeatMap();
+          paintPaxTabs();
+          paintSeatPicked();
+        }
+        return;
+      }
+    }
+
+    var bagLabel = state.bagPrice === 0
+      ? (BAG_FREE ? "+15 kg checked bag (included)" : "Hand luggage only")
+      : (state.bagPrice === 1500 ? "+15 kg checked bag" : "+20 kg checked bag");
+
+    var seats = state.seatType === "pick"
+      ? state.seatPicks.map(function (p, i) {
+          return {
+            passengerIndex: i,
+            passengerName: passengerNames[i] || ("Passenger " + (i + 1)),
+            code: p.code,
+            extra: p.extra,
+            free: p.free,
+            price: p.price
+          };
+        })
+      : [];
+
+    var seatLabel = state.seatType === "pick"
+      ? ("Assigned: " + seats.map(function (s) { return s.code; }).join(", "))
+      : "Auto-assigned at check-in";
+
+    var payload = {
+      baggage: {
+        pricePerPassenger: state.bagPrice,
+        total: bagCostTotal(),
+        label: bagLabel,
+        included: BAG_FREE && state.bagPrice === 0
+      },
+      seat: {
+        type: state.seatType,
+        perPassenger: seats,
+        total: seatCostTotal(),
+        label: seatLabel,
+        included: STANDARD_SEAT_FREE && seatCostTotal() === 0
+      },
+      base: baseCostTotal(),
+      total: grandTotal(),
+      fareClass: fareClassRaw,
+      fareType: fareType,
+      savedAt: Date.now()
+    };
+
+    sessionStorage.setItem("jm_addons", JSON.stringify(payload));
+    location.href = "payment.html";
+  }
+
+  $("continueBtn").addEventListener("click", handleContinue);
+  $("continueBtnSidebar").addEventListener("click", handleContinue);
+
+  /* ---------- 15. Restore draft ---------- */
+  try {
+    var draft = JSON.parse(sessionStorage.getItem("jm_addons") || "null");
+    if (draft) {
+      if (draft.baggage && typeof draft.baggage.pricePerPassenger === "number") {
+        var b = draft.baggage.pricePerPassenger;
+        var bagOpt = document.querySelector('#bagList .opt[data-bag="' + b + '"]');
+        if (bagOpt) bagOpt.click();
+      }
+      if (draft.seat && draft.seat.type === "pick" &&
+          Array.isArray(draft.seat.perPassenger) && draft.seat.perPassenger.length) {
+        var pickOpt = document.querySelector('.seat-type[data-seat-type="pick"]');
+        if (pickOpt) pickOpt.click();
+        setTimeout(function () {
+          draft.seat.perPassenger.forEach(function (sp) {
+            if (sp && typeof sp.code === "string" && sp.passengerIndex >= 0 && sp.passengerIndex < pax) {
+              var info = seatCodeToInfo(sp.code);
+              if (info) state.seatPicks[sp.passengerIndex] = info;
+            }
+          });
+          var nextIdx = state.seatPicks.findIndex(function (p) { return !p; });
+          state.activePaxIdx = nextIdx === -1 ? 0 : nextIdx;
+          rebuildSeatMap();
+          paintPaxTabs();
+          paintSeatPicked();
+          paintSeatNote();
+          paintSummary();
+        }, 50);
+      }
+    }
+  } catch (e) {}
+
+  /* ---------- 16. Auth visual cache (dots) ---------- */
+  try {
+    var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
+    if (u) {
+      $("userChipName").textContent = (u.name || "User").split(" ")[0];
+      $("userChipPts").textContent = u.loyaltyPoints || 0;
+      $("userChip").style.display = "inline-flex";
+      $("userAvatarDot").style.display = "block";
+    }
+  } catch (e) {}
+
+  $("userAvatarBtn").addEventListener("click", function () {
+    location.href = "index.html#book";
+  });
+
+  /* ---------- 17. Initial paint ---------- */
+  paintSummary();
+  paintSeatNote();
+
+})();
+</script>
+
+<!-- =========================================================
+     FIREBASE — modular SDK v11.6.1 (live promo config only)
+     ========================================================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+function pick(obj, keys, fallback) {
+  if (!obj) return fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var path = keys[i];
+    var val = path.split(".").reduce(function (o, k) {
+      return o && o[k] !== undefined && o[k] !== null ? o[k] : undefined;
+    }, obj);
+    if (val !== undefined && val !== null && val !== "") return val;
+  }
+  return fallback;
+}
+
+try {
+  const app = initializeApp(window.JM.firebase);
+  const db = getFirestore(app);
+  const APP_ID = window.JM.appId || "jambojet-clone-app";
+
+  window.JM_CONFIG = window.JM_CONFIG || Object.assign({}, window.DEFAULTS);
+
+  onSnapshot(
+    doc(db, "artifacts", APP_ID, "config", "promo"),
+    (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      const cfg = window.JM_CONFIG;
+      const eco = pick(d, ["economyPrice","economy_price","startingOffer","startingPrice","offerPrice","fares.economy","prices.economy"], null);
+      if (eco !== null) cfg.economyPrice = Number(eco);
+      const biz = pick(d, ["businessPrice","business_price","fares.business","prices.business"], null);
+      if (biz !== null) cfg.businessPrice = Number(biz);
+      const adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days"], null);
+      if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
+      const promo = pick(d, ["promoCode","promo_code","offer.promoCode"], null);
+      if (promo !== null) cfg.promoCode = String(promo);
+      const pct = pick(d, ["promoDiscountPct","promo_discount_pct","offer.discountPct"], null);
+      if (pct !== null) cfg.promoDiscountPct = Number(pct);
+    },
+    (err) => console.warn("Promo listener:", err)
+  );
+} catch (e) {
+  console.warn("Firebase init failed — using DEFAULTS.", e);
+}
+</script>
+
+</body>
+</html>
