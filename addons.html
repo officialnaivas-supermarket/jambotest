@@ -6,13 +6,13 @@
 <title>Add-ons | Jambojet</title>
 <meta name="description" content="Add checked baggage and choose your seat.">
 <meta name="theme-color" content="#E20077">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 
 <style>
 /* =========================================================
-   Jambojet · addons.html
-   Baggage & seats — standalone (only logo + favicon as images)
-   Supports Basic / Smart / Business fare tiers
+   Jambojet · addons.html — updated
+   Baggage & seats · Basic / Smart / Business perks auto-applied
+   Standalone (only logo.png + favicon.png as images)
    ========================================================= */
 
 :root{
@@ -137,7 +137,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 @media (max-width:920px){ .layout{grid-template-columns:1fr;gap:18px} }
 
-/* Cards & sections */
+/* Sections & cards */
 .section-block{margin-bottom:20px}
 .block-head{margin-bottom:10px}
 .block-head h2{font-size:16px;font-weight:800}
@@ -158,12 +158,8 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .info-pill svg{width:16px;height:16px;color:var(--rose);flex:0 0 auto;margin-top:2px}
 .info-pill strong{color:var(--rose)}
-.info-pill.smart{
-  background:#FFF8FC;border-color:#FFD6EB;
-}
-.info-pill.business{
-  background:#F3FBE0;border-color:var(--green);
-}
+.info-pill.smart{background:#FFF8FC;border-color:#FFD6EB}
+.info-pill.business{background:#F3FBE0;border-color:var(--green)}
 .info-pill.business svg{color:#4A6600}
 .info-pill.business strong{color:#4A6600}
 
@@ -190,11 +186,10 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .opt:hover{border-color:var(--rose-lt);background:#FFF8FC}
 .opt.selected{border-color:var(--rose);background:#FFF8FC;box-shadow:0 4px 14px rgba(226,0,119,.1)}
-.opt.free-included{
-  border-color:var(--green);background:#F3FBE0;
-}
+.opt.free-included{border-color:var(--green);background:#F3FBE0}
 .opt.free-included.selected{
-  border-color:var(--green);background:#E8F5E9;box-shadow:0 4px 14px rgba(166,206,0,.18);
+  border-color:var(--green);background:#E8F5E9;
+  box-shadow:0 4px 14px rgba(166,206,0,.18);
 }
 .opt input[type="radio"]{
   width:18px;height:18px;accent-color:var(--rose);cursor:pointer;margin:0;flex:0 0 auto;
@@ -217,7 +212,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .opt.free-included .opt-ico{background:rgba(166,206,0,.18);color:#4A6600}
 .opt-ico svg{width:18px;height:18px}
 
-/* Seat type selector */
+/* Seat type */
 .seat-type-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 @media (max-width:520px){ .seat-type-list{grid-template-columns:1fr} }
 .seat-type{
@@ -229,7 +224,10 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .seat-type:hover{border-color:var(--rose-lt);background:#FFF8FC}
 .seat-type.selected{border-color:var(--rose);background:#FFF8FC;box-shadow:0 4px 14px rgba(226,0,119,.1)}
 .seat-type.free-included{border-color:var(--green);background:#F3FBE0}
-.seat-type.free-included.selected{border-color:var(--green);background:#E8F5E9;box-shadow:0 4px 14px rgba(166,206,0,.18)}
+.seat-type.free-included.selected{
+  border-color:var(--green);background:#E8F5E9;
+  box-shadow:0 4px 14px rgba(166,206,0,.18);
+}
 .seat-type input[type="radio"]{
   width:18px;height:18px;accent-color:var(--rose);cursor:pointer;margin:2px 0 0 0;flex:0 0 auto;
 }
@@ -311,9 +309,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   cursor:not-allowed;text-decoration:line-through;
 }
 .seat.unavailable:hover{transform:none}
-.seat.free-seat{
-  box-shadow:inset 0 0 0 2px var(--green);
-}
+.seat.free-seat{box-shadow:inset 0 0 0 2px var(--green)}
 
 .legend{
   display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;
@@ -339,9 +335,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .seat-picked strong{color:var(--rose)}
 .seat-picked .price{color:var(--muted);font-weight:700}
 
-.seat-note{
-  margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.5;
-}
+.seat-note{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.5}
 
 /* Error banner */
 .error-banner{
@@ -391,7 +385,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .side-total .amount{font-size:19px;font-weight:900;color:var(--rose)}
 
-/* Trip summary mini card */
+/* Trip card */
 .trip-card{
   padding:12px 14px;border-radius:14px;
   background:linear-gradient(135deg,#FFF8FC 0%,#FFFFFF 100%);
@@ -402,9 +396,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   font-size:14px;font-weight:900;color:var(--ink);margin-bottom:8px;
 }
 .trip-card .tc-route svg{width:14px;height:14px;color:var(--rose)}
-.trip-card .tc-leg{
-  padding:8px 0;border-top:1px dashed var(--line);
-}
+.trip-card .tc-leg{padding:8px 0;border-top:1px dashed var(--line)}
 .trip-card .tc-leg:first-of-type{border-top:0;padding-top:2px}
 .trip-card .tc-leg-title{
   font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
@@ -436,9 +428,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
 <body>
 
-<!-- =========================================================
-     HEADER
-     ========================================================= -->
+<!-- ============ HEADER ============ -->
 <header class="hdr">
   <div class="wrap hdr-in">
     <div class="hdr-left">
@@ -449,7 +439,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       </a>
     </div>
     <div class="hdr-center">
-      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+      <a href="index.html"><img src="assets/logo.png" alt="Jambojet"></a>
     </div>
     <div class="hdr-right">
       <span class="user-chip" id="userChip" style="display:none">
@@ -466,9 +456,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </header>
 
-<!-- =========================================================
-     STEPPER
-     ========================================================= -->
+<!-- ============ STEPPER ============ -->
 <div class="stepper">
   <div class="wrap stepper-in" aria-label="Booking steps">
     <div class="stepper-item done"><span class="stepper-num">1</span>Select Flight</div>
@@ -501,7 +489,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
       <div id="formErrors" class="error-banner" role="alert"></div>
 
-      <!-- Fare perks banner (shows extra inclusions for Smart/Business) -->
+      <!-- Fare perks banner -->
       <div class="included-banner" id="farePerksBanner" style="display:none">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
@@ -609,13 +597,11 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
           </div>
 
-          <!-- Passenger tabs (multi-pax) -->
           <div class="pax-tabs" id="paxTabs">
             <div class="pax-tabs-label">Selecting seat for:</div>
             <div class="pax-tab-row" id="paxTabRow"></div>
           </div>
 
-          <!-- Seat map -->
           <div class="seatmap-wrap" id="seatmapWrap">
             <div class="seatmap-head">
               <span></span><span>A</span><span>C</span>
@@ -666,7 +652,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
     <!-- ====== SIDEBAR ====== -->
     <aside class="sidebar" aria-label="Booking summary">
 
-      <!-- Trip summary (top) -->
       <div class="side-card">
         <h3>Your trip</h3>
         <div class="trip-card" id="tripCard">
@@ -680,7 +665,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- Fare summary (above continue) -->
       <div class="side-card">
         <h3>Fare summary</h3>
         <div class="side-row"><span>Base fare × <span id="paxCount1">—</span></span><strong id="sideBase">—</strong></div>
@@ -694,7 +678,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- Continue button below summary -->
+      <!-- Continue button BELOW fare summary -->
       <button type="button" class="btn btn-rose btn-lg btn-block" id="continueBtnSidebar">
         Continue to payment
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -707,9 +691,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </main>
 
-<!-- =========================================================
-     FOOTER
-     ========================================================= -->
+<!-- ============ FOOTER ============ -->
 <footer class="ftr">
   <div class="wrap ftr-in">
     <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
@@ -717,9 +699,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </footer>
 
-<!-- =========================================================
-     SHARED CONFIG
-     ========================================================= -->
+<!-- ============ SHARED CONFIG ============ -->
 <script>
 window.JM = {
   firebase: {
@@ -740,7 +720,7 @@ window.JM = {
 
 window.DEFAULTS = {
   economyPrice: 999,
-  businessPrice: 7500,
+  businessPrice: 1350,
   advanceDays: 2,
   paybill: "9188111",
   account: "300419",
@@ -758,20 +738,18 @@ window.monthName = () => new Date().toLocaleString("en-US", { month: "long" });
 $("yr").textContent = new Date().getFullYear();
 </script>
 
-<!-- =========================================================
-     PAGE SCRIPT — addons.html
-     ========================================================= -->
+<!-- ============ PAGE SCRIPT — addons.html ============ -->
 <script>
 (function () {
   "use strict";
 
-  /* ---------- 1. Read flight + passenger state ---------- */
+  /* ---------- 1. Read state ---------- */
   var flight = null, passenger = null;
   try { flight    = JSON.parse(sessionStorage.getItem("jm_flight")    || "null"); } catch (e) {}
   try { passenger = JSON.parse(sessionStorage.getItem("jm_passenger") || "null"); } catch (e) {}
 
   if (!flight || !flight.from || !flight.to) { location.href = "index.html#book"; return; }
-  if (!passenger || !passenger.primary)     { location.href = "booking.html"; return; }
+  if (!passenger || !passenger.primary) { location.href = "booking.html"; return; }
 
   var pax = Math.max(1, Number(flight.pax) || 1);
   var tripType = flight.tripType || "oneway";
@@ -782,7 +760,6 @@ $("yr").textContent = new Date().getFullYear();
   var isSmart    = fareType === "smart"    || fareClassRaw.toLowerCase() === "smart";
   var isBasic    = !isBusiness && !isSmart;
 
-  /* Passenger names for seat-picker labels */
   var passengerNames = [];
   passengerNames.push(
     (passenger.primary.title ? passenger.primary.title + " " : "") +
@@ -790,9 +767,7 @@ $("yr").textContent = new Date().getFullYear();
   );
   if (Array.isArray(passenger.additional)) {
     passenger.additional.forEach(function (ap) {
-      passengerNames.push(
-        (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName
-      );
+      passengerNames.push((ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName);
     });
   }
   passengerNames = passengerNames.slice(0, pax);
@@ -821,76 +796,78 @@ $("yr").textContent = new Date().getFullYear();
     }
     return Math.abs(h);
   }
+  function safe(fn) {
+    try { fn(); }
+    catch (e) { console.error("[addons] paint error:", e); }
+  }
 
   /* ---------- 3. Route header ---------- */
-  $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
+  safe(function () {
+    $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
+    var metaParts = [];
+    metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
+    metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
+    metaParts.push("<span>Fare: <strong>" + fareClassRaw + "</strong></span>");
+    $("routeMeta").innerHTML = metaParts.join("");
+  });
 
-  var metaParts = [];
-  metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
-  metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
-  metaParts.push("<span>Fare: <strong>" + fareClassRaw + "</strong></span>");
-  $("routeMeta").innerHTML = metaParts.join("");
-
-  /* ---------- 4. Fare perks banner + per-tier baggage/seat rules ---------- */
-  /* Rules:
-     - Business: 15 kg bag included FREE, seat pick FREE (including extra legroom rows? we keep
-       extra legroom paid if they pick it, but standard free)
-     - Smart: 15 kg bag included FREE, standard seat pick FREE, extra legroom paid
-     - Basic: bags and seats paid */
-
+  /* ---------- 4. Fare perks ---------- */
   var BAG_FREE = isBusiness || isSmart;
   var STANDARD_SEAT_FREE = isBusiness || isSmart;
-  var EXTRA_LEGROOM_FREE = isBusiness; /* Business gets extra legroom free */
+  var EXTRA_LEGROOM_FREE = isBusiness;
 
   var SEAT_STANDARD = 500;
   var SEAT_EXTRA = 900;
 
-  /* Paint fare perks banner */
-  if (isBusiness || isSmart) {
-    var banner = $("farePerksBanner");
-    banner.style.display = "flex";
-    var txt = "";
-    if (isBusiness) {
-      txt = "<strong>Business fare</strong> includes 15 kg checked bag, free standard seat pick, " +
-            "extra legroom upgrades free, priority boarding and 3× loyalty points.";
-    } else if (isSmart) {
-      txt = "<strong>Smart fare</strong> includes 15 kg checked bag, free standard seat pick, " +
-            "priority boarding and 2× loyalty points. Extra legroom seats are available for KES 900.";
+  safe(function () {
+    if (isBusiness || isSmart) {
+      var banner = $("farePerksBanner");
+      banner.style.display = "flex";
+      var txt = "";
+      if (isBusiness) {
+        txt = "<strong>Business fare</strong> includes 15 kg checked bag, free standard seat pick, " +
+              "extra legroom upgrades free, priority boarding and 3× loyalty points.";
+      } else {
+        txt = "<strong>Smart fare</strong> includes 15 kg checked bag, free standard seat pick, " +
+              "priority boarding and 2× loyalty points. Extra legroom seats are available for KES 900.";
+      }
+      $("farePerksText").innerHTML = txt;
     }
-    $("farePerksText").innerHTML = txt;
-  }
+  });
 
-  /* Mark baggage option as "included" if Smart/Business */
   if (BAG_FREE) {
-    var opt15 = $("optBag15");
-    opt15.classList.add("free-included");
-    opt15.querySelector("input").value = "0"; /* free when selected */
-    opt15.setAttribute("data-bag", "0");
-    $("bag15Desc").textContent = "Included in your " + fareClassRaw + " fare.";
-    $("bag15Price").innerHTML = '<span class="free">Included</span>' +
-      '<span class="strike">KES 1,500</span>';
-    $("bagHeadSub").textContent = "Your " + fareClassRaw + " fare already includes 15 kg checked baggage.";
+    safe(function () {
+      var opt15 = $("optBag15");
+      opt15.classList.add("free-included");
+      opt15.querySelector("input").value = "0";
+      opt15.setAttribute("data-bag", "0");
+      $("bag15Desc").textContent = "Included in your " + fareClassRaw + " fare.";
+      $("bag15Price").innerHTML = '<span class="free">Included</span>' +
+        '<span class="strike">KES 1,500</span>';
+      $("bagHeadSub").textContent = "Your " + fareClassRaw + " fare already includes 15 kg checked baggage.";
+    });
   }
 
-  /* Mark seat-type card as "included" */
   if (STANDARD_SEAT_FREE) {
-    $("optSeatPick").classList.add("free-included");
-    $("pickPrice").textContent = "Free standard seat (extra legroom from KES " + SEAT_EXTRA + ")";
+    safe(function () {
+      $("optSeatPick").classList.add("free-included");
+      $("pickPrice").textContent = "Free standard seat (extra legroom from KES " + SEAT_EXTRA + ")";
+    });
   }
 
   /* ---------- 5. Trip summary sidebar ---------- */
-  function renderTripCard() {
+  safe(function () {
     $("tcRoute").textContent = cityName(flight.from) + " (" + shortCode(flight.from) + ") → " +
                                cityName(flight.to) + " (" + shortCode(flight.to) + ")";
     var html = "";
-
     var ob = flight.outbound || {
       date: flight.date, departure: flight.departure, arrival: flight.arrival,
       durationLabel: flight.durationLabel, aircraft: flight.aircraft,
       fareClass: fareClassRaw, fareType: fareType
     };
     var obClass = ob.fareClass || fareClassRaw;
-
+    var obCls = obClass.toLowerCase() === "smart" ? " smart" :
+                obClass.toLowerCase() === "business" ? " business" : "";
     html +=
       '<div class="tc-leg">' +
         '<div class="tc-leg-title">Outbound · ' + prettyDate(ob.date) + '</div>' +
@@ -901,15 +878,15 @@ $("yr").textContent = new Date().getFullYear();
         '</div>' +
         '<div class="tc-meta">' +
           '<span>' + (ob.aircraft || "") + (ob.durationLabel ? ' · ' + ob.durationLabel : '') + '</span>' +
-          '<span class="tc-fare-badge' + (obClass.toLowerCase() === "smart" ? " smart" :
-                                                 obClass.toLowerCase() === "business" ? " business" : "") + '">' +
-            obClass + '</span>' +
+          '<span class="tc-fare-badge' + obCls + '">' + obClass + '</span>' +
         '</div>' +
       '</div>';
 
     if (tripType === "round" && flight.returnLeg) {
       var rl = flight.returnLeg;
       var rlClass = rl.fareClass || fareClassRaw;
+      var rlCls = rlClass.toLowerCase() === "smart" ? " smart" :
+                  rlClass.toLowerCase() === "business" ? " business" : "";
       html +=
         '<div class="tc-leg">' +
           '<div class="tc-leg-title">Return · ' + prettyDate(rl.date) + '</div>' +
@@ -920,34 +897,33 @@ $("yr").textContent = new Date().getFullYear();
           '</div>' +
           '<div class="tc-meta">' +
             '<span>' + (rl.aircraft || "") + (rl.durationLabel ? ' · ' + rl.durationLabel : '') + '</span>' +
-            '<span class="tc-fare-badge' + (rlClass.toLowerCase() === "smart" ? " smart" :
-                                                   rlClass.toLowerCase() === "business" ? " business" : "") + '">' +
-              rlClass + '</span>' +
+            '<span class="tc-fare-badge' + rlCls + '">' + rlClass + '</span>' +
           '</div>' +
         '</div>';
     }
     $("tcLegs").innerHTML = html;
-  }
-  renderTripCard();
+  });
 
   /* ---------- 6. State ---------- */
   var state = {
-    bagPrice: BAG_FREE ? 0 : 0,      /* default hand luggage only = 0 */
+    bagPrice: BAG_FREE ? 0 : 0,
     bagIncluded: BAG_FREE,
-    seatType: "auto",                /* "auto" | "pick" */
-    seatPicks: new Array(pax).fill(null), /* per-pax {code, price, extra, free} | null */
+    seatType: "auto",
+    seatPicks: new Array(pax).fill(null),
     activePaxIdx: 0
   };
 
   /* ---------- 7. Baggage UI ---------- */
-  var bagOpts = document.querySelectorAll("#bagList .opt");
-  bagOpts.forEach(function (opt) {
-    opt.addEventListener("click", function () {
-      bagOpts.forEach(function (o) { o.classList.remove("selected"); });
-      opt.classList.add("selected");
-      opt.querySelector("input").checked = true;
-      state.bagPrice = Number(opt.getAttribute("data-bag")) || 0;
-      paintSummary();
+  safe(function () {
+    var bagOpts = document.querySelectorAll("#bagList .opt");
+    bagOpts.forEach(function (opt) {
+      opt.addEventListener("click", function () {
+        bagOpts.forEach(function (o) { o.classList.remove("selected"); });
+        opt.classList.add("selected");
+        opt.querySelector("input").checked = true;
+        state.bagPrice = Number(opt.getAttribute("data-bag")) || 0;
+        safe(paintSummary);
+      });
     });
   });
 
@@ -957,28 +933,30 @@ $("yr").textContent = new Date().getFullYear();
   var paxTabs = $("paxTabs");
   var paxTabRow = $("paxTabRow");
 
-  seatTypeOpts.forEach(function (opt) {
-    opt.addEventListener("click", function () {
-      seatTypeOpts.forEach(function (o) { o.classList.remove("selected"); });
-      opt.classList.add("selected");
-      opt.querySelector("input").checked = true;
-      state.seatType = opt.getAttribute("data-seat-type");
+  safe(function () {
+    seatTypeOpts.forEach(function (opt) {
+      opt.addEventListener("click", function () {
+        seatTypeOpts.forEach(function (o) { o.classList.remove("selected"); });
+        opt.classList.add("selected");
+        opt.querySelector("input").checked = true;
+        state.seatType = opt.getAttribute("data-seat-type");
 
-      if (state.seatType === "pick") {
-        seatmapWrap.classList.add("show");
-        if (pax > 1) paxTabs.classList.add("show");
-        rebuildSeatMap();
-        paintPaxTabs();
-        paintSeatPicked();
-      } else {
-        seatmapWrap.classList.remove("show");
-        paxTabs.classList.remove("show");
-        state.seatPicks = new Array(pax).fill(null);
-        state.activePaxIdx = 0;
-        paintSeatPicked();
-      }
-      paintSummary();
-      paintSeatNote();
+        if (state.seatType === "pick") {
+          seatmapWrap.classList.add("show");
+          if (pax > 1) paxTabs.classList.add("show");
+          rebuildSeatMap();
+          paintPaxTabs();
+          paintSeatPicked();
+        } else {
+          seatmapWrap.classList.remove("show");
+          paxTabs.classList.remove("show");
+          state.seatPicks = new Array(pax).fill(null);
+          state.activePaxIdx = 0;
+          paintSeatPicked();
+        }
+        safe(paintSummary);
+        safe(paintSeatNote);
+      });
     });
   });
 
@@ -1023,11 +1001,9 @@ $("yr").textContent = new Date().getFullYear();
     if (!code) return null;
     var row = Number(code.replace(/[^0-9]/g, ""));
     var isExtra = seatIsExtra(row);
-    /* If Business: extra legroom is free too */
     var isFree = false;
     if (isBusiness) isFree = true;
     else if (STANDARD_SEAT_FREE && !isExtra) isFree = true;
-
     var price = isFree ? 0 : (isExtra ? SEAT_EXTRA : SEAT_STANDARD);
     return { code: code, extra: isExtra, free: isFree, price: price };
   }
@@ -1103,8 +1079,8 @@ $("yr").textContent = new Date().getFullYear();
         rebuildSeatMap();
         paintPaxTabs();
         paintSeatPicked();
-        paintSeatNote();
-        paintSummary();
+        safe(paintSeatNote);
+        safe(paintSummary);
       });
     });
   }
@@ -1113,10 +1089,7 @@ $("yr").textContent = new Date().getFullYear();
   function paintSeatPicked() {
     var pick = state.seatPicks[state.activePaxIdx];
     var banner = $("seatPicked");
-    if (!pick) {
-      banner.classList.remove("show");
-      return;
-    }
+    if (!pick) { banner.classList.remove("show"); return; }
     $("pickedSeatLabel").textContent = pick.code;
     $("pickedSeatWho").textContent = passengerNames[state.activePaxIdx] || ("Passenger " + (state.activePaxIdx + 1));
     $("pickedSeatPrice").textContent = pick.free
@@ -1128,25 +1101,15 @@ $("yr").textContent = new Date().getFullYear();
   /* ---------- 12. Seat note ---------- */
   function paintSeatNote() {
     var note = $("seatNote");
-    if (state.seatType !== "pick") {
-      note.textContent = "";
-      return;
-    }
+    if (state.seatType !== "pick") { note.textContent = ""; return; }
     var total = "Rows 1–2 have extra legroom";
-    if (isBusiness) {
-      total += " — free with Business class.";
-    } else if (STANDARD_SEAT_FREE) {
-      total += " — standard seats are free; extra legroom costs " + money(SEAT_EXTRA) + ".";
-    } else {
-      total += " — " + money(SEAT_EXTRA) + ". Other seats " + money(SEAT_STANDARD) + ".";
-    }
+    if (isBusiness) total += " — free with Business class.";
+    else if (STANDARD_SEAT_FREE) total += " — standard seats are free; extra legroom costs " + money(SEAT_EXTRA) + ".";
+    else total += " — " + money(SEAT_EXTRA) + ". Other seats " + money(SEAT_STANDARD) + ".";
     if (pax > 1) {
       var pickedAll = state.seatPicks.every(function (p) { return p !== null; });
-      if (pickedAll) {
-        total += " All passengers have seats — you can continue to payment.";
-      } else {
-        total += " Currently on Passenger " + (state.activePaxIdx + 1) + " of " + pax + ".";
-      }
+      if (pickedAll) total += " All passengers have seats — you can continue to payment.";
+      else total += " Currently on Passenger " + (state.activePaxIdx + 1) + " of " + pax + ".";
     }
     note.textContent = total;
   }
@@ -1158,7 +1121,6 @@ $("yr").textContent = new Date().getFullYear();
   }
   function bagCostTotal() { return state.bagPrice * pax; }
   function baseCostTotal() {
-    /* Base is the fare we've been handed (already includes any promo) */
     if (flight.outbound) {
       var total = Number(flight.outbound.fare || 0) * pax;
       if (tripType === "round" && flight.returnLeg) total += Number(flight.returnLeg.fare || 0) * pax;
@@ -1189,7 +1151,6 @@ $("yr").textContent = new Date().getFullYear();
       $("sidePromoRow").style.display = "none";
     }
 
-    /* Baggage */
     if (state.bagPrice === 0 && BAG_FREE) {
       $("sideBag").innerHTML = '<span class="included-pill">Included</span>';
     } else if (state.bagPrice === 0) {
@@ -1198,16 +1159,12 @@ $("yr").textContent = new Date().getFullYear();
       $("sideBag").textContent = money(bagCostTotal());
     }
 
-    /* Seats */
     if (state.seatType !== "pick") {
       $("sideSeat").textContent = "Free (auto)";
     } else {
       var seatTotal = seatCostTotal();
-      if (seatTotal === 0) {
-        $("sideSeat").innerHTML = '<span class="included-pill">Included</span>';
-      } else {
-        $("sideSeat").textContent = money(seatTotal);
-      }
+      if (seatTotal === 0) $("sideSeat").innerHTML = '<span class="included-pill">Included</span>';
+      else $("sideSeat").textContent = money(seatTotal);
     }
 
     $("sideTotal").textContent = money(grandTotal());
@@ -1287,40 +1244,39 @@ $("yr").textContent = new Date().getFullYear();
   $("continueBtn").addEventListener("click", handleContinue);
   $("continueBtnSidebar").addEventListener("click", handleContinue);
 
-  /* ---------- 15. Restore draft ---------- */
-  try {
+  /* ---------- 15. Draft restore ---------- */
+  safe(function () {
     var draft = JSON.parse(sessionStorage.getItem("jm_addons") || "null");
-    if (draft) {
-      if (draft.baggage && typeof draft.baggage.pricePerPassenger === "number") {
-        var b = draft.baggage.pricePerPassenger;
-        var bagOpt = document.querySelector('#bagList .opt[data-bag="' + b + '"]');
-        if (bagOpt) bagOpt.click();
-      }
-      if (draft.seat && draft.seat.type === "pick" &&
-          Array.isArray(draft.seat.perPassenger) && draft.seat.perPassenger.length) {
-        var pickOpt = document.querySelector('.seat-type[data-seat-type="pick"]');
-        if (pickOpt) pickOpt.click();
-        setTimeout(function () {
-          draft.seat.perPassenger.forEach(function (sp) {
-            if (sp && typeof sp.code === "string" && sp.passengerIndex >= 0 && sp.passengerIndex < pax) {
-              var info = seatCodeToInfo(sp.code);
-              if (info) state.seatPicks[sp.passengerIndex] = info;
-            }
-          });
-          var nextIdx = state.seatPicks.findIndex(function (p) { return !p; });
-          state.activePaxIdx = nextIdx === -1 ? 0 : nextIdx;
-          rebuildSeatMap();
-          paintPaxTabs();
-          paintSeatPicked();
-          paintSeatNote();
-          paintSummary();
-        }, 50);
-      }
+    if (!draft) return;
+    if (draft.baggage && typeof draft.baggage.pricePerPassenger === "number") {
+      var b = draft.baggage.pricePerPassenger;
+      var bagOpt = document.querySelector('#bagList .opt[data-bag="' + b + '"]');
+      if (bagOpt) bagOpt.click();
     }
-  } catch (e) {}
+    if (draft.seat && draft.seat.type === "pick" &&
+        Array.isArray(draft.seat.perPassenger) && draft.seat.perPassenger.length) {
+      var pickOpt = document.querySelector('.seat-type[data-seat-type="pick"]');
+      if (pickOpt) pickOpt.click();
+      setTimeout(function () {
+        draft.seat.perPassenger.forEach(function (sp) {
+          if (sp && typeof sp.code === "string" && sp.passengerIndex >= 0 && sp.passengerIndex < pax) {
+            var info = seatCodeToInfo(sp.code);
+            if (info) state.seatPicks[sp.passengerIndex] = info;
+          }
+        });
+        var nextIdx = state.seatPicks.findIndex(function (p) { return !p; });
+        state.activePaxIdx = nextIdx === -1 ? 0 : nextIdx;
+        rebuildSeatMap();
+        paintPaxTabs();
+        paintSeatPicked();
+        safe(paintSeatNote);
+        safe(paintSummary);
+      }, 50);
+    }
+  });
 
-  /* ---------- 16. Auth visual cache (dots) ---------- */
-  try {
+  /* ---------- 16. Auth visual cache ---------- */
+  safe(function () {
     var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
     if (u) {
       $("userChipName").textContent = (u.name || "User").split(" ")[0];
@@ -1328,22 +1284,20 @@ $("yr").textContent = new Date().getFullYear();
       $("userChip").style.display = "inline-flex";
       $("userAvatarDot").style.display = "block";
     }
-  } catch (e) {}
+  });
 
   $("userAvatarBtn").addEventListener("click", function () {
     location.href = "index.html#book";
   });
 
   /* ---------- 17. Initial paint ---------- */
-  paintSummary();
-  paintSeatNote();
+  safe(paintSummary);
+  safe(paintSeatNote);
 
 })();
 </script>
 
-<!-- =========================================================
-     FIREBASE — modular SDK v11.6.1 (live promo config only)
-     ========================================================= -->
+<!-- ============ FIREBASE — modular SDK v11.6.1 (live promo config) ============ -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -1373,15 +1327,15 @@ try {
       if (!snap.exists()) return;
       const d = snap.data() || {};
       const cfg = window.JM_CONFIG;
-      const eco = pick(d, ["economyPrice","economy_price","startingOffer","startingPrice","offerPrice","fares.economy","prices.economy"], null);
+      const eco = pick(d, ["economyPrice","economy_price","startingOffer","startingPrice","offerPrice"], null);
       if (eco !== null) cfg.economyPrice = Number(eco);
-      const biz = pick(d, ["businessPrice","business_price","fares.business","prices.business"], null);
+      const biz = pick(d, ["businessPrice","business_price"], null);
       if (biz !== null) cfg.businessPrice = Number(biz);
-      const adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days"], null);
+      const adv = pick(d, ["advanceDays","advance_days"], null);
       if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
-      const promo = pick(d, ["promoCode","promo_code","offer.promoCode"], null);
+      const promo = pick(d, ["promoCode","promo_code"], null);
       if (promo !== null) cfg.promoCode = String(promo);
-      const pct = pick(d, ["promoDiscountPct","promo_discount_pct","offer.discountPct"], null);
+      const pct = pick(d, ["promoDiscountPct","promo_discount_pct"], null);
       if (pct !== null) cfg.promoDiscountPct = Number(pct);
     },
     (err) => console.warn("Promo listener:", err)
