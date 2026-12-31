@@ -6,13 +6,13 @@
 <title>Passenger Details | Jambojet</title>
 <meta name="description" content="Enter passenger details for your Jambojet booking.">
 <meta name="theme-color" content="#E20077">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 
 <style>
 /* =========================================================
-   Jambojet · booking.html
-   Passenger details — standalone (only logo + favicon as images)
-   Supports one-way & round trip, Basic / Smart / Business fare
+   Jambojet · booking.html — updated
+   Standalone (only logo.png + favicon.png as images)
+   Supports one-way & round trip · Basic / Smart / Business fares
    ========================================================= */
 
 :root{
@@ -139,19 +139,19 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 @media (max-width:920px){ .layout{grid-template-columns:1fr;gap:18px} }
 
-/* Login/loyalty banner */
+/* Login banner */
 .login-banner{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 16px;border-radius:14px;
   background:linear-gradient(135deg,#FFF0F8 0%,#FFF8FC 100%);
-  border:1px solid #FFD6EB;margin-bottom:16px;flex-wrap:wrap;
+  border:1px solid #FFD6EB;margin-bottom:14px;flex-wrap:wrap;
   font-size:13px;line-height:1.45;
 }
 .login-banner strong{color:var(--rose)}
 .login-banner .lb-actions{display:flex;gap:6px;flex-wrap:wrap}
 .login-banner .btn-sm{padding:7px 14px;font-size:12.5px}
 
-/* Cards & sections */
+/* Sections & cards */
 .section-block{margin-bottom:20px}
 .block-head{margin-bottom:10px}
 .block-head h2{font-size:16px;font-weight:800}
@@ -170,7 +170,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   border-radius:18px;padding:20px;box-shadow:var(--sh-sm);
 }
 
-/* Info / error banner */
+/* Info pill */
 .info-pill{
   display:flex;align-items:flex-start;gap:10px;
   padding:11px 14px;border-radius:12px;
@@ -180,7 +180,12 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .info-pill svg{width:16px;height:16px;color:var(--rose);flex:0 0 auto;margin-top:2px}
 .info-pill strong{color:var(--rose)}
+.info-pill.smart{background:#FFF8FC;border-color:#FFD6EB}
+.info-pill.business{background:#F3FBE0;border-color:var(--green)}
+.info-pill.business svg{color:#4A6600}
+.info-pill.business strong{color:#4A6600}
 
+/* Error banner */
 .error-banner{
   padding:12px 16px;border-radius:12px;
   background:var(--danger-bg);border:1px solid var(--danger-bd);color:#B71C1C;
@@ -190,11 +195,10 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .error-banner ul{list-style:none;padding-left:0}
 .error-banner li{padding:2px 0}
 
-/* Grid */
+/* Grid & fields */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid .field-full{grid-column:1/-1}
 @media (max-width:560px){ .grid{grid-template-columns:1fr} }
-
 .field{display:flex;flex-direction:column;gap:5px;position:relative}
 .field label{
   font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
@@ -233,7 +237,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .terms-box:hover{border-color:var(--rose-lt)}
 .terms-box.invalid{border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1)}
-.terms-box input{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--rose)}
+.terms-box input{width:18px;height:18px;margin-top:2px;flex:0 0 auto;accent-color:var(--rose);cursor:pointer}
 .terms-box a{color:var(--rose);font-weight:800;text-decoration:underline}
 
 /* Actions */
@@ -269,7 +273,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .side-total .amount{font-size:19px;font-weight:900;color:var(--rose)}
 
-/* Trip summary block */
+/* Trip summary card */
 .trip-card{
   padding:14px 14px 12px;border-radius:14px;
   background:linear-gradient(135deg,#FFF8FC 0%,#FFFFFF 100%);
@@ -280,17 +284,13 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   font-size:14.5px;font-weight:900;color:var(--ink);margin-bottom:8px;
 }
 .trip-card .tc-route svg{width:14px;height:14px;color:var(--rose)}
-.trip-card .tc-leg{
-  padding:8px 0;border-top:1px dashed var(--line);
-}
+.trip-card .tc-leg{padding:8px 0;border-top:1px dashed var(--line)}
 .trip-card .tc-leg:first-of-type{border-top:0;padding-top:4px}
 .trip-card .tc-leg-title{
   font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
   color:var(--rose);margin-bottom:4px;
 }
-.trip-card .tc-times{
-  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
-}
+.trip-card .tc-times{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
 .trip-card .tc-times > div{display:flex;flex-direction:column;text-align:center}
 .trip-card .tc-times strong{font-size:14.5px;font-weight:900;line-height:1}
 .trip-card .tc-times span{font-size:10.5px;color:var(--muted);margin-top:2px}
@@ -304,8 +304,9 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   background:var(--yellow);color:var(--ink);
 }
 .trip-card .tc-fare-badge.smart{background:var(--rose);color:#fff}
+.trip-card .tc-fare-badge.business{background:var(--green);color:var(--ink)}
 
-/* Perks block */
+/* Perks box */
 .perks-box{
   margin-top:8px;padding:10px 12px;border-radius:10px;
   background:#FAFAFC;border:1px dashed var(--line);
@@ -313,17 +314,61 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .perks-box strong{color:var(--ink)}
 
+/* Sidebar continue */
+.side-continue{display:flex;flex-direction:column;gap:6px}
+.side-continue .hint{font-size:11.5px;color:var(--muted);text-align:center}
+
 /* Footer */
 .ftr{background:var(--ink);color:#C9C9D0;font-size:12.5px;padding:30px 0 18px}
 .ftr-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11.5px;color:#8F8F98}
+
+/* Auth modal (from index) */
+.modal-back{
+  position:fixed;inset:0;z-index:120;
+  background:rgba(26,26,26,.58);
+  display:none;align-items:center;justify-content:center;
+  padding:18px;
+}
+.modal-back.show{display:flex}
+.modal-card{
+  width:100%;max-width:420px;background:#fff;
+  border-radius:20px;padding:24px;
+  box-shadow:var(--sh-lg);position:relative;
+  max-height:92vh;overflow-y:auto;
+}
+.modal-close{
+  position:absolute;top:14px;right:14px;
+  width:32px;height:32px;border-radius:50%;
+  background:var(--line-2);color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;
+}
+.modal-card h2{font-size:19px;font-weight:900;margin-bottom:4px}
+.modal-card .sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.auth-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:var(--line-2);border-radius:10px;padding:3px;margin-bottom:16px;
+}
+.auth-tab{
+  padding:8px 6px;border-radius:8px;font-size:12.5px;font-weight:800;
+  color:var(--muted);text-align:center;cursor:pointer;
+}
+.auth-tab.active{background:#fff;color:var(--rose);box-shadow:var(--sh-sm)}
+
+/* Spinner */
+.spinner{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 
 <body>
 
-<!-- =========================================================
-     HEADER
-     ========================================================= -->
+<!-- ============ HEADER ============ -->
 <header class="hdr">
   <div class="wrap hdr-in">
     <div class="hdr-left">
@@ -334,7 +379,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       </a>
     </div>
     <div class="hdr-center">
-      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+      <a href="index.html"><img src="assets/logo.png" alt="Jambojet"></a>
     </div>
     <div class="hdr-right">
       <span class="user-chip" id="userChip" style="display:none">
@@ -351,9 +396,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </header>
 
-<!-- =========================================================
-     STEPPER
-     ========================================================= -->
+<!-- ============ STEPPER ============ -->
 <div class="stepper">
   <div class="wrap stepper-in" aria-label="Booking steps">
     <div class="stepper-item done"><span class="stepper-num">1</span>Select Flight</div>
@@ -384,13 +427,13 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
     <!-- ====== FORM COLUMN ====== -->
     <form id="passengerForm" novalidate>
 
-      <!-- Optional login/loyalty banner -->
+      <!-- Optional login banner -->
       <div class="login-banner" id="loginBanner">
         <div id="loginBannerText">
-          <strong>Sign in</strong> to earn loyalty points and save your bookings.
-          <br>Anonymous checkout is still allowed.
+          <strong>Sign in</strong> to earn loyalty points and save your bookings.<br>
+          Anonymous checkout is still allowed.
         </div>
-        <div class="lb-actions">
+        <div class="lb-actions" id="loginBannerActions">
           <button type="button" class="btn btn-rose btn-sm" id="bannerSignin">Sign in</button>
           <button type="button" class="btn btn-ghost btn-sm" id="bannerSignup">Create account</button>
         </div>
@@ -408,22 +451,19 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- Business class extra confirmation warning -->
-      <div class="info-pill" id="businessInfoPill" style="display:none;background:#F3FBE0;border-color:var(--green)">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="color:#4A6600">
-          <path d="M12 2 3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4zm-1 15-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6z"/>
+      <!-- Fare class info pill (populated by JS) -->
+      <div class="info-pill" id="fareInfoPill" style="display:none">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
         </svg>
-        <div>
-          <strong>Business fare selected:</strong> Includes priority boarding, extra legroom,
-          15 kg checked baggage, complimentary refreshments and 3× loyalty points.
-        </div>
+        <div id="fareInfoText"></div>
       </div>
 
       <!-- PRIMARY PASSENGER -->
       <div class="section-block">
         <div class="block-head">
           <h2>Primary passenger &amp; contact</h2>
-          <p>E-ticket and payment confirmation are sent to this email.</p>
+          <p>We will send your e-ticket and payment confirmation to this email.</p>
         </div>
         <div class="card">
 
@@ -524,7 +564,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             </div>
 
             <div class="field">
-              <label for="p_phone">Phone (M-Pesa) <span class="req">*</span></label>
+              <label for="p_phone">Phone (for M-Pesa) <span class="req">*</span></label>
               <input id="p_phone" type="tel" inputmode="tel" placeholder="07XX XXX XXX" required>
               <div class="field-hint">Kenyan number starting with 07 or 01.</div>
               <div class="field-error" data-for="p_phone"></div>
@@ -640,7 +680,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- Fare summary (ABOVE the continue/proceed action) -->
+      <!-- Fare summary (above continue) -->
       <div class="side-card">
         <h3>Fare summary</h3>
         <div class="side-row"><span>Passengers</span><strong id="sidePax">—</strong></div>
@@ -653,48 +693,57 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <span>Total</span>
           <span class="amount" id="sideTotal">—</span>
         </div>
-        <div class="perks-box" id="sidePerks"></div>
+        <div class="perks-box" id="sidePerks" style="display:none"></div>
       </div>
 
-      <!-- Continue button below the summary -->
-      <button type="button" class="btn btn-rose btn-lg btn-block" id="sidebarContinueBtn">
-        Continue to add-ons
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-          <path d="M8 5l7 7-7 7V5z"/>
-        </svg>
-      </button>
+      <!-- Continue button BELOW the summary -->
+      <div class="side-continue">
+        <button type="button" class="btn btn-rose btn-lg btn-block" id="sidebarContinueBtn">
+          Continue to add-ons
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M8 5l7 7-7 7V5z"/>
+          </svg>
+        </button>
+        <div class="hint">Takes you to baggage &amp; seat selection</div>
+      </div>
 
     </aside>
 
   </div>
 </main>
 
-<!-- =========================================================
-     AUTH MODAL (same as index for sign-in/sign-up when not logged)
-     ========================================================= -->
-<div class="modal-back" id="authModal" style="position:fixed;inset:0;z-index:120;background:rgba(26,26,26,.58);display:none;align-items:center;justify-content:center;padding:18px">
-  <div style="width:100%;max-width:420px;background:#fff;border-radius:20px;padding:24px;box-shadow:var(--sh-lg);position:relative;max-height:92vh;overflow-y:auto">
-    <button type="button" id="authClose" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--line-2);font-weight:800">✕</button>
-    <h2 style="font-size:19px;font-weight:900;margin-bottom:4px">Account</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Sign in to earn points, or continue anonymously.</p>
+<!-- ============ FOOTER ============ -->
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
+    <span>Passenger details · Basic / Smart / Business</span>
+  </div>
+</footer>
+
+<!-- ============ AUTH MODAL ============ -->
+<div class="modal-back" id="authModal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="authClose" aria-label="Close">✕</button>
+    <h2>Account</h2>
+    <p class="sub">Sign in to earn points, or continue anonymously.</p>
 
     <div id="authStatus" style="padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;margin-bottom:12px;display:none"></div>
 
-    <div id="authTabs" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line-2);border-radius:10px;padding:3px;margin-bottom:16px">
-      <button type="button" class="auth-tab active" id="authTabSignin" style="padding:8px 6px;border-radius:8px;font-size:12.5px;font-weight:800;color:var(--rose);background:#fff;box-shadow:var(--sh-sm);text-align:center">Sign in</button>
-      <button type="button" class="auth-tab" id="authTabSignup" style="padding:8px 6px;border-radius:8px;font-size:12.5px;font-weight:800;color:var(--muted);text-align:center">Create account</button>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="authTabSignin">Sign in</button>
+      <button type="button" class="auth-tab" id="authTabSignup">Create account</button>
     </div>
 
     <form id="formSignin" novalidate>
-      <div class="field"><label>Email</label><input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
-      <div class="field"><label>Password</label><input id="siPw" type="password" autocomplete="current-password" placeholder="••••••••" required></div>
+      <div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+      <div class="field"><label for="siPw">Password</label><input id="siPw" type="password" autocomplete="current-password" placeholder="••••••••" required></div>
       <button type="submit" class="btn btn-rose btn-block btn-lg" id="siBtn">Sign in</button>
     </form>
 
     <form id="formSignup" style="display:none" novalidate>
-      <div class="field"><label>Full name</label><input id="suName" type="text" placeholder="John Doe" required></div>
-      <div class="field"><label>Email</label><input id="suEmail" type="email" placeholder="you@example.com" required></div>
-      <div class="field"><label>Password</label><input id="suPw" type="password" placeholder="At least 6 characters" required></div>
+      <div class="field"><label for="suName">Full name</label><input id="suName" type="text" placeholder="John Doe" required></div>
+      <div class="field"><label for="suEmail">Email</label><input id="suEmail" type="email" placeholder="you@example.com" required></div>
+      <div class="field"><label for="suPw">Password</label><input id="suPw" type="password" placeholder="At least 6 characters" required></div>
       <button type="submit" class="btn btn-rose btn-block btn-lg" id="suBtn">Create account</button>
     </form>
 
@@ -706,19 +755,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </div>
 
-<!-- =========================================================
-     FOOTER
-     ========================================================= -->
-<footer class="ftr">
-  <div class="wrap ftr-in">
-    <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
-    <span>Passenger details · Basic / Smart / Business</span>
-  </div>
-</footer>
-
-<!-- =========================================================
-     SHARED CONFIG
-     ========================================================= -->
+<!-- ============ SHARED CONFIG ============ -->
 <script>
 window.JM = {
   firebase: {
@@ -739,7 +776,7 @@ window.JM = {
 
 window.DEFAULTS = {
   economyPrice: 999,
-  businessPrice: 7500,
+  businessPrice: 1350,
   advanceDays: 2,
   paybill: "9188111",
   account: "300419",
@@ -757,14 +794,12 @@ window.monthName = () => new Date().toLocaleString("en-US", { month: "long" });
 $("yr").textContent = new Date().getFullYear();
 </script>
 
-<!-- =========================================================
-     PAGE SCRIPT — booking.html
-     ========================================================= -->
+<!-- ============ PAGE SCRIPT — booking.html ============ -->
 <script>
 (function () {
   "use strict";
 
-  /* ---------- 1. Read flight state ---------- */
+  /* ---------- 1. Read flight from sessionStorage ---------- */
   var flight = null;
   try { flight = JSON.parse(sessionStorage.getItem("jm_flight") || "null"); }
   catch (e) {}
@@ -776,8 +811,11 @@ $("yr").textContent = new Date().getFullYear();
 
   var pax = Math.max(1, Number(flight.pax) || 1);
   var tripType = flight.tripType || "oneway";
-  var isBusiness = (flight.fareClass || "").toLowerCase() === "business" ||
-                   (flight.fareType || "").toLowerCase() === "business";
+  var fareClassRaw = flight.fareClass || "Basic";
+  var fareType = (flight.fareType || fareClassRaw || "basic").toLowerCase();
+  var isBusiness = fareType === "business" || fareClassRaw.toLowerCase() === "business";
+  var isSmart = fareType === "smart" || fareClassRaw.toLowerCase() === "smart";
+  var isBasic = !isBusiness && !isSmart;
 
   /* ---------- 2. Helpers ---------- */
   function shortCode(str) {
@@ -828,40 +866,53 @@ $("yr").textContent = new Date().getFullYear();
     var age = calcAge(dobStr);
     return ageGroupFromAge(age);
   }
-
-  /* ---------- 3. Route header + Business pill ---------- */
-  $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
-
-  var metaParts = [];
-  metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
-  metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
-  if (flight.fareClass) {
-    metaParts.push("<span>Fare: <strong>" + flight.fareClass + "</strong></span>");
-  }
-  $("routeMeta").innerHTML = metaParts.join("");
-
-  if (isBusiness) {
-    $("businessInfoPill").style.display = "flex";
+  function safe(fn) {
+    try { fn(); }
+    catch (e) { console.error("[booking] paint error:", e); }
   }
 
-  /* ---------- 4. Trip summary sidebar ---------- */
-  function renderTripCard() {
-    var routeFrom = cityName(flight.from) + " (" + shortCode(flight.from) + ")";
-    var routeTo = cityName(flight.to) + " (" + shortCode(flight.to) + ")";
-    $("tcRoute").textContent = routeFrom + " → " + routeTo;
+  /* ---------- 3. Route header ---------- */
+  safe(function () {
+    $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
+    var metaParts = [];
+    metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
+    metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
+    if (flight.fareClass) metaParts.push("<span>Fare: <strong>" + flight.fareClass + "</strong></span>");
+    $("routeMeta").innerHTML = metaParts.join("");
+  });
+
+  /* ---------- 4. Fare class info pill ---------- */
+  safe(function () {
+    var pill = $("fareInfoPill");
+    var text = $("fareInfoText");
+    if (isBusiness) {
+      pill.classList.add("business");
+      pill.style.display = "flex";
+      text.innerHTML = "<strong>Business fare</strong> selected: includes 15 kg checked baggage, free seat selection, priority boarding, complimentary refreshments and 3× loyalty points.";
+    } else if (isSmart) {
+      pill.classList.add("smart");
+      pill.style.display = "flex";
+      text.innerHTML = "<strong>Smart fare</strong> selected: includes 15 kg checked baggage, free standard seat pick, priority boarding, flexible changes and 2× loyalty points.";
+    } else {
+      pill.style.display = "none";
+    }
+  });
+
+  /* ---------- 5. Trip summary sidebar ---------- */
+  safe(function () {
+    $("tcRoute").textContent = cityName(flight.from) + " (" + shortCode(flight.from) + ") → " +
+                               cityName(flight.to) + " (" + shortCode(flight.to) + ")";
 
     var html = "";
-    /* Outbound */
     var ob = flight.outbound || {
-      date: flight.date,
-      departure: flight.departure,
-      arrival: flight.arrival,
-      durationLabel: flight.durationLabel,
-      fareClass: flight.fareClass || "Economy",
-      fareType: flight.fareType || "basic",
-      fare: flight.fare
+      date: flight.date, departure: flight.departure, arrival: flight.arrival,
+      durationLabel: flight.durationLabel, aircraft: flight.aircraft,
+      fareClass: fareClassRaw, fareType: fareType
     };
-    var obClass = ob.fareClass || "Basic";
+    var obClass = ob.fareClass || fareClassRaw;
+    var obCls = obClass.toLowerCase() === "smart" ? " smart" :
+                obClass.toLowerCase() === "business" ? " business" : "";
+
     html +=
       '<div class="tc-leg">' +
         '<div class="tc-leg-title">Outbound · ' + prettyDate(ob.date) + '</div>' +
@@ -872,14 +923,15 @@ $("yr").textContent = new Date().getFullYear();
         '</div>' +
         '<div class="tc-meta">' +
           '<span>' + (ob.aircraft || "") + (ob.durationLabel ? ' · ' + ob.durationLabel : '') + '</span>' +
-          '<span class="tc-fare-badge' + (obClass.toLowerCase() === "smart" ? " smart" : "") + '">' + obClass + '</span>' +
+          '<span class="tc-fare-badge' + obCls + '">' + obClass + '</span>' +
         '</div>' +
       '</div>';
 
-    /* Return leg */
     if (tripType === "round" && flight.returnLeg) {
       var rl = flight.returnLeg;
       var rlClass = rl.fareClass || "Basic";
+      var rlCls = rlClass.toLowerCase() === "smart" ? " smart" :
+                  rlClass.toLowerCase() === "business" ? " business" : "";
       html +=
         '<div class="tc-leg">' +
           '<div class="tc-leg-title">Return · ' + prettyDate(rl.date) + '</div>' +
@@ -890,17 +942,15 @@ $("yr").textContent = new Date().getFullYear();
           '</div>' +
           '<div class="tc-meta">' +
             '<span>' + (rl.aircraft || "") + (rl.durationLabel ? ' · ' + rl.durationLabel : '') + '</span>' +
-            '<span class="tc-fare-badge' + (rlClass.toLowerCase() === "smart" ? " smart" : "") + '">' + rlClass + '</span>' +
+            '<span class="tc-fare-badge' + rlCls + '">' + rlClass + '</span>' +
           '</div>' +
         '</div>';
     }
-
     $("tcLegs").innerHTML = html;
-  }
-  renderTripCard();
+  });
 
-  /* ---------- 5. Fare summary ---------- */
-  function renderFareSummary() {
+  /* ---------- 6. Fare summary ---------- */
+  safe(function () {
     $("sidePax").textContent = pax;
 
     var baseTotal = 0;
@@ -930,21 +980,20 @@ $("yr").textContent = new Date().getFullYear();
     var perks = flight.perks || "";
     var extra = "";
     if (isBusiness) {
-      extra = " · 15 kg baggage included · priority boarding";
-    } else if ((flight.fareType || "").toLowerCase() === "smart") {
-      extra = " · 15 kg bag · priority · 2× loyalty";
+      extra = "15 kg baggage · priority boarding · 3× loyalty points";
+    } else if (isSmart) {
+      extra = "15 kg bag · priority boarding · 2× loyalty points";
     }
     if (perks || extra) {
       perksBox.innerHTML =
-        '<strong>Fare perks:</strong> ' + (perks || "") + extra;
+        '<strong>Fare perks:</strong> ' + (perks || "") + (perks && extra ? " · " : "") + extra;
       perksBox.style.display = "";
     } else {
       perksBox.style.display = "none";
     }
-  }
-  renderFareSummary();
+  });
 
-  /* ---------- 6. Age group auto-fill ---------- */
+  /* ---------- 7. Age group auto-fill ---------- */
   $("p_dob").addEventListener("change", function () {
     var dobStr = this.value;
     var age = calcAge(dobStr);
@@ -961,7 +1010,7 @@ $("yr").textContent = new Date().getFullYear();
     }
   });
 
-  /* ---------- 7. Additional passengers ---------- */
+  /* ---------- 8. Additional passengers ---------- */
   function additionalPassengerHTML(index) {
     return (
       '<div class="card" style="margin-bottom:12px" data-passenger="' + index + '">' +
@@ -1041,35 +1090,37 @@ $("yr").textContent = new Date().getFullYear();
     );
   }
 
-  if (pax > 1) {
-    $("additionalSection").style.display = "block";
-    var out = "";
-    for (var i = 2; i <= pax; i++) out += additionalPassengerHTML(i);
-    $("additionalList").innerHTML = out;
+  safe(function () {
+    if (pax > 1) {
+      $("additionalSection").style.display = "block";
+      var out = "";
+      for (var i = 2; i <= pax; i++) out += additionalPassengerHTML(i);
+      $("additionalList").innerHTML = out;
 
-    for (var j = 2; j <= pax; j++) {
-      (function (idx) {
-        var dobEl = $("p" + idx + "_dob");
-        if (!dobEl) return;
-        dobEl.addEventListener("change", function () {
-          var age = calcAge(this.value);
-          $("p" + idx + "_ageGroup").value = ageGroupFromAge(age);
-          if (this.value) {
-            var d = new Date(this.value + "T00:00:00");
-            if (d > new Date()) {
-              setFieldError("p" + idx + "_dob", "Date of birth cannot be in the future.");
-            } else if (age !== null && age > 120) {
-              setFieldError("p" + idx + "_dob", "Please enter a valid date of birth.");
-            } else {
-              clearFieldError("p" + idx + "_dob");
+      for (var j = 2; j <= pax; j++) {
+        (function (idx) {
+          var dobEl = $("p" + idx + "_dob");
+          if (!dobEl) return;
+          dobEl.addEventListener("change", function () {
+            var age = calcAge(this.value);
+            $("p" + idx + "_ageGroup").value = ageGroupFromAge(age);
+            if (this.value) {
+              var d = new Date(this.value + "T00:00:00");
+              if (d > new Date()) {
+                setFieldError("p" + idx + "_dob", "Date of birth cannot be in the future.");
+              } else if (age !== null && age > 120) {
+                setFieldError("p" + idx + "_dob", "Please enter a valid date of birth.");
+              } else {
+                clearFieldError("p" + idx + "_dob");
+              }
             }
-          }
-        });
-      })(j);
+          });
+        })(j);
+      }
     }
-  }
+  });
 
-  /* ---------- 8. Error helpers ---------- */
+  /* ---------- 9. Error helpers ---------- */
   function setFieldError(fieldId, message) {
     var fieldEl = $(fieldId);
     if (fieldEl) {
@@ -1099,21 +1150,13 @@ $("yr").textContent = new Date().getFullYear();
       }
     }
     var errEl = document.querySelector('.field-error[data-for="' + fieldId + '"]');
-    if (errEl) {
-      errEl.innerHTML = "";
-      errEl.classList.remove("show");
-    }
+    if (errEl) { errEl.innerHTML = ""; errEl.classList.remove("show"); }
   }
   function clearAllErrors() {
-    document.querySelectorAll(".field.invalid").forEach(function (f) {
-      f.classList.remove("invalid");
-    });
-    document.querySelectorAll(".field.valid").forEach(function (f) {
-      f.classList.remove("valid");
-    });
+    document.querySelectorAll(".field.invalid").forEach(function (f) { f.classList.remove("invalid"); });
+    document.querySelectorAll(".field.valid").forEach(function (f) { f.classList.remove("valid"); });
     document.querySelectorAll(".field-error").forEach(function (e) {
-      e.innerHTML = "";
-      e.classList.remove("show");
+      e.innerHTML = ""; e.classList.remove("show");
     });
     var box = $("formErrors");
     box.style.display = "none";
@@ -1148,111 +1191,71 @@ $("yr").textContent = new Date().getFullYear();
     }
   });
 
-  /* ---------- 9. Validation ---------- */
+  /* ---------- 10. Validation ---------- */
   function validatePrimary() {
     var errors = [];
 
     var title = $("p_title").value.trim();
-    if (!title) {
-      setFieldError("p_title", "Select a title.");
-      errors.push("Primary passenger title is required.");
-    } else clearFieldError("p_title");
+    if (!title) { setFieldError("p_title", "Select a title."); errors.push("Primary passenger title is required."); }
+    else clearFieldError("p_title");
 
     var gender = $("p_gender").value.trim();
-    if (!gender) {
-      setFieldError("p_gender", "Select a gender.");
-      errors.push("Primary passenger gender is required.");
-    } else clearFieldError("p_gender");
+    if (!gender) { setFieldError("p_gender", "Select a gender."); errors.push("Primary passenger gender is required."); }
+    else clearFieldError("p_gender");
 
     var firstName = $("p_firstName").value.trim();
-    if (firstName.length < 2) {
-      setFieldError("p_firstName", "Enter at least 2 characters.");
-      errors.push("Primary first name is required.");
-    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(firstName)) {
-      setFieldError("p_firstName", "Letters, spaces, hyphens and apostrophes only.");
-      errors.push("Primary first name contains invalid characters.");
-    } else clearFieldError("p_firstName");
+    if (firstName.length < 2) { setFieldError("p_firstName", "Enter at least 2 characters."); errors.push("Primary first name is required."); }
+    else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(firstName)) { setFieldError("p_firstName", "Letters, spaces, hyphens and apostrophes only."); errors.push("Primary first name contains invalid characters."); }
+    else clearFieldError("p_firstName");
 
     var lastName = $("p_lastName").value.trim();
-    if (lastName.length < 2) {
-      setFieldError("p_lastName", "Enter at least 2 characters.");
-      errors.push("Primary last name is required.");
-    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(lastName)) {
-      setFieldError("p_lastName", "Letters, spaces, hyphens and apostrophes only.");
-      errors.push("Primary last name contains invalid characters.");
-    } else clearFieldError("p_lastName");
+    if (lastName.length < 2) { setFieldError("p_lastName", "Enter at least 2 characters."); errors.push("Primary last name is required."); }
+    else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(lastName)) { setFieldError("p_lastName", "Letters, spaces, hyphens and apostrophes only."); errors.push("Primary last name contains invalid characters."); }
+    else clearFieldError("p_lastName");
 
     var dob = $("p_dob").value;
-    if (!dob) {
-      setFieldError("p_dob", "Date of birth is required.");
-      errors.push("Primary date of birth is required.");
-    } else {
+    if (!dob) { setFieldError("p_dob", "Date of birth is required."); errors.push("Primary date of birth is required."); }
+    else {
       var age = calcAge(dob);
-      if (age === null) {
-        setFieldError("p_dob", "Enter a valid date.");
-        errors.push("Primary date of birth is invalid.");
-      } else if (age < 0) {
-        setFieldError("p_dob", "Date of birth cannot be in the future.");
-        errors.push("Primary date of birth is in the future.");
-      } else if (age > 120) {
-        setFieldError("p_dob", "Enter a valid date of birth.");
-        errors.push("Primary date of birth looks invalid.");
-      } else {
-        clearFieldError("p_dob");
-      }
+      if (age === null) { setFieldError("p_dob", "Enter a valid date."); errors.push("Primary date of birth is invalid."); }
+      else if (age < 0) { setFieldError("p_dob", "Date of birth cannot be in the future."); errors.push("Primary date of birth is in the future."); }
+      else if (age > 120) { setFieldError("p_dob", "Enter a valid date of birth."); errors.push("Primary date of birth looks invalid."); }
+      else clearFieldError("p_dob");
     }
 
     var idType = $("p_idType").value.trim();
-    if (!idType) {
-      setFieldError("p_idType", "Select an ID type.");
-      errors.push("Primary ID type is required.");
-    } else clearFieldError("p_idType");
+    if (!idType) { setFieldError("p_idType", "Select an ID type."); errors.push("Primary ID type is required."); }
+    else clearFieldError("p_idType");
 
     var idNumber = $("p_idNumber").value.trim();
-    if (idNumber.length < 5) {
-      setFieldError("p_idNumber", "Enter at least 5 characters.");
-      errors.push("Primary ID number is required.");
-    } else if (!/^[A-Za-z0-9\/-]+$/.test(idNumber)) {
-      setFieldError("p_idNumber", "Letters, numbers, hyphens and slashes only.");
-      errors.push("Primary ID number contains invalid characters.");
-    } else clearFieldError("p_idNumber");
+    if (idNumber.length < 5) { setFieldError("p_idNumber", "Enter at least 5 characters."); errors.push("Primary ID number is required."); }
+    else if (!/^[A-Za-z0-9\/-]+$/.test(idNumber)) { setFieldError("p_idNumber", "Letters, numbers, hyphens and slashes only."); errors.push("Primary ID number contains invalid characters."); }
+    else clearFieldError("p_idNumber");
 
     var email = $("p_email").value.trim();
-    if (!isValidEmail(email)) {
-      setFieldError("p_email", "Enter a valid email address.");
-      errors.push("A valid email is required — your e-ticket is sent here.");
-    } else clearFieldError("p_email");
+    if (!isValidEmail(email)) { setFieldError("p_email", "Enter a valid email address."); errors.push("A valid email is required — your e-ticket is sent here."); }
+    else clearFieldError("p_email");
 
     var phone = $("p_phone").value.trim();
-    if (!isValidPhone(phone)) {
-      setFieldError("p_phone", "Enter a valid Kenyan number (07XX XXX XXX or 01XX XXX XXX).");
-      errors.push("A valid Kenyan phone number is required for M-Pesa.");
-    } else clearFieldError("p_phone");
+    if (!isValidPhone(phone)) { setFieldError("p_phone", "Enter a valid Kenyan number (07XX XXX XXX or 01XX XXX XXX)."); errors.push("A valid Kenyan phone number is required for M-Pesa."); }
+    else clearFieldError("p_phone");
 
     var country = $("p_country").value.trim();
-    if (!country) {
-      setFieldError("p_country", "Select your country of residence.");
-      errors.push("Primary country is required.");
-    } else clearFieldError("p_country");
+    if (!country) { setFieldError("p_country", "Select your country of residence."); errors.push("Primary country is required."); }
+    else clearFieldError("p_country");
 
     var city = $("p_city").value.trim();
-    if (city.length < 2) {
-      setFieldError("p_city", "Enter your city or town.");
-      errors.push("Primary city / town is required.");
-    } else clearFieldError("p_city");
+    if (city.length < 2) { setFieldError("p_city", "Enter your city or town."); errors.push("Primary city / town is required."); }
+    else clearFieldError("p_city");
 
     var addressLine = $("p_addressLine").value.trim();
-    if (addressLine.length < 5) {
-      setFieldError("p_addressLine", "Enter at least 5 characters (building, house number, street).");
-      errors.push("Primary street address is required.");
-    } else clearFieldError("p_addressLine");
+    if (addressLine.length < 5) { setFieldError("p_addressLine", "Enter at least 5 characters (building, house number, street)."); errors.push("Primary street address is required."); }
+    else clearFieldError("p_addressLine");
 
     var postalCode = $("p_postalCode").value.trim();
     if (postalCode) {
-      if (!/^[A-Za-z0-9 -]{3,10}$/.test(postalCode)) {
-        setFieldError("p_postalCode", "Enter a valid postal code (3–10 characters).");
-        errors.push("Primary postal code format looks invalid.");
-      } else clearFieldError("p_postalCode");
+      if (!/^[A-Za-z0-9 -]{3,10}$/.test(postalCode)) { setFieldError("p_postalCode", "Enter a valid postal code (3–10 characters)."); errors.push("Primary postal code format looks invalid."); }
+      else clearFieldError("p_postalCode");
     } else clearFieldError("p_postalCode");
 
     return errors;
@@ -1262,75 +1265,47 @@ $("yr").textContent = new Date().getFullYear();
     var errors = [];
     var prefix = "p" + index + "_";
 
-    if (!$(prefix + "title").value) {
-      setFieldError(prefix + "title", "Select a title.");
-      errors.push("Passenger " + index + " title is required.");
-    } else clearFieldError(prefix + "title");
+    if (!$(prefix + "title").value) { setFieldError(prefix + "title", "Select a title."); errors.push("Passenger " + index + " title is required."); }
+    else clearFieldError(prefix + "title");
 
-    if (!$(prefix + "gender").value) {
-      setFieldError(prefix + "gender", "Select a gender.");
-      errors.push("Passenger " + index + " gender is required.");
-    } else clearFieldError(prefix + "gender");
+    if (!$(prefix + "gender").value) { setFieldError(prefix + "gender", "Select a gender."); errors.push("Passenger " + index + " gender is required."); }
+    else clearFieldError(prefix + "gender");
 
     var fn = $(prefix + "firstName").value.trim();
-    if (fn.length < 2) {
-      setFieldError(prefix + "firstName", "Enter at least 2 characters.");
-      errors.push("Passenger " + index + " first name is required.");
-    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(fn)) {
-      setFieldError(prefix + "firstName", "Letters, spaces, hyphens and apostrophes only.");
-      errors.push("Passenger " + index + " first name contains invalid characters.");
-    } else clearFieldError(prefix + "firstName");
+    if (fn.length < 2) { setFieldError(prefix + "firstName", "Enter at least 2 characters."); errors.push("Passenger " + index + " first name is required."); }
+    else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(fn)) { setFieldError(prefix + "firstName", "Letters, spaces, hyphens and apostrophes only."); errors.push("Passenger " + index + " first name contains invalid characters."); }
+    else clearFieldError(prefix + "firstName");
 
     var ln = $(prefix + "lastName").value.trim();
-    if (ln.length < 2) {
-      setFieldError(prefix + "lastName", "Enter at least 2 characters.");
-      errors.push("Passenger " + index + " last name is required.");
-    } else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(ln)) {
-      setFieldError(prefix + "lastName", "Letters, spaces, hyphens and apostrophes only.");
-      errors.push("Passenger " + index + " last name contains invalid characters.");
-    } else clearFieldError(prefix + "lastName");
+    if (ln.length < 2) { setFieldError(prefix + "lastName", "Enter at least 2 characters."); errors.push("Passenger " + index + " last name is required."); }
+    else if (!/^[A-Za-zÀ-ÿ' -]+$/.test(ln)) { setFieldError(prefix + "lastName", "Letters, spaces, hyphens and apostrophes only."); errors.push("Passenger " + index + " last name contains invalid characters."); }
+    else clearFieldError(prefix + "lastName");
 
     var dob = $(prefix + "dob").value;
-    if (!dob) {
-      setFieldError(prefix + "dob", "Date of birth is required.");
-      errors.push("Passenger " + index + " date of birth is required.");
-    } else {
+    if (!dob) { setFieldError(prefix + "dob", "Date of birth is required."); errors.push("Passenger " + index + " date of birth is required."); }
+    else {
       var age = calcAge(dob);
-      if (age === null) {
-        setFieldError(prefix + "dob", "Enter a valid date.");
-        errors.push("Passenger " + index + " date of birth is invalid.");
-      } else if (age < 0) {
-        setFieldError(prefix + "dob", "Date of birth cannot be in the future.");
-        errors.push("Passenger " + index + " date of birth is in the future.");
-      } else if (age > 120) {
-        setFieldError(prefix + "dob", "Enter a valid date of birth.");
-        errors.push("Passenger " + index + " date of birth looks invalid.");
-      } else clearFieldError(prefix + "dob");
+      if (age === null) { setFieldError(prefix + "dob", "Enter a valid date."); errors.push("Passenger " + index + " date of birth is invalid."); }
+      else if (age < 0) { setFieldError(prefix + "dob", "Date of birth cannot be in the future."); errors.push("Passenger " + index + " date of birth is in the future."); }
+      else if (age > 120) { setFieldError(prefix + "dob", "Enter a valid date of birth."); errors.push("Passenger " + index + " date of birth looks invalid."); }
+      else clearFieldError(prefix + "dob");
     }
 
-    if (!$(prefix + "idType").value) {
-      setFieldError(prefix + "idType", "Select an ID type.");
-      errors.push("Passenger " + index + " ID type is required.");
-    } else clearFieldError(prefix + "idType");
+    if (!$(prefix + "idType").value) { setFieldError(prefix + "idType", "Select an ID type."); errors.push("Passenger " + index + " ID type is required."); }
+    else clearFieldError(prefix + "idType");
 
     var idNumber = $(prefix + "idNumber").value.trim();
-    if (idNumber.length < 5) {
-      setFieldError(prefix + "idNumber", "Enter at least 5 characters.");
-      errors.push("Passenger " + index + " ID number is required.");
-    } else if (!/^[A-Za-z0-9\/-]+$/.test(idNumber)) {
-      setFieldError(prefix + "idNumber", "Letters, numbers, hyphens and slashes only.");
-      errors.push("Passenger " + index + " ID number contains invalid characters.");
-    } else clearFieldError(prefix + "idNumber");
+    if (idNumber.length < 5) { setFieldError(prefix + "idNumber", "Enter at least 5 characters."); errors.push("Passenger " + index + " ID number is required."); }
+    else if (!/^[A-Za-z0-9\/-]+$/.test(idNumber)) { setFieldError(prefix + "idNumber", "Letters, numbers, hyphens and slashes only."); errors.push("Passenger " + index + " ID number contains invalid characters."); }
+    else clearFieldError(prefix + "idNumber");
 
-    if (!$(prefix + "country").value) {
-      setFieldError(prefix + "country", "Select a country.");
-      errors.push("Passenger " + index + " country is required.");
-    } else clearFieldError(prefix + "country");
+    if (!$(prefix + "country").value) { setFieldError(prefix + "country", "Select a country."); errors.push("Passenger " + index + " country is required."); }
+    else clearFieldError(prefix + "country");
 
     return errors;
   }
 
-  /* ---------- 10. Submit ---------- */
+  /* ---------- 11. Submit ---------- */
   $("passengerForm").addEventListener("submit", function (e) {
     e.preventDefault();
     clearAllErrors();
@@ -1403,13 +1378,12 @@ $("yr").textContent = new Date().getFullYear();
     location.href = "addons.html";
   });
 
-  /* Sidebar continue mirrors form submit */
   $("sidebarContinueBtn").addEventListener("click", function () {
     $("passengerForm").dispatchEvent(new Event("submit", { cancelable: true }));
   });
 
-  /* ---------- 11. Prefill draft ---------- */
-  try {
+  /* ---------- 12. Prefill draft ---------- */
+  safe(function () {
     var draft = JSON.parse(sessionStorage.getItem("jm_passenger") || "null");
     if (draft && draft.primary) {
       var p = draft.primary;
@@ -1449,19 +1423,23 @@ $("yr").textContent = new Date().getFullYear();
         });
       }
     }
-  } catch (e) {}
+  });
 
-  /* ---------- 12. Optional Auth wiring (mirrors index) ---------- */
+  /* ---------- 13. Auth modal wiring (mirrors index) ---------- */
   var authModal = $("authModal");
   var authStatus = $("authStatus");
+
   function openAuth(mode) {
     authStatus.style.display = "none";
-    $("authStatus").textContent = "";
+    authStatus.textContent = "";
     $("formSignin").style.display = mode === "signup" ? "none" : "";
     $("formSignup").style.display = mode === "signup" ? "" : "none";
-    authModal.style.display = "flex";
+    $("authTabSignin").classList.toggle("active", mode !== "signup");
+    $("authTabSignup").classList.toggle("active", mode === "signup");
+    authModal.classList.add("show");
   }
-  function closeAuth() { authModal.style.display = "none"; }
+  function closeAuth() { authModal.classList.remove("show"); }
+
   $("authClose").addEventListener("click", closeAuth);
   $("authContinueAnon").addEventListener("click", closeAuth);
   authModal.addEventListener("click", function (e) {
@@ -1471,6 +1449,7 @@ $("yr").textContent = new Date().getFullYear();
   $("bannerSignup").addEventListener("click", function () { openAuth("signup"); });
   $("authTabSignin").addEventListener("click", function () { openAuth("signin"); });
   $("authTabSignup").addEventListener("click", function () { openAuth("signup"); });
+
   $("userAvatarBtn").addEventListener("click", function () {
     if (window.__bookingUser) {
       var go = confirm("Signed in as " + window.__bookingUser.email + ".\n\nClick OK to sign out.");
@@ -1479,21 +1458,66 @@ $("yr").textContent = new Date().getFullYear();
       openAuth("signin");
     }
   });
+  $("userChip").addEventListener("click", function () {
+    if (window.__bookingUser) {
+      var go = confirm("Signed in as " + window.__bookingUser.email + ".\n\nClick OK to sign out.");
+      if (go && window.__bookingSignOut) window.__bookingSignOut();
+    }
+  });
 
   $("formSignin").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (window.__bookingSignIn) window.__bookingSignIn($("siEmail").value.trim(), $("siPw").value);
-  });
-  $("formSignup").addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (window.__bookingSignUp) window.__bookingSignUp($("suName").value.trim(), $("suEmail").value.trim(), $("suPw").value);
+    if (typeof window.__bookingSignIn !== "function") {
+      showAuthStatus("error", "Service still loading. Try again in a second.");
+      return;
+    }
+    var email = $("siEmail").value.trim();
+    var pw = $("siPw").value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !pw) {
+      showAuthStatus("error", "Enter a valid email and password.");
+      return;
+    }
+    $("siBtn").disabled = true;
+    $("siBtn").innerHTML = '<span class="spinner"></span> Signing in…';
+    window.__bookingSignIn(email, pw);
   });
 
-  /* UI helpers for module */
+  $("formSignup").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (typeof window.__bookingSignUp !== "function") {
+      showAuthStatus("error", "Service still loading. Try again in a second.");
+      return;
+    }
+    var name = $("suName").value.trim();
+    var email = $("suEmail").value.trim();
+    var pw = $("suPw").value;
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || pw.length < 6) {
+      showAuthStatus("error", "Fill all fields. Password must be at least 6 characters.");
+      return;
+    }
+    $("suBtn").disabled = true;
+    $("suBtn").innerHTML = '<span class="spinner"></span> Creating…';
+    window.__bookingSignUp(name, email, pw);
+  });
+
+  function showAuthStatus(type, msg) {
+    authStatus.style.display = "block";
+    authStatus.style.background = type === "ok" ? "var(--ok-bg)" : "var(--danger-bg)";
+    authStatus.style.border = "1px solid " + (type === "ok" ? "var(--ok-bd)" : "var(--danger-bd)");
+    authStatus.style.color = type === "ok" ? "var(--ok)" : "#B71C1C";
+    authStatus.textContent = msg;
+  }
+
+  function resetAuthButtons() {
+    $("siBtn").disabled = false; $("siBtn").textContent = "Sign in";
+    $("suBtn").disabled = false; $("suBtn").textContent = "Create account";
+  }
+
   window.__bookingAuthUI = {
     signedIn: function (user, profile) {
       window.__bookingUser = user;
       closeAuth();
+      resetAuthButtons();
       var name = (profile && profile.name) || user.displayName || (user.email ? user.email.split("@")[0] : "User");
       $("userChipName").textContent = name.split(" ")[0] || "User";
       $("userChipPts").textContent = (profile && profile.loyaltyPoints) || 0;
@@ -1501,59 +1525,53 @@ $("yr").textContent = new Date().getFullYear();
       $("userAvatarDot").style.display = "block";
       $("loginBannerText").innerHTML =
         "Signed in as <strong>" + name + "</strong>. You will earn loyalty points on this booking.";
-      $("loginBanner").querySelector(".lb-actions").innerHTML = "";
+      $("loginBannerActions").innerHTML = "";
     },
     signedOut: function () {
       window.__bookingUser = null;
+      resetAuthButtons();
       $("userChip").style.display = "none";
       $("userAvatarDot").style.display = "none";
       $("loginBannerText").innerHTML =
         "<strong>Sign in</strong> to earn loyalty points and save your bookings.<br>Anonymous checkout is still allowed.";
-      $("loginBanner").querySelector(".lb-actions").innerHTML =
+      $("loginBannerActions").innerHTML =
         '<button type="button" class="btn btn-rose btn-sm" id="bannerSignin">Sign in</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" id="bannerSignup">Create account</button>';
-      /* Re-bind buttons */
       var bs = document.getElementById("bannerSignin");
       var bu = document.getElementById("bannerSignup");
       if (bs) bs.addEventListener("click", function () { openAuth("signin"); });
       if (bu) bu.addEventListener("click", function () { openAuth("signup"); });
     },
     error: function (msg) {
-      var s = $("authStatus");
-      s.style.display = "block";
-      s.style.background = "var(--danger-bg)";
-      s.style.border = "1px solid var(--danger-bd)";
-      s.style.color = "#B71C1C";
-      s.textContent = msg;
+      resetAuthButtons();
+      showAuthStatus("error", msg);
     }
   };
 
-  /* Prefill email/name if user logged in from index */
-  try {
+  /* Prefill from cached user (from index) */
+  safe(function () {
     var cachedUser = JSON.parse(sessionStorage.getItem("jm_user") || "null");
     if (cachedUser) {
-      if (cachedUser.email) $("p_email").value = cachedUser.email;
-      if (cachedUser.name) {
+      if (cachedUser.email && !$("p_email").value) $("p_email").value = cachedUser.email;
+      if (cachedUser.name && !$("p_firstName").value) {
         var parts = cachedUser.name.split(" ");
         if (parts[0]) $("p_firstName").value = parts[0];
         if (parts[1]) $("p_lastName").value = parts.slice(1).join(" ");
       }
-      if (cachedUser.phone) $("p_phone").value = cachedUser.phone;
-      if (cachedUser.country) $("p_country").value = cachedUser.country;
-      if (cachedUser.city) $("p_city").value = cachedUser.city;
+      if (cachedUser.phone && !$("p_phone").value) $("p_phone").value = cachedUser.phone;
+      if (cachedUser.country && !$("p_country").value) $("p_country").value = cachedUser.country;
+      if (cachedUser.city && !$("p_city").value) $("p_city").value = cachedUser.city;
       $("userChipName").textContent = (cachedUser.name || "User").split(" ")[0];
       $("userChipPts").textContent = cachedUser.loyaltyPoints || 0;
       $("userChip").style.display = "inline-flex";
       $("userAvatarDot").style.display = "block";
     }
-  } catch (e) {}
+  });
 
 })();
 </script>
 
-<!-- =========================================================
-     FIREBASE — modular SDK v11.6.1 (auth + config sync)
-     ========================================================= -->
+<!-- ============ FIREBASE — modular SDK v11.6.1 (auth + config sync) ============ -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {
@@ -1584,24 +1602,25 @@ try {
   console.warn("Firebase init failed:", e);
 }
 
-/* Live promo config sync (keeps state consistent if admin changes prices mid-flow) */
+/* Live promo config (keeps state consistent if admin changes prices mid-flow) */
 try {
-  onSnapshot(
-    doc(db, "artifacts", APP_ID, "config", "promo"),
-    (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data() || {};
-      const cfg = Object.assign({}, window.DEFAULTS, {
-        economyPrice: d.economyPrice || window.DEFAULTS.economyPrice,
-        businessPrice: d.businessPrice || window.DEFAULTS.businessPrice,
-        advanceDays: d.advanceDays || window.DEFAULTS.advanceDays,
-        promoCode: d.promoCode || window.DEFAULTS.promoCode,
-        promoDiscountPct: d.promoDiscountPct || window.DEFAULTS.promoDiscountPct
-      });
-      window.JM_CONFIG = cfg;
-    },
-    (err) => console.warn("Promo listener:", err)
-  );
+  if (db) {
+    onSnapshot(
+      doc(db, "artifacts", APP_ID, "config", "promo"),
+      (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        window.JM_CONFIG = Object.assign({}, window.DEFAULTS, {
+          economyPrice: d.economyPrice || window.DEFAULTS.economyPrice,
+          businessPrice: d.businessPrice || window.DEFAULTS.businessPrice,
+          advanceDays: d.advanceDays || window.DEFAULTS.advanceDays,
+          promoCode: d.promoCode || window.DEFAULTS.promoCode,
+          promoDiscountPct: d.promoDiscountPct || window.DEFAULTS.promoDiscountPct
+        });
+      },
+      (err) => console.warn("Promo listener:", err)
+    );
+  }
 } catch (e) {}
 
 /* Auth state */
@@ -1609,23 +1628,24 @@ if (auth) {
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
       window.__bookingAuthUI.signedOut();
-      sessionStorage.removeItem("jm_user");
+      try { sessionStorage.removeItem("jm_user"); } catch (e) {}
       return;
     }
     let profile = { name: user.displayName || (user.email || "").split("@")[0], loyaltyPoints: 0 };
     try {
-      const ref = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
-      const snap = await getDoc(ref);
-      if (snap.exists()) profile = Object.assign(profile, snap.data());
-      else await setDoc(ref, {
-        name: profile.name,
-        email: user.email || "",
-        loyaltyPoints: 0,
-        createdAt: serverTimestamp()
-      }, { merge: true });
+      if (db) {
+        const ref = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
+        const snap = await getDoc(ref);
+        if (snap.exists()) profile = Object.assign(profile, snap.data());
+        else await setDoc(ref, {
+          name: profile.name,
+          email: user.email || "",
+          loyaltyPoints: 0,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      }
     } catch (err) { console.warn("Profile sync:", err); }
 
-    /* Cache for prefill on other pages */
     try {
       sessionStorage.setItem("jm_user", JSON.stringify({
         uid: user.uid,
@@ -1651,6 +1671,8 @@ window.__bookingSignIn = async (email, pw) => {
     if (err.code === "auth/user-not-found") msg = "No account found for that email.";
     else if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") msg = "Incorrect password.";
     else if (err.code === "auth/too-many-requests") msg = "Too many attempts. Try again shortly.";
+    else if (err.code === "auth/network-request-failed") msg = "Network error.";
+    else if (err.code === "auth/operation-not-allowed") msg = "Email/Password sign-in not enabled for this project.";
     window.__bookingAuthUI.error(msg);
   }
 };
@@ -1661,22 +1683,21 @@ window.__bookingSignUp = async (name, email, pw) => {
     const cred = await createUserWithEmailAndPassword(auth, email, pw);
     try { await updateProfile(cred.user, { displayName: name }); } catch (e) {}
     try {
-      await setDoc(
-        doc(db, "artifacts", APP_ID, "users", cred.user.uid, "profile", "userData"),
-        {
-          name: name,
-          email: email,
-          loyaltyPoints: 0,
-          createdAt: serverTimestamp()
-        },
-        { merge: true }
-      );
+      if (db) {
+        await setDoc(
+          doc(db, "artifacts", APP_ID, "users", cred.user.uid, "profile", "userData"),
+          { name: name, email: email, loyaltyPoints: 0, createdAt: serverTimestamp() },
+          { merge: true }
+        );
+      }
     } catch (e) {}
   } catch (err) {
     let msg = "Sign-up failed.";
     if (err.code === "auth/email-already-in-use") msg = "That email is already registered. Try signing in.";
     else if (err.code === "auth/weak-password") msg = "Password must be at least 6 characters.";
     else if (err.code === "auth/invalid-email") msg = "Invalid email address.";
+    else if (err.code === "auth/network-request-failed") msg = "Network error.";
+    else if (err.code === "auth/operation-not-allowed") msg = "Email/Password sign-up not enabled for this project.";
     window.__bookingAuthUI.error(msg);
   }
 };
@@ -1685,7 +1706,6 @@ window.__bookingSignOut = async () => {
   if (!auth) return;
   try { await signOut(auth); } catch (e) {}
 };
-
 </script>
 
 </body>
