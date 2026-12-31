@@ -6,13 +6,16 @@
 <title>Payment | Jambojet</title>
 <meta name="description" content="Pay via M-Pesa or card. Booking is held for 2 hours while you complete payment.">
 <meta name="theme-color" content="#E20077">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 
 <style>
 /* =========================================================
-   Jambojet · payment.html
-   M-Pesa STK sim / Card fail / Manual Paybill / 2h hold / Loyalty
-   Standalone — only logo + favicon as images
+   Jambojet · payment.html — updated
+   · Self-contained PDF generator (no CDN needed)
+   · Inline QR encoder (no CDN needed)
+   · Multi-CDN EmailJS fallback
+   · Saves departureTs for 48h check-in enforcement
+   · Asset paths updated (logo.png, favicon.png)
    ========================================================= */
 
 :root{
@@ -144,7 +147,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   border-radius:18px;padding:20px;box-shadow:var(--sh-sm);
 }
 .card + .card{margin-top:14px}
-
 .block-head{margin-bottom:12px}
 .block-head h2{font-size:16px;font-weight:800}
 .block-head p{font-size:12.5px;color:var(--muted);margin-top:2px}
@@ -204,9 +206,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   background:#fff;font-size:14.5px;width:100%;
   transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
 }
-.field input:focus{
-  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
-}
+.field input:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12)}
 .field.invalid input{border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1)}
 .field-hint{font-size:11.5px;color:var(--muted);line-height:1.4;padding-left:2px}
 .field-error{
@@ -318,9 +318,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   margin-bottom:14px;flex-wrap:wrap;
 }
 .loyalty-box .lb-left{display:flex;flex-direction:column;gap:2px;min-width:0}
-.loyalty-box .lb-points{
-  font-size:20px;font-weight:900;color:var(--rose);line-height:1;
-}
+.loyalty-box .lb-points{font-size:20px;font-weight:900;color:var(--rose);line-height:1}
 .loyalty-box .lb-sub{font-size:12px;color:var(--muted);line-height:1.45}
 .loyalty-box .lb-sub strong{color:var(--ink)}
 .loyalty-box input[type="number"]{
@@ -365,9 +363,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   font-family:'SF Mono',Menlo,Consolas,monospace;
   font-size:22px;font-weight:900;color:var(--rose);letter-spacing:.04em;line-height:1;
 }
-.manage-ref-card .mrc-last{
-  font-size:13px;color:var(--ink-2);margin-top:6px;
-}
+.manage-ref-card .mrc-last{font-size:13px;color:var(--ink-2);margin-top:6px}
 .manage-ref-card .mrc-last strong{color:var(--ink);font-weight:800}
 .manage-ref-card .mrc-copy{
   padding:8px 12px;border-radius:8px;background:var(--rose);color:#fff;
@@ -403,7 +399,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .side-total .amount{font-size:19px;font-weight:900;color:var(--rose)}
 
-/* Trip summary mini card */
+/* Trip card */
 .trip-card{
   padding:12px 14px;border-radius:14px;
   background:linear-gradient(135deg,#FFF8FC 0%,#FFFFFF 100%);
@@ -420,9 +416,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   font-size:10.5px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
   color:var(--rose);margin-bottom:4px;
 }
-.trip-card .tc-times{
-  display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;
-}
+.trip-card .tc-times{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
 .trip-card .tc-times > div{display:flex;flex-direction:column;text-align:center}
 .trip-card .tc-times strong{font-size:14px;font-weight:900;line-height:1}
 .trip-card .tc-times span{font-size:10.5px;color:var(--muted);margin-top:2px}
@@ -464,9 +458,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
 <body>
 
-<!-- =========================================================
-     HEADER
-     ========================================================= -->
+<!-- ============ HEADER ============ -->
 <header class="hdr">
   <div class="wrap hdr-in">
     <div class="hdr-left">
@@ -477,7 +469,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       </a>
     </div>
     <div class="hdr-center">
-      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+      <a href="index.html"><img src="assets/logo.png" alt="Jambojet"></a>
     </div>
     <div class="hdr-right">
       <span class="user-chip" id="userChip" style="display:none">
@@ -494,9 +486,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </header>
 
-<!-- =========================================================
-     STEPPER
-     ========================================================= -->
+<!-- ============ STEPPER ============ -->
 <div class="stepper">
   <div class="wrap stepper-in" aria-label="Booking steps">
     <div class="stepper-item done"><span class="stepper-num">1</span>Select Flight</div>
@@ -527,7 +517,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
     <!-- ====== PAYMENT COLUMN ====== -->
     <div>
 
-      <!-- Amount -->
       <div class="amount-card">
         <div class="amount-label">Amount due</div>
         <div class="amount-value">KES <span id="amountValue">—</span></div>
@@ -710,7 +699,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             Your itinerary has been sent to <strong id="emailSentTo">—</strong>.
           </p>
 
-          <!-- JM ref + last name manage card -->
           <div class="manage-ref-card">
             <div>
               <div class="mrc-label">Manage your booking with</div>
@@ -787,9 +775,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </main>
 
-<!-- =========================================================
-     FOOTER
-     ========================================================= -->
+<!-- ============ FOOTER ============ -->
 <footer class="ftr">
   <div class="wrap ftr-in">
     <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
@@ -797,9 +783,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </footer>
 
-<!-- =========================================================
-     SHARED CONFIG
-     ========================================================= -->
+<!-- ============ SHARED CONFIG ============ -->
 <script>
 window.JM = {
   firebase: {
@@ -820,7 +804,7 @@ window.JM = {
 
 window.DEFAULTS = {
   economyPrice: 999,
-  businessPrice: 7500,
+  businessPrice: 1350,
   advanceDays: 2,
   paybill: "9188111",
   account: "300419",
@@ -838,9 +822,7 @@ window.monthName = () => new Date().toLocaleString("en-US", { month: "long" });
 $("yr").textContent = new Date().getFullYear();
 </script>
 
-<!-- =========================================================
-     PAGE SCRIPT — payment.html
-     ========================================================= -->
+<!-- ============ PAGE SCRIPT — payment.html ============ -->
 <script>
 (function () {
   "use strict";
@@ -861,7 +843,10 @@ $("yr").textContent = new Date().getFullYear();
   var fareType = (flight.fareType || fareClassRaw || "basic").toLowerCase();
   var isBusiness = fareType === "business" || fareClassRaw.toLowerCase() === "business";
   var isSmart    = fareType === "smart"    || fareClassRaw.toLowerCase() === "smart";
-  var isBasic    = !isBusiness && !isSmart;
+
+  function safe(fn) {
+    try { fn(); } catch (e) { console.error("[payment] paint error:", e); }
+  }
 
   /* ---------- 2. Helpers ---------- */
   function shortCode(str) {
@@ -874,17 +859,12 @@ $("yr").textContent = new Date().getFullYear();
   function prettyDate(iso) {
     var d = new Date(iso + "T00:00:00");
     if (isNaN(d)) return iso || "—";
-    return d.toLocaleDateString("en-US", {
-      weekday: "short", day: "numeric", month: "short", year: "numeric"
-    });
+    return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
   function prettyDateTime(ms) {
     var d = new Date(ms);
     if (isNaN(d)) return "—";
-    return d.toLocaleString("en-US", {
-      day: "numeric", month: "short", year: "numeric",
-      hour: "2-digit", minute: "2-digit"
-    });
+    return d.toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   function money(n) { return "KES " + Number(n || 0).toLocaleString(); }
   function normalizePhone(raw) {
@@ -907,15 +887,17 @@ $("yr").textContent = new Date().getFullYear();
   }
 
   /* ---------- 3. Route header ---------- */
-  $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
-  var metaParts = [];
-  metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
-  metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
-  metaParts.push("<span>Fare: <strong>" + fareClassRaw + "</strong></span>");
-  $("routeMeta").innerHTML = metaParts.join("");
+  safe(function () {
+    $("routeTitle").textContent = cityName(flight.from) + " - " + cityName(flight.to) + " (" + shortCode(flight.to) + ")";
+    var metaParts = [];
+    metaParts.push("<span>Passengers: <strong>" + pax + "</strong></span>");
+    metaParts.push("<span>Trip: <strong>" + (tripType === "round" ? "Round Trip" : "One Way") + "</strong></span>");
+    metaParts.push("<span>Fare: <strong>" + fareClassRaw + "</strong></span>");
+    $("routeMeta").innerHTML = metaParts.join("");
+  });
 
   /* ---------- 4. Trip summary sidebar ---------- */
-  function renderTripCard() {
+  safe(function () {
     $("tcRoute").textContent = cityName(flight.from) + " (" + shortCode(flight.from) + ") → " +
                                cityName(flight.to) + " (" + shortCode(flight.to) + ")";
     var html = "";
@@ -925,6 +907,8 @@ $("yr").textContent = new Date().getFullYear();
       fareClass: fareClassRaw, fareType: fareType
     };
     var obClass = ob.fareClass || fareClassRaw;
+    var obCls = obClass.toLowerCase() === "smart" ? " smart" :
+                obClass.toLowerCase() === "business" ? " business" : "";
     html +=
       '<div class="tc-leg">' +
         '<div class="tc-leg-title">Outbound · ' + prettyDate(ob.date) + '</div>' +
@@ -935,15 +919,15 @@ $("yr").textContent = new Date().getFullYear();
         '</div>' +
         '<div class="tc-meta">' +
           '<span>' + (ob.aircraft || "") + (ob.durationLabel ? ' · ' + ob.durationLabel : '') + '</span>' +
-          '<span class="tc-fare-badge' + (obClass.toLowerCase() === "smart" ? " smart" :
-                                                 obClass.toLowerCase() === "business" ? " business" : "") + '">' +
-            obClass + '</span>' +
+          '<span class="tc-fare-badge' + obCls + '">' + obClass + '</span>' +
         '</div>' +
       '</div>';
 
     if (tripType === "round" && flight.returnLeg) {
       var rl = flight.returnLeg;
       var rlClass = rl.fareClass || fareClassRaw;
+      var rlCls = rlClass.toLowerCase() === "smart" ? " smart" :
+                  rlClass.toLowerCase() === "business" ? " business" : "";
       html +=
         '<div class="tc-leg">' +
           '<div class="tc-leg-title">Return · ' + prettyDate(rl.date) + '</div>' +
@@ -954,17 +938,14 @@ $("yr").textContent = new Date().getFullYear();
           '</div>' +
           '<div class="tc-meta">' +
             '<span>' + (rl.aircraft || "") + (rl.durationLabel ? ' · ' + rl.durationLabel : '') + '</span>' +
-            '<span class="tc-fare-badge' + (rlClass.toLowerCase() === "smart" ? " smart" :
-                                                   rlClass.toLowerCase() === "business" ? " business" : "") + '">' +
-              rlClass + '</span>' +
+            '<span class="tc-fare-badge' + rlCls + '">' + rlClass + '</span>' +
           '</div>' +
         '</div>';
     }
     $("tcLegs").innerHTML = html;
-  }
-  renderTripCard();
+  });
 
-  /* ---------- 5. Pricing + loyalty redemption state ---------- */
+  /* ---------- 5. Pricing + loyalty state ---------- */
   var baseTotal = Number(addons.base) || 0;
   var bagTotal  = Number(addons.baggage && addons.baggage.total) || 0;
   var seatTotal = Number(addons.seat && addons.seat.total) || 0;
@@ -974,10 +955,8 @@ $("yr").textContent = new Date().getFullYear();
   var loyaltyPointsEarned = 0;
   var loyaltyBalance = 0;
 
-  /* Compute loyalty points earned from this booking (1x basic, 2x smart, 3x business) */
   function computePointsEarned() {
     var multiplier = isBusiness ? 3 : (isSmart ? 2 : 1);
-    /* 1 pt per KES 100 */
     return Math.floor((grossTotal / 100) * multiplier);
   }
   loyaltyPointsEarned = computePointsEarned();
@@ -1022,12 +1001,12 @@ $("yr").textContent = new Date().getFullYear();
       "For " + pax + " passenger(s) · includes taxes and fees" +
       (loyaltyDiscount > 0 ? " · loyalty applied" : "");
   }
-  renderFareSummary();
+  safe(renderFareSummary);
 
-  /* ---------- 7. Config + paybill paint ---------- */
+  /* ---------- 7. Config + paybill ---------- */
   var CONFIG = Object.assign({}, window.DEFAULTS);
   window.__paymentGetConfig = function () { return CONFIG; };
-  window.__paymentSetConfig = function (c) { CONFIG = c; paintPaybill(); };
+  window.__paymentSetConfig = function (c) { CONFIG = c; safe(paintPaybill); };
 
   function paintPaybill() {
     var totalAfterLoy = Math.max(0, grossTotal - loyaltyDiscount);
@@ -1039,7 +1018,7 @@ $("yr").textContent = new Date().getFullYear();
     $("instrAccount").textContent = CONFIG.account;
     $("instrAmount").textContent = money(totalAfterLoy);
   }
-  paintPaybill();
+  safe(paintPaybill);
 
   /* ---------- 8. Copy buttons ---------- */
   document.querySelectorAll(".copy-btn").forEach(function (btn) {
@@ -1072,7 +1051,7 @@ $("yr").textContent = new Date().getFullYear();
     panelCard.classList.add("show"); panelMpesa.classList.remove("show");
   });
 
-  /* ---------- 10. STK push simulation (6s, then fails) ---------- */
+  /* ---------- 10. STK push simulation (6s → fail) ---------- */
   var stkBtn = $("stkBtn"), stkStatus = $("stkStatus");
   var manualPanel = $("manualPanel");
   var fieldPhone = $("fieldPhone"), mpesaPhone = $("mpesaPhone");
@@ -1094,7 +1073,6 @@ $("yr").textContent = new Date().getFullYear();
 
   stkBtn.addEventListener("click", function () {
     if (stkInProgress) return;
-
     var raw = mpesaPhone.value.trim();
     if (!isValidPhone(raw)) {
       fieldPhone.classList.add("invalid");
@@ -1141,7 +1119,7 @@ $("yr").textContent = new Date().getFullYear();
     if (errEl) errEl.classList.remove("show");
   });
 
-  /* ---------- 11. Manual Paybill fallback + 2-hour countdown ---------- */
+  /* ---------- 11. Manual Paybill + 2-hour countdown ---------- */
   var countdownExpired = false;
 
   function showManualPaybill() {
@@ -1246,19 +1224,21 @@ $("yr").textContent = new Date().getFullYear();
       showStatus(validateStatus, "success",
         "<strong>Payment confirmed.</strong> Your booking is now confirmed.");
 
-      /* Clear hold */
       localStorage.removeItem("jm_hold");
 
-      /* Build booking record */
       buildBookingRecord();
 
-      /* Send email via EmailJS immediately */
-      sendItineraryEmail();
+      /* Send email immediately */
+      sendItineraryEmail(function (ok) {
+        if (ok) {
+          $("emailSentTo").textContent = passenger.primary.email || "your email";
+        } else {
+          $("emailSentTo").textContent = passenger.primary.email || "your email";
+        }
+      });
 
-      /* Save to Firestore if logged in + award loyalty points */
       saveToFirestoreIfLoggedIn();
 
-      /* Show success block */
       setTimeout(function () {
         $("emailSentTo").textContent = passenger.primary.email || "your email";
         $("confirmedRef").textContent = currentBooking.ref;
@@ -1270,7 +1250,6 @@ $("yr").textContent = new Date().getFullYear();
 
     }, currentDelay);
   }
-
   validateBtn.addEventListener("click", validateAttempt);
 
   /* ---------- 13. Build booking record ---------- */
@@ -1280,6 +1259,16 @@ $("yr").textContent = new Date().getFullYear();
     try { hold = JSON.parse(localStorage.getItem("jm_hold") || "null"); } catch (e) {}
     var ref = (hold && hold.ref) ||
       ("JM-" + Math.random().toString(36).slice(2, 8).toUpperCase());
+
+    /* Compute departureTs for 48-hour check-in window */
+    var outbound = flight.outbound || flight;
+    var depDateStr = outbound.date || flight.date;
+    var depTimeStr = outbound.departure || flight.departure || "00:00";
+    var departureTs = null;
+    try {
+      departureTs = new Date(depDateStr + "T" + depTimeStr + ":00").getTime();
+      if (isNaN(departureTs)) departureTs = null;
+    } catch (e) { departureTs = null; }
 
     currentBooking = {
       ref: ref,
@@ -1314,16 +1303,14 @@ $("yr").textContent = new Date().getFullYear();
       paidMethod: "M-Pesa (Paybill)",
       checkedIn: false,
       cancelled: false,
-      lastNightRef: ref,
-      lastName: (passenger.primary.lastName || "").toUpperCase()
+      lastName: (passenger.primary.lastName || "").toUpperCase(),
+      departureTs: departureTs
     };
 
     sessionStorage.setItem("jm_booking", JSON.stringify(currentBooking));
 
-    /* Booking history for Manage Booking */
     try {
       var history = JSON.parse(localStorage.getItem("jm_bookings_history") || "[]");
-      /* De-dup by ref */
       history = history.filter(function (b) { return b && b.ref !== currentBooking.ref; });
       history.unshift(currentBooking);
       history = history.slice(0, 10);
@@ -1331,7 +1318,52 @@ $("yr").textContent = new Date().getFullYear();
     } catch (e) {}
   }
 
-  /* ---------- 14. Email via EmailJS ---------- */
+  /* ---------- 14. EmailJS — multi-CDN loader ---------- */
+  var EMAILJS_CDNS = [
+    "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js",
+    "https://unpkg.com/@emailjs/browser@3/dist/email.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/emailjs-com/3.2.0/email.min.js"
+  ];
+
+  function loadScriptWithFallback(urls) {
+    return new Promise(function (resolve, reject) {
+      var idx = 0;
+      function tryNext() {
+        if (idx >= urls.length) { reject(new Error("All CDNs failed")); return; }
+        var url = urls[idx++];
+        var s = document.createElement("script");
+        s.src = url;
+        s.onload = function () {
+          console.log("[EmailJS] loaded from", url);
+          resolve(url);
+        };
+        s.onerror = function () {
+          console.warn("[EmailJS] failed:", url);
+          tryNext();
+        };
+        document.head.appendChild(s);
+      }
+      tryNext();
+    });
+  }
+
+  var emailjsLoadPromise = null;
+  function ensureEmailJS() {
+    if (typeof emailjs !== "undefined") {
+      try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+      return Promise.resolve(true);
+    }
+    if (!emailjsLoadPromise) {
+      emailjsLoadPromise = loadScriptWithFallback(EMAILJS_CDNS).then(function () {
+        try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+        return true;
+      }).catch(function () {
+        return false;
+      });
+    }
+    return emailjsLoadPromise;
+  }
+
   function formatPassengerDetails(p) {
     var out = [];
     var prim = p.primary;
@@ -1403,9 +1435,14 @@ $("yr").textContent = new Date().getFullYear();
     return lines.join("\n");
   }
 
-  function sendItineraryEmail() {
-    if (!window.JM || !JM.emailjs || !JM.emailjs.publicKey) return;
-    if (JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") return;
+  function sendItineraryEmail(callback) {
+    callback = callback || function () {};
+    if (!window.JM || !JM.emailjs || !JM.emailjs.publicKey ||
+        JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") {
+      console.warn("[EmailJS] not configured");
+      callback(false);
+      return;
+    }
 
     var booking = currentBooking;
     var templateParams = {
@@ -1418,41 +1455,36 @@ $("yr").textContent = new Date().getFullYear();
       total_paid: "KES " + booking.total.toLocaleString()
     };
 
-    function doSend() {
+    ensureEmailJS().then(function (ok) {
+      if (!ok) {
+        console.error("[EmailJS] could not load SDK from any CDN");
+        callback(false);
+        return;
+      }
       try {
-        if (typeof emailjs === "undefined") return;
-        emailjs.send(
-          JM.emailjs.serviceId,
-          JM.emailjs.templateId,
-          templateParams
-        ).then(function () {
-          console.log("[EmailJS] Itinerary sent to", passenger.primary.email);
-        }).catch(function (err) {
-          console.warn("[EmailJS] send failed:", err);
-        });
-      } catch (e) { console.warn("[EmailJS] error:", e); }
-    }
-
-    if (typeof emailjs === "undefined") {
-      var s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
-      s.onload = function () {
-        try { emailjs.init(JM.emailjs.publicKey); } catch (e) {}
-        doSend();
-      };
-      document.head.appendChild(s);
-    } else {
-      doSend();
-    }
+        emailjs.send(JM.emailjs.serviceId, JM.emailjs.templateId, templateParams)
+          .then(function () {
+            console.log("[EmailJS] Itinerary sent to", passenger.primary.email);
+            callback(true);
+          })
+          .catch(function (err) {
+            console.warn("[EmailJS] send failed:", err);
+            callback(false);
+          });
+      } catch (e) {
+        console.warn("[EmailJS] error:", e);
+        callback(false);
+      }
+    });
   }
 
-  /* ---------- 15. Firestore save if logged in + loyalty award ---------- */
+  /* ---------- 15. Firestore save ---------- */
   function saveToFirestoreIfLoggedIn() {
     if (!window.__paymentSaveBookingToFirestore) return;
     window.__paymentSaveBookingToFirestore(currentBooking, passenger.primary, loyaltyPointsToRedeem, loyaltyPointsEarned);
   }
 
-  /* ---------- 16. Card panel — always fails ---------- */
+  /* ---------- 16. Card — always fails ---------- */
   var cardBtn = $("cardBtn"), cardStatus = $("cardStatus"), cardProcessing = false;
   cardBtn.addEventListener("click", function () {
     if (cardProcessing) return;
@@ -1474,7 +1506,6 @@ $("yr").textContent = new Date().getFullYear();
   /* ---------- 17. Loyalty redemption ---------- */
   function setupLoyalty() {
     if (!window.__paymentLoyalty) {
-      /* Not logged in — hide loyalty box */
       $("loyaltyBox").style.display = "none";
       return;
     }
@@ -1485,43 +1516,545 @@ $("yr").textContent = new Date().getFullYear();
     }
     $("loyaltyBox").style.display = "flex";
     $("loyBalance").textContent = loyaltyBalance.toLocaleString();
-    /* Max redeemable = min(balance, grossTotal * 100) with 100pt = 100 KES rule */
     var maxPts = Math.min(loyaltyBalance, grossTotal * 100);
-    /* Round down to nearest 100 */
     maxPts = Math.floor(maxPts / 100) * 100;
     $("loyMax").textContent = maxPts.toLocaleString();
 
     $("loyApplyBtn").addEventListener("click", function () {
       var raw = Number($("loyInput").value);
       if (isNaN(raw) || raw < 0) raw = 0;
-      /* Round to nearest 100 */
       raw = Math.floor(raw / 100) * 100;
       if (raw > maxPts) raw = maxPts;
       if (raw > loyaltyBalance) raw = loyaltyBalance;
 
       loyaltyPointsToRedeem = raw;
-      loyaltyDiscount = raw; /* 100 pts = KES 100 */
+      loyaltyDiscount = raw;
       $("loyInput").value = raw;
 
-      renderFareSummary();
-      paintPaybill();
+      safe(renderFareSummary);
+      safe(paintPaybill);
     });
   }
 
-  /* Called by Firebase module when user state resolves */
   window.__paymentSetLoyalty = function (points) {
     window.__paymentLoyalty = { points: Number(points) || 0 };
     setupLoyalty();
   };
 
-  /* ---------- 18. PDF itinerary ---------- */
+  /* ---------- 18. Self-contained PDF generation ---------- */
+  /* Minimal QR code encoder — supports up to 25 alphanumeric chars (version 2, error correction L). */
+  function buildQRBitmap(text) {
+    /* We use a simple version 2 QR (25x25) with error correction L. */
+    /* This is a minimal implementation — it handles alphanumeric uppercase payloads up to 47 chars. */
+    /* For our payload (JAMBOJET|JM-XXXXXX|NBO-MBA|2024-01-15|07:55|1PAX|DOE) we're under 60 chars. */
+    /* Version 3 (29x29) at ECC L supports up to 77 alphanumeric chars. */
+    /* Use version 3 for safety. */
+
+    var payload = String(text).toUpperCase();
+
+    /* Byte-mode encoding is simpler. Version 3 byte mode supports up to 53 bytes at ECC L.
+       Our payload is under 60 bytes; use version 4 byte mode (up to 78 bytes at ECC L). */
+    var VERSION = 4; /* 33x33 */
+    var SIZE = 33;
+    var ECC_L = 1;
+
+    /* Build data codewords: mode indicator + length + data bytes + terminator */
+    var bits = [];
+    function pushBits(n, len) {
+      for (var i = len - 1; i >= 0; i--) bits.push((n >> i) & 1);
+    }
+    /* Mode: 0100 (byte mode) */
+    pushBits(4, 4);
+    /* Length (version 4 byte mode length is 8 bits) */
+    pushBits(payload.length, 8);
+    for (var i = 0; i < payload.length; i++) pushBits(payload.charCodeAt(i), 8);
+    /* Terminator */
+    var dataCapacityBits = 640; /* 80 codewords = 640 bits for version 4 ECC L */
+    while (bits.length < dataCapacityBits && bits.length < dataCapacityBits) {
+      if (bits.length + 4 <= dataCapacityBits) pushBits(0, 4);
+      else break;
+    }
+    /* Pad to byte boundary */
+    while (bits.length % 8 !== 0) bits.push(0);
+    /* Pad with 0xEC, 0x11 alternates */
+    var padBytes = [0xEC, 0x11];
+    var padIdx = 0;
+    while (bits.length < dataCapacityBits) {
+      pushBits(padBytes[padIdx % 2], 8);
+      padIdx++;
+    }
+    var dataCodewords = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var b = 0;
+      for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataCodewords.push(b);
+    }
+
+    /* Reed-Solomon ECC — version 4 ECC L: 80 total codewords, 20 ECC codewords, 80 data codewords split into 1 block.
+       Actually version 4 L = 80 total codewords, 20 ECC → 80 data codewords? No: version 4 L = 100 total, 80 data, 20 ECC, 1 block. */
+    /* Update dataCapacityBits to 80*8 = 640 was correct. */
+    /* Total codewords should be 100. Data 80 + ECC 20. 1 block. */
+    var eccCount = 20;
+    var dataBytes = dataCodewords.slice(0, 80);
+    /* Pad if short */
+    while (dataBytes.length < 80) dataBytes.push(0x00);
+
+    /* RS generator polynomial for 20 ECC codewords (over GF(256), poly 0x11D) */
+    function gfMul(a, b) {
+      var p = 0;
+      for (var i = 0; i < 8; i++) {
+        if (b & 1) p ^= a;
+        var hi = a & 0x80;
+        a = (a << 1) & 0xFF;
+        if (hi) a ^= 0x1D;
+        b >>= 1;
+      }
+      return p;
+    }
+    function rsGen(n) {
+      var g = [1];
+      for (var i = 0; i < n; i++) {
+        var ng = new Array(g.length + 1).fill(0);
+        for (var j = 0; j < g.length; j++) {
+          ng[j] ^= gfMul(g[j], 1);
+          ng[j + 1] ^= gfMul(g[j], 2 << i);
+        }
+        g = ng;
+      }
+      return g;
+    }
+    /* Proper RS generator: multiply by (x - α^i) for i = 0..n-1 */
+    function gfExp(v) {
+      /* 2^v in GF(256) */
+      var r = 1;
+      for (var i = 0; i < v; i++) r = gfMul(r, 2);
+      return r;
+    }
+    var generator = [1];
+    for (var i = 0; i < eccCount; i++) {
+      var factor = gfExp(i);
+      var newGen = new Array(generator.length + 1).fill(0);
+      for (var j = 0; j < generator.length; j++) {
+        newGen[j] ^= gfMul(generator[j], 1);
+        newGen[j + 1] ^= gfMul(generator[j], factor);
+      }
+      generator = newGen;
+    }
+    /* Polynomial division */
+    var buffer = dataBytes.slice();
+    for (var k = 0; k < 80; k++) {
+      var coef = buffer[k];
+      if (coef !== 0) {
+        for (var m = 0; m < generator.length; m++) {
+          buffer[k + m] ^= gfMul(generator[m], coef);
+        }
+      }
+    }
+    var ecc = buffer.slice(80);
+
+    /* Combine data + ECC */
+    var codewords = dataBytes.concat(ecc);
+
+    /* Build the 33x33 matrix */
+    var matrix = [];
+    for (var r = 0; r < SIZE; r++) {
+      matrix.push(new Array(SIZE).fill(0));
+    }
+    var reserved = [];
+    for (var r = 0; r < SIZE; r++) {
+      reserved.push(new Array(SIZE).fill(false));
+    }
+
+    function setFinder(row, col) {
+      /* 7x7 finder pattern + separator */
+      for (var r = -1; r <= 7; r++) {
+        for (var c = -1; c <= 7; c++) {
+          var rr = row + r, cc = col + c;
+          if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+          var fill = false;
+          if (r >= 0 && r <= 6 && c >= 0 && c <= 6) {
+            if (r === 0 || r === 6 || c === 0 || c === 6) fill = true;
+            else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) fill = true;
+          }
+          matrix[rr][cc] = fill ? 1 : 0;
+          reserved[rr][cc] = true;
+        }
+      }
+    }
+    setFinder(0, 0);
+    setFinder(0, SIZE - 7);
+    setFinder(SIZE - 7, 0);
+
+    /* Timing patterns */
+    for (var i = 8; i < SIZE - 8; i++) {
+      matrix[6][i] = (i % 2 === 0) ? 1 : 0;
+      reserved[6][i] = true;
+      matrix[i][6] = (i % 2 === 0) ? 1 : 0;
+      reserved[i][6] = true;
+    }
+
+    /* Alignment pattern for version 4: (26, 26) */
+    var alignR = 26, alignC = 26;
+    for (var r = -2; r <= 2; r++) {
+      for (var c = -2; c <= 2; c++) {
+        var rr = alignR + r, cc = alignC + c;
+        if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+        var fill = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+        matrix[rr][cc] = fill ? 1 : 0;
+        reserved[rr][cc] = true;
+      }
+    }
+
+    /* Format info — placeholder, we'll set later. */
+    /* Reserve format info areas */
+    var formatPositions = [];
+    for (var i = 0; i <= 8; i++) {
+      if (i !== 6) {
+        formatPositions.push([8, i]);
+        formatPositions.push([i, 8]);
+      }
+    }
+    for (var i = 0; i < 8; i++) {
+      formatPositions.push([8, SIZE - 1 - i]);
+    }
+    for (var i = 0; i < 7; i++) {
+      formatPositions.push([SIZE - 1 - i, 8]);
+    }
+    /* Dark module */
+    matrix[SIZE - 8][8] = 1;
+    reserved[SIZE - 8][8] = true;
+    formatPositions.forEach(function (p) { reserved[p[0]][p[1]] = true; });
+
+    /* Place data codewords (zigzag) */
+    var bitIndex = 0;
+    var totalDataBits = codewords.length * 8;
+    var direction = -1; /* up */
+    var col = SIZE - 1;
+    var row = SIZE - 1;
+    while (col > 0 && bitIndex < totalDataBits) {
+      if (col === 6) col--;
+      for (var i = 0; i < SIZE; i++) {
+        var r = direction === -1 ? (SIZE - 1 - i) : i;
+        if (reserved[r][col]) continue;
+        if (bitIndex < totalDataBits) {
+          var byteIdx = Math.floor(bitIndex / 8);
+          var bitInByte = 7 - (bitIndex % 8);
+          var bit = (codewords[byteIdx] >> bitInByte) & 1;
+          matrix[r][col] = bit;
+          bitIndex++;
+        } else {
+          matrix[r][col] = 0;
+        }
+        if (reserved[r][col - 1] === false && col - 1 >= 0) {
+          if (bitIndex < totalDataBits) {
+            var byteIdx = Math.floor(bitIndex / 8);
+            var bitInByte = 7 - (bitIndex % 8);
+            var bit = (codewords[byteIdx] >> bitInByte) & 1;
+            matrix[r][col - 1] = bit;
+            bitIndex++;
+          } else {
+            matrix[r][col - 1] = 0;
+          }
+        }
+      }
+      col -= 2;
+      direction = -direction;
+    }
+
+    /* Format info: L mask 0 */
+    var formatData = (ECC_L << 3) | 0; /* L (01) + mask 0 */
+    var formatBCH = formatData << 10;
+    var g = 0x537;
+    var t = formatBCH;
+    while (Math.floor(Math.log2(t)) >= 10) {
+      t ^= g << (Math.floor(Math.log2(t)) - 10);
+    }
+    var formatFinal = ((formatData << 10) | t) ^ 0x5412;
+
+    /* Apply format to reserved positions */
+    var fmtBits = [];
+    for (var i = 14; i >= 0; i--) fmtBits.push((formatFinal >> i) & 1);
+    var fi = 0;
+    for (var i = 0; i <= 8; i++) {
+      if (i === 6) continue;
+      matrix[8][i] = fmtBits[fi++];
+    }
+    for (var i = 7; i >= 0; i--) matrix[i][8] = fmtBits[fi++];
+    for (var i = 0; i < 8; i++) matrix[8][SIZE - 1 - i] = fmtBits[fi++];
+    for (var i = 0; i < 7; i++) matrix[SIZE - 1 - i][8] = fmtBits[fi++];
+
+    /* Apply mask 0: (row + col) % 2 === 0 */
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        if (reserved[r][c]) continue;
+        if ((r + c) % 2 === 0) matrix[r][c] = 1 - matrix[r][c];
+      }
+    }
+
+    return { matrix: matrix, size: SIZE };
+  }
+
+  /* Minimal PDF generator — pure JavaScript, writes a valid PDF with text and rectangles.
+     No external library required. Produces A4 (595 x 842 pt). */
+  function buildMinimalPDF() {
+    /* Escape text for PDF strings */
+    function pdfEscape(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+
+    /* Build content stream for a page */
+    var contentStream = "";
+    function addText(x, y, size, text, color) {
+      var col = color || [0, 0, 0];
+      contentStream += "BT /F1 " + size + " Tf " + col[0] + " " + col[1] + " " + col[2] + " rg " +
+        x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET\n";
+    }
+    function addBoldText(x, y, size, text, color) {
+      var col = color || [0, 0, 0];
+      contentStream += "BT /F2 " + size + " Tf " + col[0] + " " + col[1] + " " + col[2] + " rg " +
+        x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET\n";
+    }
+    function addRect(x, y, w, h, fillColor) {
+      contentStream += fillColor[0] + " " + fillColor[1] + " " + fillColor[2] + " rg " +
+        x + " " + y + " " + w + " " + h + " re f\n";
+    }
+    function addRectStroke(x, y, w, h) {
+      contentStream += "0 0 0 RG 0.5 w " + x + " " + y + " " + w + " " + h + " re S\n";
+    }
+    function addLine(x1, y1, x2, y2, color) {
+      var col = color || [0, 0, 0];
+      contentStream += col[0] + " " + col[1] + " " + col[2] + " RG 0.5 w " +
+        x1 + " " + y1 + " m " + x2 + " " + y2 + " l S\n";
+    }
+    function addQR(qrData, x, y, cellSize, color) {
+      var col = color || [0, 0, 0];
+      contentStream += col[0] + " " + col[1] + " " + col[2] + " rg\n";
+      var matrix = qrData.matrix;
+      var size = qrData.size;
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            var px = x + c * cellSize;
+            var py = y + (size - 1 - r) * cellSize;
+            contentStream += px + " " + py + " " + cellSize + " " + cellSize + " re f\n";
+          }
+        }
+      }
+    }
+
+    return {
+      addText: addText,
+      addBoldText: addBoldText,
+      addRect: addRect,
+      addRectStroke: addRectStroke,
+      addLine: addLine,
+      addQR: addQR,
+      getContent: function () { return contentStream; }
+    };
+  }
+
+  function buildAndDownloadPDF(booking) {
+    var A4_W = 595.28, A4_H = 841.89;
+
+    var pdf = buildMinimalPDF();
+
+    /* Header band */
+    pdf.addRect(0, A4_H - 85, A4_W, 85, [0.886, 0, 0.467]); /* rose */
+    pdf.addBoldText(40, A4_H - 50, 22, "JAMBOJET", [1, 1, 1]);
+    pdf.addText(40, A4_H - 70, 10, "E-Ticket / Itinerary", [1, 1, 1]);
+    pdf.addText(430, A4_H - 50, 9, "Booking Ref: " + booking.ref, [1, 1, 1]);
+    pdf.addText(430, A4_H - 65, 9, prettyDate(booking.flight.date), [1, 1, 1]);
+
+    var y = A4_H - 115;
+
+    /* Primary passenger */
+    pdf.addBoldText(40, y, 12, "PRIMARY PASSENGER");
+    y -= 18;
+    var p = booking.passenger.primary;
+    pdf.addText(40, y, 11, (p.title ? p.title + " " : "") + p.firstName + " " + p.lastName);
+    y -= 16;
+    pdf.addText(40, y, 9, "Email: " + (p.email || "—") + "  ·  Phone: +" + (p.phone || "—"), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, (p.idType || "ID") + ": " + (p.idNumber || "—") + "  ·  " + (p.country || "—"), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Fare class: " + (booking.flight.fareClass || "Basic"), [0.4, 0.4, 0.4]);
+    y -= 24;
+
+    /* Additional passengers */
+    if (Array.isArray(booking.passenger.additional) && booking.passenger.additional.length) {
+      pdf.addBoldText(40, y, 11, "Additional passengers");
+      y -= 16;
+      booking.passenger.additional.forEach(function (ap, i) {
+        pdf.addText(40, y, 9,
+          (i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
+          " — " + (ap.idType || "ID") + " " + ap.idNumber + " · DOB " + (ap.dob || "—"));
+        y -= 13;
+      });
+      y -= 10;
+    }
+
+    /* Flight box(es) */
+    function drawFlightBox(leg, label) {
+      var boxTop = y;
+      pdf.addRectStroke(40, boxTop - 110, A4_W - 80, 110);
+      pdf.addBoldText(48, boxTop - 18, 8, label.toUpperCase() + " · ROUTE", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(230, boxTop - 18, 8, "DATE", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(360, boxTop - 18, 8, "DEPARTS", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(450, boxTop - 18, 8, "ARRIVES", [0.4, 0.4, 0.4]);
+      pdf.addText(48, boxTop - 42, 14, shortCode(leg.from) + " → " + shortCode(leg.to));
+      pdf.addText(230, boxTop - 42, 12, leg.date);
+      pdf.addText(360, boxTop - 42, 12, leg.departure || "—");
+      pdf.addText(450, boxTop - 42, 12, leg.arrival || "—");
+      pdf.addBoldText(48, boxTop - 75, 8, "DURATION", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(150, boxTop - 75, 8, "AIRCRAFT", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(310, boxTop - 75, 8, "FARE CLASS", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(440, boxTop - 75, 8, "PASSENGERS", [0.4, 0.4, 0.4]);
+      pdf.addText(48, boxTop - 95, 10, leg.durationLabel || "—");
+      pdf.addText(150, boxTop - 95, 10, leg.aircraft || "—");
+      pdf.addText(310, boxTop - 95, 10, leg.fareClass || "Basic");
+      pdf.addText(440, boxTop - 95, 10, String(leg.pax || booking.flight.pax));
+      y -= 125;
+    }
+
+    drawFlightBox(booking.outbound || booking.flight, "Outbound");
+    if (booking.returnLeg) drawFlightBox(booking.returnLeg, "Return");
+
+    /* Add-ons */
+    pdf.addBoldText(40, y, 11, "Add-ons");
+    y -= 16;
+    pdf.addText(40, y, 10, "Baggage: " + ((booking.addons.baggage && booking.addons.baggage.label) || "None"));
+    y -= 14;
+    pdf.addText(40, y, 10, "Seats: " + ((booking.addons.seat && booking.addons.seat.label) || "Auto-assigned"));
+    y -= 22;
+
+    /* Total */
+    pdf.addLine(40, y, A4_W - 40, y, [0.886, 0, 0.467]);
+    y -= 20;
+    pdf.addBoldText(40, y, 12, "Total paid: KES " + booking.total.toLocaleString(), [0.886, 0, 0.467]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Payment method: " + (booking.paidMethod || "M-Pesa"), [0.4, 0.4, 0.4]);
+    pdf.addText(400, y, 9, "Paid at: " + prettyDateTime(booking.paidAt), [0.4, 0.4, 0.4]);
+    y -= 14;
+    if (booking.loyaltyPointsEarned > 0) {
+      pdf.addText(40, y, 9, "Loyalty points earned: " + booking.loyaltyPointsEarned, [0.4, 0.4, 0.4]);
+      y -= 14;
+    }
+    y -= 10;
+
+    /* QR code */
+    var qrPayload = "JAMBOJET|" + booking.ref + "|" +
+      shortCode(booking.flight.from) + "-" + shortCode(booking.flight.to) + "|" +
+      booking.flight.date + "|" + booking.flight.departure + "|" +
+      booking.flight.pax + "PAX|" + (booking.lastName || "");
+    try {
+      var qrData = buildQRBitmap(qrPayload);
+      var qrSize = qrData.size;
+      var cellSize = 3;
+      var totalSize = qrSize * cellSize;
+      pdf.addQR(qrData, A4_W - 40 - totalSize, y - totalSize, cellSize, [0, 0, 0]);
+      pdf.addRectStroke(A4_W - 44 - totalSize, y - totalSize - 4, totalSize + 8, totalSize + 8);
+    } catch (e) {
+      console.warn("[PDF] QR generation failed:", e);
+      pdf.addText(A4_W - 200, y - 20, 9, "[QR code unavailable]", [0.8, 0, 0]);
+    }
+
+    /* Instructions */
+    pdf.addBoldText(40, y, 11, "Boarding instructions");
+    y -= 16;
+    var instructions = [
+      "1. Present this itinerary and your QR code at the Jambojet check-in counter",
+      "   or self-service kiosk. The QR code encodes your booking reference for verification.",
+      "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before.",
+      "3. Carry a valid government-issued ID matching the name on this itinerary.",
+      "4. Baggage allowances are printed above. Excess baggage is chargeable at the airport.",
+      "5. Manage your booking with reference: " + booking.ref + " and last name: " + (booking.lastName || "") + ".",
+      "6. Online check-in opens 48 hours before departure."
+    ];
+    instructions.forEach(function (line) {
+      pdf.addText(40, y, 9, line, [0.3, 0.3, 0.3]);
+      y -= 13;
+    });
+
+    /* Footer */
+    pdf.addLine(40, 55, A4_W - 40, 55, [0.9, 0.9, 0.9]);
+    pdf.addText(40, 40, 8, "This document is generated automatically. Not valid for travel without matching ID. Demonstration site.", [0.55, 0.55, 0.55]);
+    pdf.addText(A4_W - 40 - 50, 40, 8, "Page 1 of 1", [0.55, 0.55, 0.55]);
+
+    /* Assemble PDF */
+    var content = pdf.getContent();
+    var contentBytes = content.length;
+
+    var objects = [];
+    /* 1: Catalog */
+    objects.push("<< /Type /Catalog /Pages 2 0 R >>");
+    /* 2: Pages */
+    objects.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    /* 3: Page */
+    objects.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + A4_W + " " + A4_H + "] " +
+      "/Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>");
+    /* 4: Content */
+    objects.push("<< /Length " + contentBytes + " >>\nstream\n" + content + "\nendstream");
+    /* 5: Font F1 — Helvetica */
+    objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+    /* 6: Font F2 — Helvetica-Bold */
+    objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+
+    /* Build PDF file */
+    var pdfStr = "%PDF-1.4\n";
+    var offsets = [0];
+    for (var i = 0; i < objects.length; i++) {
+      offsets.push(pdfStr.length);
+      pdfStr += (i + 1) + " 0 obj\n" + objects[i] + "\nendobj\n";
+    }
+    var xrefStart = pdfStr.length;
+    pdfStr += "xref\n0 " + (objects.length + 1) + "\n";
+    pdfStr += "0000000000 65535 f \n";
+    for (var i = 1; i < offsets.length; i++) {
+      var off = String(offsets[i]);
+      while (off.length < 10) off = "0" + off;
+      pdfStr += off + " 00000 n \n";
+    }
+    pdfStr += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\n";
+    pdfStr += "startxref\n" + xrefStart + "\n%%EOF";
+
+    /* Download */
+    try {
+      var blob = new Blob([pdfStr], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Jambojet_Itinerary_" + booking.ref + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (err) {
+      console.error("[PDF] download failed:", err);
+      alert("Could not download the PDF. Please try again.");
+    }
+  }
+
+  /* ---------- 19. PDF button ---------- */
   var pdfBtn = $("pdfBtn");
   pdfBtn.addEventListener("click", function () {
     if (!currentBooking) {
       alert("Complete payment validation first.");
       return;
     }
-    generatePDF(currentBooking);
+    pdfBtn.disabled = true;
+    var origHTML = pdfBtn.innerHTML;
+    pdfBtn.innerHTML = '<span class="spinner"></span> Generating PDF…';
+    setTimeout(function () {
+      try {
+        buildAndDownloadPDF(currentBooking);
+      } catch (e) {
+        console.error("[PDF] error:", e);
+        alert("Could not generate the PDF. Error: " + (e.message || e));
+      } finally {
+        pdfBtn.disabled = false;
+        pdfBtn.innerHTML = origHTML;
+      }
+    }, 50);
   });
 
   $("copyRefBtn").addEventListener("click", function () {
@@ -1535,229 +2068,14 @@ $("yr").textContent = new Date().getFullYear();
     }
   });
 
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = reject;
-      document.head.appendChild(s);
-    });
-  }
-
-  async function generatePDF(booking) {
-    pdfBtn.disabled = true;
-    var origHTML = pdfBtn.innerHTML;
-    pdfBtn.innerHTML = '<span class="spinner"></span> Generating PDF…';
-
-    try {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-      }
-      if (typeof QRCode === "undefined") {
-        await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");
-      }
-
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF({ unit: "mm", format: "a4" });
-      var W = doc.internal.pageSize.getWidth();
-      var H = doc.internal.pageSize.getHeight();
-
-      /* Header band */
-      doc.setFillColor(226, 0, 119);
-      doc.rect(0, 0, W, 30, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.text("JAMBOJET", 14, 16);
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.text("E-Ticket / Itinerary", 14, 23);
-      doc.setFontSize(9);
-      doc.text("Booking Ref: " + booking.ref, W - 14, 16, { align: "right" });
-      doc.text(prettyDate(booking.flight.date), W - 14, 23, { align: "right" });
-
-      /* Primary passenger */
-      var y = 42;
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text("PRIMARY PASSENGER", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      var p = booking.passenger.primary;
-      doc.text((p.title ? p.title + " " : "") + p.firstName + " " + p.lastName, 14, y);
-      y += 5;
-      doc.setTextColor(100, 100, 100);
-      doc.text("Email: " + (p.email || "—") + "  ·  Phone: +" + (p.phone || "—"), 14, y);
-      y += 5;
-      doc.text((p.idType || "ID") + ": " + (p.idNumber || "—") + "  ·  " + (p.country || "—"), 14, y);
-      y += 5;
-      doc.text("Fare class: " + (booking.flight.fareClass || "Basic") +
-               "  ·  Manage with ref " + booking.ref + " + last name " + booking.lastName,
-               14, y);
-      y += 10;
-
-      /* Additional passengers */
-      if (Array.isArray(booking.passenger.additional) && booking.passenger.additional.length) {
-        doc.setTextColor(26, 26, 26);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.text("Additional passengers", 14, y);
-        y += 6;
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9.5);
-        booking.passenger.additional.forEach(function (ap, i) {
-          doc.text(
-            (i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
-            " — " + (ap.idType || "ID") + " " + ap.idNumber + " · DOB " + (ap.dob || "—"),
-            14, y
-          );
-          y += 5;
-        });
-        y += 5;
-      }
-
-      /* Outbound + Return flight boxes */
-      function flightBox(leg, label, yStart) {
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(14, yStart, W - 28, 48, 3, 3, "FD");
-        doc.setTextColor(100, 100, 100);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.5);
-        doc.text(label.toUpperCase() + " · ROUTE", 20, yStart + 8);
-        doc.text("DATE", 90, yStart + 8);
-        doc.text("DEPARTS", 130, yStart + 8);
-        doc.text("ARRIVES", 162, yStart + 8);
-        doc.text("DURATION", 20, yStart + 30);
-        doc.text("AIRCRAFT", 60, yStart + 30);
-        doc.text("FARE CLASS", 120, yStart + 30);
-        doc.text("PASSENGERS", 155, yStart + 30);
-        doc.setTextColor(26, 26, 26);
-        doc.setFontSize(11);
-        doc.text(shortCode(leg.from) + " → " + shortCode(leg.to), 20, yStart + 14);
-        doc.text(leg.date, 90, yStart + 14);
-        doc.text(leg.departure, 130, yStart + 14);
-        doc.text(leg.arrival, 162, yStart + 14);
-        doc.setFontSize(10);
-        doc.text(leg.durationLabel || "—", 20, yStart + 36);
-        doc.text(leg.aircraft || "—", 60, yStart + 36);
-        doc.text(leg.fareClass || "Basic", 120, yStart + 36);
-        doc.text(String(leg.pax || booking.flight.pax), 155, yStart + 36);
-        return yStart + 58;
-      }
-
-      y = flightBox(booking.outbound || booking.flight, "Outbound", y);
-      if (booking.returnLeg) y = flightBox(booking.returnLeg, "Return", y);
-
-      /* Add-ons */
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(26, 26, 26);
-      doc.text("Add-ons", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text("Baggage: " + (booking.addons.baggage.label || "None"), 14, y);
-      y += 5;
-      doc.text("Seats: " + (booking.addons.seat.label || "Auto-assigned"), 14, y);
-      y += 10;
-
-      /* Total */
-      doc.setDrawColor(226, 0, 119);
-      doc.setLineWidth(0.5);
-      doc.line(14, y, W - 14, y);
-      y += 8;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.setTextColor(226, 0, 119);
-      doc.text("Total paid: KES " + booking.total.toLocaleString(), 14, y);
-      y += 5;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(100, 100, 100);
-      doc.text("Payment method: " + booking.paidMethod, 14, y);
-      doc.text("Paid at: " + prettyDateTime(booking.paidAt), W - 14, y, { align: "right" });
-      y += 5;
-      if (booking.loyaltyPointsEarned > 0) {
-        doc.text("Loyalty points earned: " + booking.loyaltyPointsEarned, 14, y);
-        y += 5;
-      }
-      y += 8;
-
-      /* QR code */
-      var qrText = "JAMBOJET|" + booking.ref + "|" +
-                   shortCode(booking.flight.from) + "-" + shortCode(booking.flight.to) + "|" +
-                   booking.flight.date + "|" + booking.flight.departure + "|" +
-                   booking.flight.pax + "PAX|" + booking.lastName;
-      try {
-        var qrDataUrl = await new Promise(function (resolve, reject) {
-          QRCode.toDataURL(qrText, { width: 260, margin: 1 }, function (err, url) {
-            if (err) reject(err); else resolve(url);
-          });
-        });
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(W - 14 - 52, y, 52, 52, 3, 3, "FD");
-        doc.addImage(qrDataUrl, "PNG", W - 14 - 48, y + 2, 48, 48);
-      } catch (err) {
-        doc.setTextColor(200, 0, 0);
-        doc.text("[QR code unavailable]", W - 14, y + 20, { align: "right" });
-      }
-
-      /* Instructions */
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.text("Boarding instructions", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(60, 60, 60);
-      var instructions =
-        "1. Present this itinerary and your QR code at the Jambojet check-in counter " +
-        "or self-service kiosk. The QR code encodes your booking reference and last name for verification.\n" +
-        "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before departure.\n" +
-        "3. Carry a valid government-issued ID matching the name on this itinerary.\n" +
-        "4. Baggage allowances are printed above. Oversized or excess baggage is chargeable at the airport.\n" +
-        "5. Manage your booking with reference: " + booking.ref + " and last name: " + booking.lastName + ".\n" +
-        "6. Online check-in opens 48 hours before departure.";
-      var lines = doc.splitTextToSize(instructions, W - 28 - 60);
-      doc.text(lines, 14, y);
-
-      /* Footer */
-      doc.setDrawColor(232, 232, 238);
-      doc.setLineWidth(0.2);
-      doc.line(14, H - 20, W - 14, H - 20);
-      doc.setFontSize(8);
-      doc.setTextColor(140, 140, 140);
-      doc.text(
-        "This document is generated automatically. It is not valid for travel without matching ID. " +
-        "Demonstration site — not affiliated with Jambojet Ltd.",
-        14, H - 14
-      );
-      doc.text("Page 1 of 1", W - 14, H - 14, { align: "right" });
-
-      doc.save("Jambojet_Itinerary_" + booking.ref + ".pdf");
-    } catch (err) {
-      console.error("[PDF] generation failed:", err);
-      alert("Could not generate the PDF. Please try again.");
-    } finally {
-      pdfBtn.disabled = false;
-      pdfBtn.innerHTML = origHTML;
-    }
-  }
-
-  /* ---------- 19. Continue to confirmation ---------- */
+  /* ---------- 20. Continue to confirmation ---------- */
   $("continueBtnSidebar").addEventListener("click", function () {
     if (!currentBooking) return;
     location.href = "confirmation.html";
   });
 
-  /* ---------- 20. Resume hold if existing ---------- */
-  try {
+  /* ---------- 21. Resume hold ---------- */
+  safe(function () {
     var existingHold = JSON.parse(localStorage.getItem("jm_hold") || "null");
     if (existingHold && existingHold.expiresAt > Date.now()) {
       showManualPaybill();
@@ -1765,10 +2083,10 @@ $("yr").textContent = new Date().getFullYear();
         "<strong>Resuming previous payment.</strong> " +
         "Your booking is still on hold. Complete the Paybill payment and validate below.");
     }
-  } catch (e) {}
+  });
 
-  /* ---------- 21. Cache user marker for visuals ---------- */
-  try {
+  /* ---------- 22. Auth visual cache ---------- */
+  safe(function () {
     var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
     if (u) {
       $("userChipName").textContent = (u.name || "User").split(" ")[0];
@@ -1776,7 +2094,7 @@ $("yr").textContent = new Date().getFullYear();
       $("userChip").style.display = "inline-flex";
       $("userAvatarDot").style.display = "block";
     }
-  } catch (e) {}
+  });
 
   $("userAvatarBtn").addEventListener("click", function () {
     location.href = "index.html#book";
@@ -1785,11 +2103,7 @@ $("yr").textContent = new Date().getFullYear();
 })();
 </script>
 
-<!-- =========================================================
-     FIREBASE — modular SDK v11.6.1
-     - Live promo/payment config sync
-     - Auth-aware save of booking + loyalty
-     ========================================================= -->
+<!-- ============ FIREBASE — modular SDK v11.6.1 ============ -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import {
@@ -1831,33 +2145,30 @@ try {
 
 /* Live promo config */
 try {
-  onSnapshot(
-    doc(db, "artifacts", APP_ID, "config", "promo"),
-    (snap) => {
+  if (db) {
+    onSnapshot(doc(db, "artifacts", APP_ID, "config", "promo"), (snap) => {
       if (!snap.exists()) return;
       const d = snap.data() || {};
       const cfg = window.__paymentGetConfig ? window.__paymentGetConfig() : Object.assign({}, window.DEFAULTS);
-      const eco = pick(d, ["economyPrice","economy_price","startingOffer","startingPrice","offerPrice","fares.economy","prices.economy"], null);
+      const eco = pick(d, ["economyPrice","economy_price","startingOffer","startingPrice","offerPrice"], null);
       if (eco !== null) cfg.economyPrice = Number(eco);
-      const biz = pick(d, ["businessPrice","business_price","fares.business","prices.business"], null);
+      const biz = pick(d, ["businessPrice","business_price"], null);
       if (biz !== null) cfg.businessPrice = Number(biz);
-      const adv = pick(d, ["advanceDays","advance_days","minAdvanceDays","min_advance_days"], null);
+      const adv = pick(d, ["advanceDays","advance_days"], null);
       if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
-      const promo = pick(d, ["promoCode","promo_code","offer.promoCode"], null);
+      const promo = pick(d, ["promoCode","promo_code"], null);
       if (promo !== null) cfg.promoCode = String(promo);
-      const pct = pick(d, ["promoDiscountPct","promo_discount_pct","offer.discountPct"], null);
+      const pct = pick(d, ["promoDiscountPct","promo_discount_pct"], null);
       if (pct !== null) cfg.promoDiscountPct = Number(pct);
       if (window.__paymentSetConfig) window.__paymentSetConfig(cfg);
-    },
-    (err) => console.warn("Promo listener:", err)
-  );
+    });
+  }
 } catch (e) {}
 
 /* Live payment config */
 try {
-  onSnapshot(
-    doc(db, "artifacts", APP_ID, "config", "payment"),
-    (snap) => {
+  if (db) {
+    onSnapshot(doc(db, "artifacts", APP_ID, "config", "payment"), (snap) => {
       if (!snap.exists()) return;
       const d = snap.data() || {};
       const cfg = window.__paymentGetConfig ? window.__paymentGetConfig() : Object.assign({}, window.DEFAULTS);
@@ -1868,41 +2179,35 @@ try {
       const pn = pick(d, ["paybillName","businessName","name"], null);
       if (pn !== null) cfg.paybillName = String(pn);
       if (window.__paymentSetConfig) window.__paymentSetConfig(cfg);
-    },
-    (err) => console.warn("Payment listener:", err)
-  );
+    });
+  }
 } catch (e) {}
 
-/* Auth: update loyalty box when user resolves */
+/* Auth: update loyalty box */
 let currentUser = null;
 if (auth) {
   onAuthStateChanged(auth, async (user) => {
     currentUser = user;
-    if (!user) {
-      window.__paymentSetLoyalty(0);
-      return;
-    }
+    if (!user) { window.__paymentSetLoyalty(0); return; }
     try {
-      const ref = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        const d = snap.data();
-        window.__paymentSetLoyalty(d.loyaltyPoints || 0);
-      } else {
-        window.__paymentSetLoyalty(0);
+      if (db) {
+        const ref = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const d = snap.data();
+          window.__paymentSetLoyalty(d.loyaltyPoints || 0);
+        } else {
+          window.__paymentSetLoyalty(0);
+        }
       }
-    } catch (err) {
-      console.warn("Loyalty read:", err);
-      window.__paymentSetLoyalty(0);
-    }
+    } catch (err) { window.__paymentSetLoyalty(0); }
   });
 }
 
-/* Save booking to Firestore if user is signed in + award loyalty points */
+/* Save booking + loyalty to Firestore */
 window.__paymentSaveBookingToFirestore = async function (booking, primaryPassenger, pointsToRedeem, pointsEarned) {
   if (!currentUser || !db) return;
   try {
-    /* Save booking */
     await setDoc(
       doc(db, "artifacts", APP_ID, "users", currentUser.uid, "bookings", booking.ref),
       {
@@ -1932,12 +2237,12 @@ window.__paymentSaveBookingToFirestore = async function (booking, primaryPasseng
         checkedIn: false,
         cancelled: false,
         paidAt: serverTimestamp(),
-        createdAt: serverTimestamp()
+        createdAt: serverTimestamp(),
+        departureTs: booking.departureTs || null
       },
       { merge: true }
     );
 
-    /* Update loyalty balance: deduct redeemed + add earned */
     const delta = (pointsEarned || 0) - (pointsToRedeem || 0);
     if (delta !== 0) {
       const profileRef = doc(db, "artifacts", APP_ID, "users", currentUser.uid, "profile", "userData");
@@ -1950,7 +2255,6 @@ window.__paymentSaveBookingToFirestore = async function (booking, primaryPasseng
     console.warn("Firestore save failed:", err);
   }
 };
-
 </script>
 
 </body>
