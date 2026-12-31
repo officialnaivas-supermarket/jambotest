@@ -6,12 +6,12 @@
 <title>Jambojet | Fly Kenya for Less</title>
 <meta name="description" content="Book low-fare flights across Kenya and East Africa. Earn and redeem loyalty points.">
 <meta name="theme-color" content="#E20077">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 
 <style>
 /* =========================================================
-   Jambojet · index.html
-   Standalone (only logo.svg, favicon.svg & image.png as images)
+   Jambojet · index.html — FIXED
+   Standalone (only logo.png, favicon.png & image.png as images)
    ========================================================= */
 
 :root{
@@ -69,8 +69,17 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .btn-block{width:100%}
 .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none;filter:none;box-shadow:none}
 
+/* Spinner */
+.spinner{
+  display:inline-block;width:14px;height:14px;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* =========================================================
-   HEADER (matches screenshot: white bar, magenta center logo)
+   HEADER (white bar: burger left, logo center, user right)
    ========================================================= */
 .hdr{
   position:sticky;top:0;z-index:70;
@@ -126,8 +135,8 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   display:flex;align-items:center;justify-content:space-between;
   padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:10px;
 }
-.drawer-head img{height:26px}
-.drawer-close{padding:6px;border-radius:8px;color:var(--muted)}
+.drawer-head img{height:26px;width:auto}
+.drawer-close{padding:6px;border-radius:8px;color:var(--muted);font-size:18px}
 .drawer a,.drawer button.drawer-link{
   display:flex;align-items:center;justify-content:space-between;
   padding:12px 10px;border-radius:10px;font-size:14.5px;font-weight:700;
@@ -137,7 +146,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .drawer .divider{height:1px;background:var(--line);margin:8px 0}
 
 /* =========================================================
-   PROMO HERO BANNER (matches screenshot)
+   PROMO HERO BANNER
    ========================================================= */
 .promo-banner{
   position:relative;overflow:hidden;color:#fff;
@@ -167,15 +176,9 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   border-radius:14px;padding:14px 16px;
   display:flex;flex-direction:column;gap:6px;
 }
-.promo-offer-line{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-}
-.promo-offer-line .pct{
-  font-size:26px;font-weight:900;color:var(--yellow);line-height:1;
-}
-.promo-offer-line .pct-sub{
-  font-size:12.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#fff;
-}
+.promo-offer-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.promo-offer-line .pct{font-size:26px;font-weight:900;color:var(--yellow);line-height:1}
+.promo-offer-line .pct-sub{font-size:12.5px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#fff}
 .promo-code-pill{
   display:inline-flex;align-items:center;gap:8px;
   background:var(--yellow);color:var(--ink);
@@ -188,14 +191,10 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .promo-note strong{color:var(--yellow)}
 
 /* =========================================================
-   3 MAIN ACTION BUTTONS (Book / Check-in / Manage)
+   3 MAIN ACTION BUTTONS
    ========================================================= */
-.action-trio{
-  background:#F5F5F7;padding:18px 0;
-}
-.trio-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
-}
+.action-trio{background:#F5F5F7;padding:18px 0}
+.trio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .trio-btn{
   display:flex;align-items:center;justify-content:center;
   min-height:66px;padding:14px 16px;border-radius:12px;
@@ -217,11 +216,9 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 
 /* =========================================================
-   BOOKING WIDGET (magenta card matching screenshot)
+   BOOKING WIDGET (magenta card)
    ========================================================= */
-.booking-shell{
-  padding:6px 0 28px;
-}
+.booking-shell{padding:6px 0 28px}
 .booker-panel{
   background:var(--rose);
   color:#fff;
@@ -231,11 +228,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 @media (max-width:520px){ .booker-panel{padding:16px 14px 18px;border-radius:14px} }
 
-/* Trip type tabs */
-.trip-tabs{
-  display:flex;justify-content:center;gap:6px;margin-bottom:18px;
-  flex-wrap:wrap;
-}
+.trip-tabs{display:flex;justify-content:center;gap:6px;margin-bottom:18px;flex-wrap:wrap}
 .trip-tab{
   padding:10px 18px;border-radius:10px;
   font-size:14.5px;font-weight:800;color:#fff;
@@ -246,7 +239,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   box-shadow:0 4px 10px rgba(0,0,0,.12);
 }
 
-/* From / Swap / To bar */
 .loc-row{
   display:grid;grid-template-columns:1fr auto 1fr;gap:0;
   background:#fff;border-radius:12px;
@@ -254,10 +246,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   margin-bottom:12px;
   box-shadow:0 4px 12px rgba(0,0,0,.12);
 }
-.loc-field{
-  display:flex;align-items:center;gap:10px;
-  padding:8px 10px;min-width:0;
-}
+.loc-field{display:flex;align-items:center;gap:10px;padding:8px 10px;min-width:0}
 .loc-field svg.loc-ico{width:18px;height:18px;color:var(--rose);flex:0 0 auto}
 .loc-field select{
   border:0;background:transparent;width:100%;font-size:15px;font-weight:700;
@@ -281,21 +270,11 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .swap-circle:hover{transform:rotate(180deg)}
 .swap-circle svg{width:18px;height:18px}
 
-/* Date + Pax + Search row */
-.date-pax-row{
-  display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px;
-  margin-bottom:12px;
-}
-.date-pax-row.round{
-  grid-template-columns:1fr 1fr 1fr 1.15fr;
-}
+.date-pax-row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px;margin-bottom:12px}
+.date-pax-row.round{grid-template-columns:1fr 1fr 1fr 1.15fr}
 @media (max-width:720px){
-  .date-pax-row,.date-pax-row.round{
-    grid-template-columns:1fr 1fr;
-  }
-  .date-pax-row .search-cell,.date-pax-row.round .search-cell{
-    grid-column:1/-1;
-  }
+  .date-pax-row,.date-pax-row.round{grid-template-columns:1fr 1fr}
+  .date-pax-row .search-cell,.date-pax-row.round .search-cell{grid-column:1/-1}
 }
 .pax-box{
   background:#fff;border-radius:12px;padding:8px 12px;
@@ -331,7 +310,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .btn-search:hover{filter:brightness(1.05);transform:translateY(-1px)}
 
-/* Promo code trigger + account hint under widget */
 .promo-row{
   display:flex;justify-content:center;gap:12px;align-items:center;
   margin-top:14px;flex-wrap:wrap;
@@ -368,7 +346,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .promo-applied-msg.show{display:block}
 .promo-applied-msg.error{color:#FFD0D0}
 
-/* Account / Loyalty inline mini bar under booking */
 .account-bar{
   margin-top:14px;padding:12px 16px;border-radius:12px;
   background:rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.2);
@@ -385,40 +362,30 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 /* =========================================================
    HERO IMAGE CARD (assets/image.png)
    ========================================================= */
-.promo-image-section{
-  padding:10px 0 30px;
-}
+.promo-image-section{padding:10px 0 30px}
 .promo-image-card{
   position:relative;overflow:hidden;
-  border-radius:18px;
-  background:#fff;
+  border-radius:18px;background:#fff;
   border:1px solid var(--line);
   box-shadow:var(--sh-sm);
   padding:10px;
 }
-.promo-image-card img{
-  width:100%;height:auto;border-radius:12px;display:block;
-}
+.promo-image-card img{width:100%;height:auto;border-radius:12px;display:block}
 .promo-image-caption{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 8px 4px;flex-wrap:wrap;
 }
-.promo-image-caption h3{
-  font-size:16px;font-weight:900;color:var(--rose);
-}
-.promo-image-caption p{
-  font-size:13px;color:var(--muted);
-}
+.promo-image-caption h3{font-size:16px;font-weight:900;color:var(--rose)}
+.promo-image-caption p{font-size:13px;color:var(--muted)}
 
 /* =========================================================
-   FARES / CLASSES PREVIEW SECTION
+   FARES / CLASSES
    ========================================================= */
 .sec{padding:44px 0}
 .sec-head{max-width:640px;margin-bottom:24px}
 .sec-head h2{font-size:clamp(22px,2.8vw,30px);font-weight:900}
 .sec-head p{color:var(--muted);margin-top:6px;font-size:14.5px}
 
-/* Dynamic Month Offer Card */
 .offer-banner-card{
   background:linear-gradient(135deg,#FFF8FC 0%,#FFF0F8 100%);
   border:1.5px solid #FFD6EB;border-radius:18px;
@@ -434,17 +401,12 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .ob-left h3{font-size:20px;font-weight:900;color:var(--ink)}
 .ob-left p{font-size:13.5px;color:var(--muted);margin-top:2px}
-.ob-price{
-  display:flex;align-items:baseline;gap:6px;
-}
+.ob-price{display:flex;align-items:baseline;gap:6px}
 .ob-price .cur{font-size:14px;font-weight:800;color:var(--muted)}
 .ob-price .amt{font-size:34px;font-weight:900;color:var(--rose);line-height:1}
 .ob-price .per{font-size:12px;color:var(--muted);font-weight:600}
 
-/* Economy vs Business cards */
-.class-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:20px;
-}
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media (max-width:760px){ .class-grid{grid-template-columns:1fr} }
 .class-card{
   position:relative;overflow:hidden;
@@ -468,7 +430,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .class-perks li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:var(--ink-2)}
 .class-perks li svg{width:16px;height:16px;color:var(--green);flex:0 0 auto;margin-top:2px}
 
-/* Loyalty teaser */
 .loyalty-card{
   background:linear-gradient(135deg,var(--ink) 0%,#2A1520 100%);
   color:#fff;border-radius:18px;padding:24px;
@@ -497,7 +458,9 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 @media (max-width:820px){ .ftr-top{grid-template-columns:1fr 1fr;gap:22px} }
 @media (max-width:420px){ .ftr-top{grid-template-columns:1fr} }
 
-/* Auth Modal (Login / Signup / Forgot) */
+/* =========================================================
+   AUTH MODAL
+   ========================================================= */
 .modal-back{
   position:fixed;inset:0;z-index:120;
   background:rgba(26,26,26,.58);
@@ -516,10 +479,10 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   width:32px;height:32px;border-radius:50%;
   background:var(--line-2);color:var(--ink);
   display:inline-flex;align-items:center;justify-content:center;
-  font-weight:800;
+  font-weight:800;font-size:16px;
 }
 .modal-card h2{font-size:19px;font-weight:900;margin-bottom:4px}
-.modal-card .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.modal-card .sub{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
 .auth-tabs{
   display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;
   background:var(--line-2);border-radius:10px;padding:3px;margin-bottom:16px;
@@ -537,6 +500,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .field input{
   padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;
   font-size:14.5px;width:100%;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
 }
 .field input:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12)}
 .auth-status{
@@ -550,6 +514,35 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   display:block;text-align:right;font-size:12.5px;font-weight:700;
   color:var(--rose);margin-top:-4px;margin-bottom:10px;cursor:pointer;
 }
+
+/* Account view (signed-in) */
+.account-card{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;border-radius:12px;
+  background:#FAFAFC;border:1px solid var(--line);
+  margin-bottom:14px;
+}
+.account-card .ac-avatar{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--rose);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:18px;flex:0 0 auto;
+}
+.account-card .ac-body{flex:1;min-width:0}
+.account-card .ac-name{font-size:15px;font-weight:900;color:var(--ink)}
+.account-card .ac-email{font-size:12.5px;color:var(--muted);word-break:break-all;margin-top:2px}
+
+.account-points{
+  padding:14px;border-radius:12px;
+  background:linear-gradient(135deg,#FFF8DB 0%,#FFE88A 100%);
+  border:1px solid var(--yellow);
+  display:flex;align-items:baseline;gap:8px;
+  margin-bottom:14px;
+}
+.account-points .ap-num{font-size:26px;font-weight:900;color:var(--warn);line-height:1}
+.account-points .ap-lbl{font-size:12.5px;font-weight:800;color:var(--warn);text-transform:uppercase;letter-spacing:.3px}
+
+.account-actions{display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 
@@ -570,14 +563,14 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   <a href="offers.html">Monthly Offers</a>
   <div class="divider"></div>
   <button type="button" class="drawer-link" id="drawerAuthBtn">Sign in / Create account</button>
-  <a href="manage.html#loyalty" id="drawerLoyaltyLink">Loyalty points</a>
+  <a href="manage.html#loyalty">Loyalty points</a>
   <a href="about.html">About &amp; FAQ</a>
   <div class="divider"></div>
   <a href="admin.html">Admin portal</a>
 </aside>
 
 <!-- =========================================================
-     HEADER (white bar: burger left, logo center, user icon right)
+     HEADER
      ========================================================= -->
 <header class="hdr">
   <div class="wrap hdr-in">
@@ -591,7 +584,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
     <div class="hdr-center">
       <a href="index.html" aria-label="Jambojet home">
-        <img src="assets/logo.svg" alt="Jambojet">
+        <img src="assets/logo.png" alt="Jambojet">
       </a>
     </div>
 
@@ -613,7 +606,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 <main>
 
   <!-- =========================================================
-       PROMO HERO BANNER (dynamic from Firestore promo doc)
+       PROMO HERO BANNER
        ========================================================= -->
   <section class="promo-banner">
     <div class="wrap promo-banner-in">
@@ -643,7 +636,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </section>
 
   <!-- =========================================================
-       3 MAIN MENU BUTTONS (Book Flight / Online Check-in / Manage Booking)
+       3 MAIN MENU BUTTONS
        ========================================================= -->
   <section class="action-trio" id="trioSection">
     <div class="wrap">
@@ -656,7 +649,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </section>
 
   <!-- =========================================================
-       BOOKING WIDGET (magenta card)
+       BOOKING WIDGET
        ========================================================= -->
   <section class="booking-shell" id="book">
     <div class="wrap">
@@ -764,7 +757,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </section>
 
   <!-- =========================================================
-       IMAGE CARD (assets/image.png — before/just under booking per spec)
+       IMAGE CARD (assets/image.png)
        ========================================================= -->
   <section class="promo-image-section">
     <div class="wrap">
@@ -798,8 +791,8 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <div>
             <h3 id="offerHeadline">Starting fares from KSH 999</h3>
             <p id="offerSub">
-              Book at least <strong id="offerAdvanceDays">2</strong> day(s) in advance.
-              Promo code <strong id="offerPromoCode">JM999</strong> applies at checkout.
+              Book at least <strong>2</strong> day(s) in advance.
+              Promo code <strong>JM999</strong> applies at checkout.
               Not valid on Mombasa route.
             </p>
           </div>
@@ -815,7 +808,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       <div class="class-grid">
         <div class="class-card economy">
           <div class="class-card-top">
-            <span class="class-name">Economy Class</span>
+            <span class="class-name">Basic</span>
             <span class="class-badge">Best value</span>
           </div>
           <div class="class-price">
@@ -837,16 +830,16 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
               Earn 1× loyalty points
             </li>
           </ul>
-          <button type="button" class="btn btn-rose btn-block" data-preset="economy">Book Economy</button>
+          <button type="button" class="btn btn-rose btn-block" data-preset="economy">Book Basic</button>
         </div>
 
         <div class="class-card business">
           <div class="class-card-top">
-            <span class="class-name">Business Class</span>
+            <span class="class-name">Smart</span>
             <span class="class-badge">Extra comfort</span>
           </div>
           <div class="class-price">
-            <span class="cur">KSH</span><span id="bizPrice">7,500</span>
+            <span class="cur">KSH</span><span id="bizPrice">1,350</span>
             <span class="per">one-way · taxes included</span>
           </div>
           <p class="class-desc">More space, priority service and flexibility — made for productive travel.</p>
@@ -857,18 +850,18 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-              Extra legroom &amp; priority boarding
+              Free standard seat pick
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-              Complimentary refreshments
+              Priority boarding &amp; flexible changes
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-              Earn 3× loyalty points
+              Earn 2× loyalty points
             </li>
           </ul>
-          <button type="button" class="btn btn-dark btn-block" data-preset="business">Book Business</button>
+          <button type="button" class="btn btn-dark btn-block" data-preset="business">Book Smart</button>
         </div>
       </div>
     </div>
@@ -905,7 +898,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   <div class="wrap">
     <div class="ftr-top">
       <div class="ftr-brand">
-        <img class="ftr-logo" src="assets/logo.svg" alt="Jambojet">
+        <img class="ftr-logo" src="assets/logo.png" alt="Jambojet">
         <p>Low-fare flights across Kenya &amp; East Africa. Demonstration project — not affiliated with Jambojet Ltd.</p>
       </div>
       <div>
@@ -941,69 +934,94 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 </footer>
 
 <!-- =========================================================
-     AUTH MODAL (Sign in / Create account / Forgot password)
+     AUTH MODAL
      ========================================================= -->
 <div class="modal-back" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="modal-card">
     <button type="button" class="modal-close" id="authClose" aria-label="Close">✕</button>
-    <h2 id="authTitle">Welcome</h2>
-    <p class="sub">Sign in to earn loyalty points and save bookings. Optional — you can also book anonymously.</p>
 
-    <div class="auth-tabs" role="tablist">
-      <button type="button" class="auth-tab active" id="authTabSignin" data-auth="signin">Sign in</button>
-      <button type="button" class="auth-tab" id="authTabSignup" data-auth="signup">Sign up</button>
-      <button type="button" class="auth-tab" id="authTabForgot" data-auth="forgot">Forgot</button>
+    <!-- Forms head (shown when not signed in) -->
+    <div id="authFormsHead">
+      <h2 id="authTitle">Welcome</h2>
+      <p class="sub">Sign in to earn loyalty points and save bookings. Optional — you can also book anonymously.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="authTabSignin" data-auth="signin">Sign in</button>
+        <button type="button" class="auth-tab" id="authTabSignup" data-auth="signup">Sign up</button>
+        <button type="button" class="auth-tab" id="authTabForgot" data-auth="forgot">Forgot</button>
+      </div>
+
+      <div class="auth-status" id="authStatus"></div>
+
+      <form id="formSignin" novalidate>
+        <div class="field">
+          <label for="siEmail">Email</label>
+          <input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="siPw">Password</label>
+          <input id="siPw" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        <span class="auth-forgot-link" id="siForgotLink">Forgot password?</span>
+        <button type="submit" class="btn btn-rose btn-block btn-lg" id="siBtn">Sign in</button>
+      </form>
+
+      <form id="formSignup" style="display:none" novalidate>
+        <div class="field">
+          <label for="suName">Full name</label>
+          <input id="suName" type="text" autocomplete="name" placeholder="John Doe" required>
+        </div>
+        <div class="field">
+          <label for="suEmail">Email</label>
+          <input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="suPw">Password</label>
+          <input id="suPw" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+        </div>
+        <button type="submit" class="btn btn-rose btn-block btn-lg" id="suBtn">Create account</button>
+      </form>
+
+      <form id="formForgot" style="display:none" novalidate>
+        <div class="field">
+          <label for="fpEmail">Email</label>
+          <input id="fpEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <button type="submit" class="btn btn-rose btn-block btn-lg" id="fpBtn">Send reset link</button>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
+          Firebase will email you a password reset link if an account exists for that address.
+        </p>
+      </form>
+
+      <div style="margin-top:14px;text-align:center">
+        <button type="button" id="authContinueAnon" style="font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline">
+          Continue without signing in
+        </button>
+      </div>
     </div>
 
-    <div class="auth-status" id="authStatus"></div>
+    <!-- Account view (shown when signed in) -->
+    <div id="authAccountView" style="display:none">
+      <h2>Your account</h2>
+      <p class="sub">You are signed in. Manage your account below.</p>
 
-    <!-- Sign in -->
-    <form id="formSignin" novalidate>
-      <div class="field">
-        <label for="siEmail">Email</label>
-        <input id="siEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <div class="account-card">
+        <span class="ac-avatar" id="accountAvatar">J</span>
+        <div class="ac-body">
+          <div class="ac-name" id="accountName">—</div>
+          <div class="ac-email" id="accountEmail">—</div>
+        </div>
       </div>
-      <div class="field">
-        <label for="siPw">Password</label>
-        <input id="siPw" type="password" autocomplete="current-password" placeholder="••••••••" required>
-      </div>
-      <span class="auth-forgot-link" id="siForgotLink">Forgot password?</span>
-      <button type="submit" class="btn btn-rose btn-block btn-lg" id="siBtn">Sign in</button>
-    </form>
 
-    <!-- Sign up -->
-    <form id="formSignup" style="display:none" novalidate>
-      <div class="field">
-        <label for="suName">Full name</label>
-        <input id="suName" type="text" autocomplete="name" placeholder="John Doe" required>
+      <div class="account-points">
+        <span class="ap-num" id="accountPoints">0</span>
+        <span class="ap-lbl">loyalty points</span>
       </div>
-      <div class="field">
-        <label for="suEmail">Email</label>
-        <input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-      </div>
-      <div class="field">
-        <label for="suPw">Password</label>
-        <input id="suPw" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
-      </div>
-      <button type="submit" class="btn btn-rose btn-block btn-lg" id="suBtn">Create account</button>
-    </form>
 
-    <!-- Forgot -->
-    <form id="formForgot" style="display:none" novalidate>
-      <div class="field">
-        <label for="fpEmail">Email</label>
-        <input id="fpEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <div class="account-actions">
+        <a href="manage.html#loyalty" class="btn btn-ghost btn-block">View my bookings</a>
+        <button type="button" class="btn btn-rose btn-block" id="accountSignOutBtn">Sign out</button>
       </div>
-      <button type="submit" class="btn btn-rose btn-block btn-lg" id="fpBtn">Send reset link</button>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
-        Firebase will email you a password reset link if an account exists for that address.
-      </p>
-    </form>
-
-    <div style="margin-top:14px;text-align:center">
-      <button type="button" id="authContinueAnon" style="font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:underline">
-        Continue without signing in
-      </button>
     </div>
   </div>
 </div>
@@ -1029,10 +1047,9 @@ window.JM = {
   }
 };
 
-/* Dynamic defaults (used until Firestore returns real data) */
 window.DEFAULTS = {
   economyPrice: 999,
-  businessPrice: 7500,
+  businessPrice: 1350,
   advanceDays: 2,
   paybill: "9188111",
   account: "300419",
@@ -1059,11 +1076,18 @@ $("yr").textContent = new Date().getFullYear();
 (function () {
   "use strict";
 
-  /* ---------- Config state (mutated by Firestore module) ---------- */
+  /* ---------- Config state ---------- */
   var CONFIG = Object.assign({}, window.DEFAULTS);
   window.__indexGetConfig = function () { return CONFIG; };
-  window.__indexSetConfig = function (cfg) { CONFIG = cfg; paintConfig(); };
+  window.__indexSetConfig = function (cfg) { CONFIG = cfg; safePaintConfig(); };
   window.__indexCurrentUser = null;
+  window.__indexProfile = null;
+
+  /* ---------- Safe paintConfig wrapper ---------- */
+  function safePaintConfig() {
+    try { paintConfig(); }
+    catch (e) { console.error("[index] paintConfig error:", e); }
+  }
 
   /* ---------- 1. Drawer ---------- */
   var drawer = $("drawer");
@@ -1080,7 +1104,7 @@ $("yr").textContent = new Date().getFullYear();
   $("drawerClose").addEventListener("click", closeDrawer);
   drawerBack.addEventListener("click", closeDrawer);
 
-  /* ---------- 2. Date min = today + 1 (advanceDays from config, min 1) ---------- */
+  /* ---------- 2. Date min = today + advanceDays (minimum 1) ---------- */
   function setMinDates() {
     var adv = Math.max(1, Number(CONFIG.advanceDays) || 2);
     var d = new Date();
@@ -1088,49 +1112,63 @@ $("yr").textContent = new Date().getFullYear();
     var minIso = d.toISOString().slice(0, 10);
 
     var dep = $("depDate");
-    dep.min = minIso;
-    if (!dep.value || dep.value < minIso) dep.value = minIso;
-
+    if (dep) {
+      dep.min = minIso;
+      if (!dep.value || dep.value < minIso) dep.value = minIso;
+    }
     var ret = $("retDate");
-    ret.min = minIso;
-    if (!ret.value || ret.value < minIso) ret.value = minIso;
+    if (ret) {
+      ret.min = minIso;
+      if (!ret.value || ret.value < minIso) ret.value = minIso;
+    }
   }
 
   /* ---------- 3. Paint config-driven text ---------- */
   function paintConfig() {
     var eco = Number(CONFIG.economyPrice) || 999;
-    var biz = Number(CONFIG.businessPrice) || 7500;
+    var biz = Number(CONFIG.businessPrice) || 1350;
     var adv = Math.max(1, Number(CONFIG.advanceDays) || 2);
     var promo = CONFIG.promoCode || "JM999";
     var month = monthName();
 
     /* Hero */
-    $("heroMonthTag").textContent = month + " offer";
-    $("heroHeadline").textContent = CONFIG.offerHeadline || ("Fly Kenya from KSH " + eco);
-    $("heroSubline").textContent = CONFIG.offerSubline || "Daily direct flights across Kenya & East Africa";
-    $("heroDiscountText").textContent = "KSH " + eco.toLocaleString();
-    $("heroPromoCode").textContent = promo;
-    $("heroPromoCode2").textContent = promo;
+    var heroMonthTag = $("heroMonthTag");
+    if (heroMonthTag) heroMonthTag.textContent = month + " offer";
+    var heroHeadline = $("heroHeadline");
+    if (heroHeadline) heroHeadline.textContent = CONFIG.offerHeadline || ("Fly Kenya from KSH " + eco);
+    var heroSubline = $("heroSubline");
+    if (heroSubline) heroSubline.textContent = CONFIG.offerSubline || "Daily direct flights across Kenya & East Africa";
+    var heroDiscountText = $("heroDiscountText");
+    if (heroDiscountText) heroDiscountText.textContent = "KSH " + eco.toLocaleString();
+    var heroPromoCode = $("heroPromoCode");
+    if (heroPromoCode) heroPromoCode.textContent = promo;
+    var heroPromoCode2 = $("heroPromoCode2");
+    if (heroPromoCode2) heroPromoCode2.textContent = promo;
 
     /* Offer card */
-    $("offerMonthBadge").textContent = month + " offer";
-    $("offerHeadline").textContent = "Starting fares from KSH " + eco.toLocaleString();
-    $("offerSub").innerHTML =
-      "Book at least <strong>" + adv + "</strong> day" + (adv === 1 ? "" : "s") +
-      " in advance. Promo code <strong>" + promo +
-      "</strong> applies at checkout. Not valid on Mombasa route.";
-    $("offerAdvanceDays").textContent = adv;
-    $("offerPromoCode").textContent = promo;
-    $("offerStartingPrice").textContent = eco.toLocaleString();
+    var offerMonthBadge = $("offerMonthBadge");
+    if (offerMonthBadge) offerMonthBadge.textContent = month + " offer";
+    var offerHeadline = $("offerHeadline");
+    if (offerHeadline) offerHeadline.textContent = "Starting fares from KSH " + eco.toLocaleString();
+    var offerSub = $("offerSub");
+    if (offerSub) {
+      offerSub.innerHTML =
+        "Book at least <strong>" + adv + "</strong> day" + (adv === 1 ? "" : "s") +
+        " in advance. Promo code <strong>" + promo +
+        "</strong> applies at checkout. Not valid on Mombasa route.";
+    }
+    var offerStartingPrice = $("offerStartingPrice");
+    if (offerStartingPrice) offerStartingPrice.textContent = eco.toLocaleString();
 
-    /* Classes */
-    $("ecoPrice").textContent = eco.toLocaleString();
-    $("bizPrice").textContent = biz.toLocaleString();
+    /* Class cards */
+    var ecoPrice = $("ecoPrice");
+    if (ecoPrice) ecoPrice.textContent = eco.toLocaleString();
+    var bizPrice = $("bizPrice");
+    if (bizPrice) bizPrice.textContent = biz.toLocaleString();
 
     /* Dates */
     setMinDates();
   }
-  paintConfig();
 
   /* ---------- 4. Copy promo code on click ---------- */
   function copyText(text, el) {
@@ -1173,7 +1211,9 @@ $("yr").textContent = new Date().getFullYear();
     $("retDateBox").style.display = "";
     $("datePaxRow").classList.add("round");
     /* Ensure return date >= departure */
-    if ($("retDate").value < $("depDate").value) $("retDate").value = $("depDate").value;
+    var depVal = $("depDate").value;
+    var retVal = $("retDate").value;
+    if (!retVal || retVal < depVal) $("retDate").value = depVal;
   });
 
   /* ---------- 7. Promo input toggle ---------- */
@@ -1210,7 +1250,7 @@ $("yr").textContent = new Date().getFullYear();
       msg.classList.add("show");
       return;
     }
-    msg.textContent = "Code " + expected + " applied — " + (CONFIG.promoDiscountPct || 15) + "% off Economy fares.";
+    msg.textContent = "Code " + expected + " applied — " + (CONFIG.promoDiscountPct || 15) + "% off Basic fares.";
     msg.classList.add("show");
   });
 
@@ -1233,7 +1273,6 @@ $("yr").textContent = new Date().getFullYear();
       return;
     }
 
-    /* Min date guard */
     var minIso = $("depDate").min;
     if (minIso && dep < minIso) {
       alert("Please choose a date at least " + (CONFIG.advanceDays || 2) + " day(s) from today.");
@@ -1265,7 +1304,7 @@ $("yr").textContent = new Date().getFullYear();
     location.href = "flights.html";
   });
 
-  /* ---------- 9. Class preset buttons (Economy / Business) ---------- */
+  /* ---------- 9. Class preset buttons ---------- */
   document.querySelectorAll("[data-preset]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var cls = btn.getAttribute("data-preset");
@@ -1277,12 +1316,22 @@ $("yr").textContent = new Date().getFullYear();
   /* ---------- 10. Auth modal ---------- */
   var authModal = $("authModal");
   var authStatus = $("authStatus");
+  var authFormsHead = $("authFormsHead");
+  var authAccountView = $("authAccountView");
   var authMode = "signin";
 
   function openAuth(mode) {
     authMode = mode || "signin";
-    setAuthMode(authMode);
     clearAuthStatus();
+    if (authMode === "account") {
+      authFormsHead.style.display = "none";
+      authAccountView.style.display = "";
+      paintAccountView();
+    } else {
+      authFormsHead.style.display = "";
+      authAccountView.style.display = "none";
+      setAuthMode(authMode);
+    }
     authModal.classList.add("show");
   }
   function closeAuth() { authModal.classList.remove("show"); }
@@ -1305,6 +1354,33 @@ $("yr").textContent = new Date().getFullYear();
     authStatus.textContent = msg;
   }
 
+  function setAuthButtonLoading(which, isLoading, labelLoading) {
+    var btn = null;
+    if (which === "signin") btn = $("siBtn");
+    else if (which === "signup") btn = $("suBtn");
+    else if (which === "forgot") btn = $("fpBtn");
+    if (!btn) return;
+    if (isLoading) {
+      btn.dataset.orig = btn.textContent;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> ' + (labelLoading || "Please wait…");
+    } else {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.orig || "Continue";
+    }
+  }
+  window.__indexAuthSetLoading = setAuthButtonLoading;
+
+  function paintAccountView() {
+    if (!window.__indexCurrentUser) return;
+    var u = window.__indexCurrentUser;
+    var p = window.__indexProfile || {};
+    $("accountAvatar").textContent = (u.email || "U").charAt(0).toUpperCase();
+    $("accountName").textContent = p.name || u.displayName || (u.email || "").split("@")[0];
+    $("accountEmail").textContent = u.email || "—";
+    $("accountPoints").textContent = Number(p.loyaltyPoints || 0).toLocaleString();
+  }
+
   $("authTabSignin").addEventListener("click", function () { setAuthMode("signin"); clearAuthStatus(); });
   $("authTabSignup").addEventListener("click", function () { setAuthMode("signup"); clearAuthStatus(); });
   $("authTabForgot").addEventListener("click", function () { setAuthMode("forgot"); clearAuthStatus(); });
@@ -1315,96 +1391,128 @@ $("yr").textContent = new Date().getFullYear();
     if (e.target === authModal) closeAuth();
   });
 
+  $("accountSignOutBtn").addEventListener("click", function () {
+    if (window.__indexSignOut) window.__indexSignOut();
+    closeAuth();
+  });
+
+  /* Open auth from header icon / account bar / drawer */
   $("userAvatarBtn").addEventListener("click", function () {
-    if (window.__indexCurrentUser) {
-      /* Open a small account prompt / menu */
-      var go = confirm("Signed in as " + window.__indexCurrentUser.email + ".\n\nClick OK to sign out, Cancel to stay signed in.");
-      if (go && window.__indexSignOut) window.__indexSignOut();
-    } else {
-      openAuth("signin");
-    }
+    openAuth(window.__indexCurrentUser ? "account" : "signin");
+  });
+  $("userChip").addEventListener("click", function () {
+    openAuth("account");
   });
   $("accountBarBtn").addEventListener("click", function () {
-    if (window.__indexCurrentUser) {
-      var go = confirm("Signed in as " + window.__indexCurrentUser.email + ".\n\nClick OK to sign out, Cancel to stay signed in.");
-      if (go && window.__indexSignOut) window.__indexSignOut();
-    } else {
-      openAuth("signin");
-    }
+    openAuth(window.__indexCurrentUser ? "account" : "signin");
   });
   $("loyaltySignupBtn").addEventListener("click", function () { openAuth("signup"); });
   $("loyaltyLoginBtn").addEventListener("click", function () { openAuth("signin"); });
   $("drawerAuthBtn").addEventListener("click", function () {
     closeDrawer();
-    if (window.__indexCurrentUser) {
-      var go = confirm("Signed in as " + window.__indexCurrentUser.email + ".\n\nClick OK to sign out, Cancel to stay signed in.");
-      if (go && window.__indexSignOut) window.__indexSignOut();
-    } else {
-      openAuth("signin");
-    }
+    openAuth(window.__indexCurrentUser ? "account" : "signin");
   });
 
-  /* Form submit hooks — the module wires these to Firebase Auth */
+  /* ---------- 11. Auth form submits ---------- */
   $("formSignin").addEventListener("submit", function (e) {
     e.preventDefault();
     clearAuthStatus();
     var email = $("siEmail").value.trim();
     var pw = $("siPw").value;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !pw) {
-      setAuthStatus("error", "Enter a valid email and password.");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthStatus("error", "Enter a valid email address.");
       return;
     }
-    if (window.__indexAuthSignIn) window.__indexAuthSignIn(email, pw);
+    if (!pw) {
+      setAuthStatus("error", "Enter your password.");
+      return;
+    }
+    if (typeof window.__indexAuthSignIn !== "function") {
+      setAuthStatus("error", "Authentication service is still loading. Please wait a second and try again.");
+      return;
+    }
+    setAuthButtonLoading("signin", true, "Signing in…");
+    window.__indexAuthSignIn(email, pw);
   });
+
   $("formSignup").addEventListener("submit", function (e) {
     e.preventDefault();
     clearAuthStatus();
     var name = $("suName").value.trim();
     var email = $("suEmail").value.trim();
     var pw = $("suPw").value;
-    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || pw.length < 6) {
-      setAuthStatus("error", "Fill all fields. Password must be at least 6 characters.");
+
+    if (!name || name.length < 2) {
+      setAuthStatus("error", "Enter your full name.");
       return;
     }
-    if (window.__indexAuthSignUp) window.__indexAuthSignUp(name, email, pw);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAuthStatus("error", "Enter a valid email address.");
+      return;
+    }
+    if (pw.length < 6) {
+      setAuthStatus("error", "Password must be at least 6 characters.");
+      return;
+    }
+    if (typeof window.__indexAuthSignUp !== "function") {
+      setAuthStatus("error", "Authentication service is still loading. Please wait a second and try again.");
+      return;
+    }
+    setAuthButtonLoading("signup", true, "Creating account…");
+    window.__indexAuthSignUp(name, email, pw);
   });
+
   $("formForgot").addEventListener("submit", function (e) {
     e.preventDefault();
     clearAuthStatus();
     var email = $("fpEmail").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setAuthStatus("error", "Enter a valid email.");
+      setAuthStatus("error", "Enter a valid email address.");
       return;
     }
-    if (window.__indexAuthForgot) window.__indexAuthForgot(email);
+    if (typeof window.__indexAuthForgot !== "function") {
+      setAuthStatus("error", "Authentication service is still loading. Please wait a second and try again.");
+      return;
+    }
+    setAuthButtonLoading("forgot", true, "Sending…");
+    window.__indexAuthForgot(email);
   });
 
-  /* Helpers for module to update UI */
+  /* ---------- 12. Auth UI callbacks (called by Firebase module) ---------- */
   window.__indexAuthUI = {
     signInSuccess: function (user, profile) {
-      window.__indexCurrentUser = user;
-      closeAuth();
       paintUser(user, profile);
+      closeAuth();
+      setAuthButtonLoading("signin", false);
+      setAuthButtonLoading("signup", false);
     },
     signUpSuccess: function (user, profile) {
-      window.__indexCurrentUser = user;
-      closeAuth();
       paintUser(user, profile);
+      closeAuth();
+      setAuthButtonLoading("signup", false);
     },
     signOutSuccess: function () {
-      window.__indexCurrentUser = null;
       paintUser(null, null);
+      setAuthButtonLoading("signin", false);
+      setAuthButtonLoading("signup", false);
     },
     error: function (msg) {
       setAuthStatus("error", msg);
+      setAuthButtonLoading("signin", false);
+      setAuthButtonLoading("signup", false);
+      setAuthButtonLoading("forgot", false);
     },
     forgotSent: function (msg) {
       setAuthStatus("ok", msg);
+      setAuthButtonLoading("forgot", false);
     }
   };
 
   function paintUser(user, profile) {
     if (user) {
+      window.__indexCurrentUser = user;
+      window.__indexProfile = profile || {};
       var name = (profile && profile.name) || user.displayName || (user.email ? user.email.split("@")[0] : "User");
       $("userChipName").textContent = name.split(" ")[0] || "User";
       $("userChipPts").textContent = (profile && profile.loyaltyPoints) || 0;
@@ -1414,8 +1522,10 @@ $("yr").textContent = new Date().getFullYear();
         "<span>Welcome back, <strong>" + name + "</strong> — you have <strong>" +
         ((profile && profile.loyaltyPoints) || 0) + " pts</strong>.</span>";
       $("accountBarBtn").textContent = "Account";
-      $("drawerAuthBtn").textContent = "Account / Sign out";
+      $("drawerAuthBtn").textContent = "Account";
     } else {
+      window.__indexCurrentUser = null;
+      window.__indexProfile = null;
       $("userChip").style.display = "none";
       $("userAvatarDot").style.display = "none";
       $("accountBarText").innerHTML =
@@ -1426,19 +1536,27 @@ $("yr").textContent = new Date().getFullYear();
   }
   paintUser(null, null);
 
-  /* ---------- 11. Drawer links close on click ---------- */
+  /* ---------- 13. Drawer links close on click ---------- */
   drawer.querySelectorAll("a").forEach(function (a) {
     a.addEventListener("click", closeDrawer);
   });
+
+  /* ---------- 14. Initial paint — wrapped so a bug can't kill the page ---------- */
+  safePaintConfig();
+
+  /* ---------- 15. Auth state load from sessionStorage (fast paint on load) ---------- */
+  try {
+    var cached = JSON.parse(sessionStorage.getItem("jm_user") || "null");
+    if (cached && cached.uid) {
+      paintUser({ uid: cached.uid, email: cached.email, displayName: cached.name }, cached);
+    }
+  } catch (e) {}
 
 })();
 </script>
 
 <!-- =========================================================
      FIREBASE — modular SDK v11.6.1
-     - Reads promo + payment config live
-     - Handles auth (sign in / sign up / forgot / sign out)
-     - Syncs loyalty points to users/{uid}/profile/userData
      ========================================================= -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1487,143 +1605,175 @@ try {
 
 /* ---------- Live promo config ---------- */
 try {
-  onSnapshot(
-    doc(db, "artifacts", APP_ID, "config", "promo"),
-    (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data() || {};
-      const cfg = window.__indexGetConfig ? window.__indexGetConfig() : Object.assign({}, window.DEFAULTS);
+  if (db) {
+    onSnapshot(
+      doc(db, "artifacts", APP_ID, "config", "promo"),
+      (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        const cfg = window.__indexGetConfig ? window.__indexGetConfig() : Object.assign({}, window.DEFAULTS);
 
-      const eco = pick(d, [
-        "economyPrice", "economy_price", "price_economy",
-        "startingOffer", "startingPrice", "offerPrice",
-        "fares.economy", "prices.economy"
-      ], null);
-      if (eco !== null) cfg.economyPrice = Number(eco);
+        const eco = pick(d, [
+          "economyPrice", "economy_price", "price_economy",
+          "startingOffer", "startingPrice", "offerPrice",
+          "fares.economy", "prices.economy"
+        ], null);
+        if (eco !== null) cfg.economyPrice = Number(eco);
 
-      const biz = pick(d, [
-        "businessPrice", "business_price", "price_business",
-        "fares.business", "prices.business"
-      ], null);
-      if (biz !== null) cfg.businessPrice = Number(biz);
+        const biz = pick(d, [
+          "businessPrice", "business_price", "price_business",
+          "fares.business", "prices.business"
+        ], null);
+        if (biz !== null) cfg.businessPrice = Number(biz);
 
-      const adv = pick(d, [
-        "advanceDays", "advance_days", "minAdvanceDays", "min_advance_days"
-      ], null);
-      if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
+        const adv = pick(d, [
+          "advanceDays", "advance_days", "minAdvanceDays", "min_advance_days"
+        ], null);
+        if (adv !== null) cfg.advanceDays = Math.max(1, Number(adv));
 
-      const promo = pick(d, ["promoCode", "promo_code", "offer.promoCode"], null);
-      if (promo !== null) cfg.promoCode = String(promo);
+        const promo = pick(d, ["promoCode", "promo_code", "offer.promoCode"], null);
+        if (promo !== null) cfg.promoCode = String(promo);
 
-      const pct = pick(d, ["promoDiscountPct", "promo_discount_pct", "offer.discountPct"], null);
-      if (pct !== null) cfg.promoDiscountPct = Number(pct);
+        const pct = pick(d, ["promoDiscountPct", "promo_discount_pct", "offer.discountPct"], null);
+        if (pct !== null) cfg.promoDiscountPct = Number(pct);
 
-      const excl = pick(d, ["promoExcludeRoute", "promo_exclude_route", "offer.excludeRoute"], null);
-      if (excl !== null) cfg.promoExcludeRoute = String(excl);
+        const excl = pick(d, ["promoExcludeRoute", "promo_exclude_route", "offer.excludeRoute"], null);
+        if (excl !== null) cfg.promoExcludeRoute = String(excl);
 
-      const head = pick(d, ["offerHeadline", "offer_headline", "headline"], null);
-      if (head !== null) cfg.offerHeadline = String(head);
+        const head = pick(d, ["offerHeadline", "offer_headline", "headline"], null);
+        if (head !== null) cfg.offerHeadline = String(head);
 
-      const sub = pick(d, ["offerSubline", "offer_subline", "subline"], null);
-      if (sub !== null) cfg.offerSubline = String(sub);
+        const sub = pick(d, ["offerSubline", "offer_subline", "subline"], null);
+        if (sub !== null) cfg.offerSubline = String(sub);
 
-      if (window.__indexSetConfig) window.__indexSetConfig(cfg);
-    },
-    (err) => console.warn("Promo listener:", err)
-  );
+        if (window.__indexSetConfig) window.__indexSetConfig(cfg);
+      },
+      (err) => console.warn("Promo listener:", err)
+    );
+  }
 } catch (e) { /* ignore */ }
 
-/* ---------- Live payment config (for downstream) ---------- */
+/* ---------- Live payment config ---------- */
 try {
-  onSnapshot(
-    doc(db, "artifacts", APP_ID, "config", "payment"),
-    (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data() || {};
-      const cfg = window.__indexGetConfig ? window.__indexGetConfig() : Object.assign({}, window.DEFAULTS);
-      const pb = pick(d, ["paybill", "paybillNumber", "businessNo", "till", "shortcode"], null);
-      if (pb !== null) cfg.paybill = String(pb);
-      const ac = pick(d, ["account", "accountNumber", "accountNo"], null);
-      if (ac !== null) cfg.account = String(ac);
-      const pn = pick(d, ["paybillName", "businessName", "name"], null);
-      if (pn !== null) cfg.paybillName = String(pn);
-      if (window.__indexSetConfig) window.__indexSetConfig(cfg);
-    },
-    (err) => console.warn("Payment listener:", err)
-  );
+  if (db) {
+    onSnapshot(
+      doc(db, "artifacts", APP_ID, "config", "payment"),
+      (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        const cfg = window.__indexGetConfig ? window.__indexGetConfig() : Object.assign({}, window.DEFAULTS);
+        const pb = pick(d, ["paybill", "paybillNumber", "businessNo", "till", "shortcode"], null);
+        if (pb !== null) cfg.paybill = String(pb);
+        const ac = pick(d, ["account", "accountNumber", "accountNo"], null);
+        if (ac !== null) cfg.account = String(ac);
+        const pn = pick(d, ["paybillName", "businessName", "name"], null);
+        if (pn !== null) cfg.paybillName = String(pn);
+        if (window.__indexSetConfig) window.__indexSetConfig(cfg);
+      },
+      (err) => console.warn("Payment listener:", err)
+    );
+  }
 } catch (e) { /* ignore */ }
 
 /* ---------- Auth state + profile sync ---------- */
 if (auth) {
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
+      try { sessionStorage.removeItem("jm_user"); } catch (e) {}
       window.__indexAuthUI.signOutSuccess();
       return;
     }
-    /* Load or create profile doc */
     let profile = { name: user.displayName || (user.email || "").split("@")[0], loyaltyPoints: 0 };
     try {
-      const ref = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        profile = Object.assign(profile, snap.data());
-      } else {
-        await setDoc(ref, {
-          name: profile.name,
-          email: user.email || "",
-          loyaltyPoints: 0,
-          createdAt: serverTimestamp()
-        }, { merge: true });
+      if (db) {
+        const ref = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          profile = Object.assign(profile, snap.data());
+        } else {
+          await setDoc(ref, {
+            name: profile.name,
+            email: user.email || "",
+            loyaltyPoints: 0,
+            createdAt: serverTimestamp()
+          }, { merge: true });
+        }
       }
     } catch (err) {
       console.warn("Profile sync error:", err);
     }
+    try {
+      sessionStorage.setItem("jm_user", JSON.stringify({
+        uid: user.uid,
+        email: user.email,
+        name: profile.name,
+        loyaltyPoints: profile.loyaltyPoints || 0
+      }));
+    } catch (e) {}
     window.__indexAuthUI.signInSuccess(user, profile);
   });
 }
 
-/* ---------- Sign in / Sign up / Forgot / Sign out hooks ---------- */
+/* ---------- Auth action functions ---------- */
 window.__indexAuthSignIn = async function (email, pw) {
-  if (!auth) { window.__indexAuthUI.error("Firebase Auth not initialised."); return; }
+  if (!auth) {
+    window.__indexAuthUI.error("Firebase Auth not initialised. Check that you're online and reload the page.");
+    return;
+  }
   try {
     await signInWithEmailAndPassword(auth, email, pw);
+    /* onAuthStateChanged handles UI */
   } catch (err) {
     let msg = "Sign-in failed.";
-    if (err.code === "auth/user-not-found") msg = "No account found for that email.";
+    if (err.code === "auth/user-not-found") msg = "No account found for that email. Try signing up first.";
     else if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") msg = "Incorrect password.";
-    else if (err.code === "auth/too-many-requests") msg = "Too many attempts. Try again shortly.";
+    else if (err.code === "auth/invalid-email") msg = "Invalid email address.";
+    else if (err.code === "auth/too-many-requests") msg = "Too many attempts. Try again in a few minutes.";
+    else if (err.code === "auth/network-request-failed") msg = "Network error. Check your connection and try again.";
+    else if (err.code === "auth/operation-not-allowed") msg = "Email/Password sign-in is not enabled for this project. Enable it in Firebase Console → Authentication → Sign-in method.";
     window.__indexAuthUI.error(msg);
   }
 };
 
 window.__indexAuthSignUp = async function (name, email, pw) {
-  if (!auth) { window.__indexAuthUI.error("Firebase Auth not initialised."); return; }
+  if (!auth) {
+    window.__indexAuthUI.error("Firebase Auth not initialised. Check that you're online and reload the page.");
+    return;
+  }
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, pw);
     try { await updateProfile(cred.user, { displayName: name }); } catch (e) {}
     try {
-      await setDoc(
-        doc(db, "artifacts", APP_ID, "users", cred.user.uid, "profile", "userData"),
-        {
-          name: name,
-          email: email,
-          loyaltyPoints: 0,
-          createdAt: serverTimestamp()
-        },
-        { merge: true }
-      );
-    } catch (e) {}
+      if (db) {
+        await setDoc(
+          doc(db, "artifacts", APP_ID, "users", cred.user.uid, "profile", "userData"),
+          {
+            name: name,
+            email: email,
+            loyaltyPoints: 0,
+            createdAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+      }
+    } catch (e) { console.warn("Profile write:", e); }
+    /* onAuthStateChanged handles UI */
   } catch (err) {
     let msg = "Sign-up failed.";
-    if (err.code === "auth/email-already-in-use") msg = "That email is already registered. Try signing in.";
+    if (err.code === "auth/email-already-in-use") msg = "That email is already registered. Try signing in instead.";
     else if (err.code === "auth/weak-password") msg = "Password is too weak (minimum 6 characters).";
     else if (err.code === "auth/invalid-email") msg = "Invalid email address.";
+    else if (err.code === "auth/network-request-failed") msg = "Network error. Check your connection and try again.";
+    else if (err.code === "auth/operation-not-allowed") msg = "Email/Password sign-up is not enabled for this project. Enable it in Firebase Console → Authentication → Sign-in method.";
     window.__indexAuthUI.error(msg);
   }
 };
 
 window.__indexAuthForgot = async function (email) {
-  if (!auth) { window.__indexAuthUI.error("Firebase Auth not initialised."); return; }
+  if (!auth) {
+    window.__indexAuthUI.error("Firebase Auth not initialised. Check that you're online and reload the page.");
+    return;
+  }
   try {
     await sendPasswordResetEmail(auth, email);
     window.__indexAuthUI.forgotSent("Reset link sent to " + email + ". Check your inbox.");
@@ -1631,15 +1781,16 @@ window.__indexAuthForgot = async function (email) {
     let msg = "Could not send reset email.";
     if (err.code === "auth/user-not-found") msg = "No account exists for that email.";
     else if (err.code === "auth/invalid-email") msg = "Invalid email address.";
+    else if (err.code === "auth/network-request-failed") msg = "Network error. Check your connection and try again.";
+    else if (err.code === "auth/operation-not-allowed") msg = "Email/Password sign-in is not enabled for this project.";
     window.__indexAuthUI.error(msg);
   }
 };
 
 window.__indexSignOut = async function () {
   if (!auth) return;
-  try { await signOut(auth); } catch (e) {}
+  try { await signOut(auth); } catch (e) { console.warn("Sign-out error:", e); }
 };
-
 </script>
 
 </body>
