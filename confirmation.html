@@ -6,12 +6,13 @@
 <title>Booking Confirmed | Jambojet</title>
 <meta name="description" content="Your Jambojet booking is confirmed. Download your itinerary.">
 <meta name="theme-color" content="#E20077">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 
 <style>
 /* =========================================================
-   Jambojet · confirmation.html
-   Booking confirmation — standalone (only logo + favicon as images)
+   Jambojet · confirmation.html — updated
+   Self-contained PDF + multi-CDN EmailJS resend
+   Standalone (only logo.png + favicon.png as images)
    ========================================================= */
 
 :root{
@@ -57,7 +58,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.25)}
 .btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
 .btn-yellow{background:var(--yellow);color:var(--ink)}
-.btn-yellow:hover:filter{brightness(1.03)}
+.btn-yellow:hover{filter:brightness(1.03)}
 .btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 .btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
 .btn-dark{background:var(--ink);color:#fff}
@@ -109,6 +110,9 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   font-size:11px;font-weight:800;
 }
 .stepper-item.done .stepper-num{background:var(--green);color:#fff}
+.stepper-item.active .stepper-num{background:var(--rose);color:#fff}
+.stepper-item.active{color:var(--rose)}
+.stepper-sep{width:16px;height:1px;background:var(--line)}
 
 /* Confirmation hero */
 .confirm-hero{
@@ -130,8 +134,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   pointer-events:none;
 }
 .confirm-hero-in{
-  position:relative;text-align:center;
-  max-width:720px;margin:0 auto;
+  position:relative;text-align:center;max-width:720px;margin:0 auto;
 }
 .confirm-badge{
   display:inline-flex;align-items:center;justify-content:center;
@@ -156,7 +159,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .confirm-hero p strong{color:#1B5E20}
 
-/* Ref + last name card (highlighted) */
+/* Ref card */
 .ref-card{
   display:inline-flex;align-items:center;gap:14px;
   padding:14px 22px;border-radius:var(--pill);
@@ -193,7 +196,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .ref-card .rc-copy:hover{background:var(--rose);color:#fff}
 
-/* Action row */
 .action-row{
   display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
   margin-top:22px;
@@ -217,10 +219,9 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .block-head h2{font-size:16px;font-weight:800}
 .block-head p{font-size:12.5px;color:var(--muted);margin-top:2px}
 
-/* Ticket layout */
+/* Ticket */
 .ticket{
-  position:relative;padding:20px;
-  border-radius:18px;
+  position:relative;padding:20px;border-radius:18px;
   background:linear-gradient(135deg,#FFF8FC 0%,#FFFFFF 60%);
   border:1px solid #FFD6EB;
 }
@@ -255,9 +256,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
 }
 .ticket-city{text-align:center}
-.ticket-city .code{
-  font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1;
-}
+.ticket-city .code{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1}
 .ticket-city .name{font-size:12px;color:var(--muted);margin-top:4px;font-weight:600}
 .ticket-city .time{font-size:13.5px;font-weight:800;margin-top:6px}
 .ticket-city .date{font-size:11px;color:var(--muted);margin-top:2px}
@@ -284,7 +283,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .ticket-meta strong{font-size:13px;font-weight:800}
 
-/* Return ticket */
 .return-tag{
   display:inline-block;padding:3px 10px;border-radius:999px;
   background:var(--ink);color:#fff;
@@ -292,6 +290,23 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   margin-bottom:10px;
 }
 .ticket + .ticket{margin-top:14px}
+
+/* Loyalty earned */
+.loyalty-earned{
+  padding:14px 16px;border-radius:14px;
+  background:linear-gradient(135deg,#FFF8DB 0%,#FFF2B0 100%);
+  border:1px solid var(--yellow);
+  display:flex;align-items:center;gap:12px;margin-top:14px;
+}
+.loyalty-earned .le-ico{
+  width:40px;height:40px;border-radius:10px;
+  background:#fff;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--warn);flex:0 0 auto;
+}
+.loyalty-earned .le-ico svg{width:22px;height:22px}
+.loyalty-earned .le-body{flex:1;min-width:0}
+.loyalty-earned .le-points{font-size:18px;font-weight:900;color:var(--warn);line-height:1}
+.loyalty-earned .le-sub{font-size:11.5px;color:var(--warn);margin-top:2px;line-height:1.4}
 
 /* Passengers table */
 .pax-table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -349,23 +364,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .receipt-paid svg{width:13px;height:13px}
 
-/* Loyalty earned card */
-.loyalty-earned{
-  padding:14px 16px;border-radius:14px;
-  background:linear-gradient(135deg,#FFF8DB 0%,#FFF2B0 100%);
-  border:1px solid var(--yellow);
-  display:flex;align-items:center;gap:12px;margin-top:14px;
-}
-.loyalty-earned .le-ico{
-  width:40px;height:40px;border-radius:10px;
-  background:#fff;display:inline-flex;align-items:center;justify-content:center;
-  color:var(--warn);flex:0 0 auto;
-}
-.loyalty-earned .le-ico svg{width:22px;height:22px}
-.loyalty-earned .le-body{flex:1;min-width:0}
-.loyalty-earned .le-points{font-size:18px;font-weight:900;color:var(--warn);line-height:1}
-.loyalty-earned .le-sub{font-size:11.5px;color:var(--warn);margin-top:2px;line-height:1.4}
-
 /* Sidebar */
 .sidebar{position:sticky;top:82px;display:flex;flex-direction:column;gap:14px}
 @media (max-width:900px){ .sidebar{position:static} }
@@ -377,7 +375,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   color:var(--muted);margin-bottom:12px;
 }
 
-/* Next steps */
+/* Steps list */
 .steps-list{list-style:none;display:flex;flex-direction:column;gap:12px}
 .steps-list li{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .steps-list .step-n{
@@ -409,7 +407,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .support-row svg{width:15px;height:15px;color:var(--rose);flex:0 0 auto}
 .support-row a{color:var(--rose);font-weight:800}
 
-/* Missing data */
+/* Missing */
 .missing-box{
   background:#fff;border:1px dashed var(--line);
   border-radius:18px;padding:48px 22px;text-align:center;
@@ -437,15 +435,14 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   border-top-color:#fff;border-radius:50%;
   animation:spin .8s linear infinite;
 }
+.spinner.dark{border-color:rgba(26,26,26,.2);border-top-color:var(--ink)}
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 
 <body>
 
-<!-- =========================================================
-     HEADER
-     ========================================================= -->
+<!-- ============ HEADER ============ -->
 <header class="hdr">
   <div class="wrap hdr-in">
     <div class="hdr-left">
@@ -456,7 +453,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       </a>
     </div>
     <div class="hdr-center">
-      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+      <a href="index.html"><img src="assets/logo.png" alt="Jambojet"></a>
     </div>
     <div class="hdr-right">
       <span class="user-chip" id="userChip" style="display:none">
@@ -473,9 +470,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </header>
 
-<!-- =========================================================
-     STEPPER
-     ========================================================= -->
+<!-- ============ STEPPER ============ -->
 <div class="stepper">
   <div class="wrap stepper-in" aria-label="Booking steps">
     <div class="stepper-item done"><span class="stepper-num">1</span>Select Flight</div>
@@ -505,7 +500,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         Keep your booking reference handy for check-in.
       </p>
 
-      <!-- JM ref + last name card -->
       <div class="ref-card" id="refCard" role="button" tabindex="0" aria-label="Copy booking reference">
         <div style="text-align:left">
           <span class="rc-label">Booking ref</span>
@@ -521,6 +515,12 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             <path d="M12 16 6 10l1.4-1.4 3.6 3.6V3h2v9.2l3.6-3.6L18 10l-6 6zM5 19h14v2H5z"/>
           </svg>
           Download itinerary (PDF)
+        </button>
+        <button type="button" class="btn btn-ghost btn-lg" id="resendBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+          Resend to email
         </button>
         <a class="btn btn-ghost btn-lg" href="manage.html" id="manageLink">
           Manage booking
@@ -538,7 +538,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
     <!-- ====== LEFT COLUMN ====== -->
     <div id="mainCol">
 
-      <!-- OUTBOUND TICKET -->
       <div class="card">
         <div class="block-head">
           <h2>Your flight</h2>
@@ -548,12 +547,11 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         <div class="ticket" id="ticketOutbound">
           <div class="ticket-top">
             <div class="ticket-brand">
-              <img src="assets/logo.svg" alt="Jambojet">
+              <img src="assets/logo.png" alt="Jambojet">
               <div class="bt">e-Ticket</div>
             </div>
             <span class="ticket-class" id="tkClass">Basic</span>
           </div>
-
           <div class="ticket-route">
             <div class="ticket-city">
               <div class="code" id="tkFromCode">—</div>
@@ -575,7 +573,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
               <div class="date" id="tkDate2">—</div>
             </div>
           </div>
-
           <div class="ticket-meta">
             <div><span>Passengers</span><strong id="tkPax">—</strong></div>
             <div><span>Aircraft</span><strong id="tkAircraft">—</strong></div>
@@ -584,19 +581,17 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           </div>
         </div>
 
-        <!-- RETURN TICKET (hidden for one-way) -->
         <div id="returnTicketWrap" style="display:none">
           <div style="height:14px"></div>
           <span class="return-tag">Return flight</span>
           <div class="ticket">
             <div class="ticket-top">
               <div class="ticket-brand">
-                <img src="assets/logo.svg" alt="Jambojet">
+                <img src="assets/logo.png" alt="Jambojet">
                 <div class="bt">e-Ticket · Return</div>
               </div>
               <span class="ticket-class" id="tkRClass">Basic</span>
             </div>
-
             <div class="ticket-route">
               <div class="ticket-city">
                 <div class="code" id="tkRFromCode">—</div>
@@ -618,7 +613,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
                 <div class="date" id="tkRDate2">—</div>
               </div>
             </div>
-
             <div class="ticket-meta">
               <div><span>Passengers</span><strong id="tkRPax">—</strong></div>
               <div><span>Aircraft</span><strong id="tkRAircraft">—</strong></div>
@@ -628,7 +622,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           </div>
         </div>
 
-        <!-- Loyalty earned -->
         <div class="loyalty-earned" id="loyaltyEarnedBox" style="display:none">
           <span class="le-ico">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -642,7 +635,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- PASSENGERS -->
       <div class="card">
         <div class="block-head">
           <h2>Passengers</h2>
@@ -663,13 +655,11 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- BAGGAGE & SEATS -->
       <div class="card">
         <div class="block-head">
           <h2>Baggage &amp; seats</h2>
           <p>What you added during booking.</p>
         </div>
-
         <div id="extrasList">
           <div class="extra-row">
             <div class="ex-label">
@@ -685,7 +675,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             </div>
             <div class="ex-price" id="bagPrice">—</div>
           </div>
-
           <div class="extra-row">
             <div class="ex-label">
               <span class="ex-ico">
@@ -703,13 +692,11 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- PAYMENT RECEIPT -->
       <div class="card">
         <div class="block-head">
           <h2>Payment receipt</h2>
           <p>Keep this for your records.</p>
         </div>
-
         <div class="receipt-row">
           <span>Base fare × <span id="rcpPax">—</span></span>
           <strong id="rcpBase">—</strong>
@@ -751,7 +738,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
     <!-- ====== SIDEBAR ====== -->
     <aside class="sidebar" aria-label="Next steps and support">
 
-      <!-- Next steps -->
       <div class="side-card">
         <h3>What happens next</h3>
         <ul class="steps-list">
@@ -774,7 +760,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </ul>
       </div>
 
-      <!-- Shareable URL -->
       <div class="side-card">
         <h3>Share this booking</h3>
         <p style="font-size:12.5px;color:var(--muted);line-height:1.55">
@@ -786,7 +771,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
         </div>
       </div>
 
-      <!-- Support -->
       <div class="side-card">
         <h3>Need help?</h3>
         <div class="support-row">
@@ -813,7 +797,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
   </div>
 
-  <!-- ============ MISSING DATA STATE ============ -->
   <div class="wrap" id="missingWrap" style="display:none">
     <div class="missing-box">
       <div class="ico">
@@ -832,9 +815,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
 </main>
 
-<!-- =========================================================
-     FOOTER
-     ========================================================= -->
+<!-- ============ FOOTER ============ -->
 <footer class="ftr">
   <div class="wrap ftr-in">
     <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
@@ -842,9 +823,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </footer>
 
-<!-- =========================================================
-     SHARED CONFIG
-     ========================================================= -->
+<!-- ============ SHARED CONFIG ============ -->
 <script>
 window.JM = {
   firebase: {
@@ -865,7 +844,7 @@ window.JM = {
 
 window.DEFAULTS = {
   economyPrice: 999,
-  businessPrice: 7500,
+  businessPrice: 1350,
   advanceDays: 2,
   paybill: "9188111",
   account: "300419",
@@ -879,14 +858,16 @@ window.pad2 = (n) => String(n).padStart(2, "0");
 $("yr").textContent = new Date().getFullYear();
 </script>
 
-<!-- =========================================================
-     PAGE SCRIPT — confirmation.html
-     ========================================================= -->
+<!-- ============ PAGE SCRIPT — confirmation.html ============ -->
 <script>
 (function () {
   "use strict";
 
-  /* ---------- 1. Helpers ---------- */
+  function safe(fn) {
+    try { fn(); } catch (e) { console.error("[confirmation] paint error:", e); }
+  }
+
+  /* ---------- Helpers ---------- */
   function shortCode(str) {
     var m = String(str).match(/\(([^)]+)\)/);
     return m ? m[1] : str;
@@ -897,21 +878,16 @@ $("yr").textContent = new Date().getFullYear();
   function prettyDate(iso) {
     var d = new Date(iso + "T00:00:00");
     if (isNaN(d)) return iso || "—";
-    return d.toLocaleDateString("en-US", {
-      weekday: "short", day: "numeric", month: "short", year: "numeric"
-    });
+    return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
   function prettyDateTime(ms) {
     var d = new Date(ms);
     if (isNaN(d)) return "—";
-    return d.toLocaleString("en-US", {
-      day: "numeric", month: "short", year: "numeric",
-      hour: "2-digit", minute: "2-digit"
-    });
+    return d.toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   function money(n) { return "KES " + Number(n || 0).toLocaleString(); }
 
-  /* ---------- 2. Resolve booking ---------- */
+  /* ---------- Resolve booking ---------- */
   var booking = null;
 
   function parseHashRef() {
@@ -920,9 +896,7 @@ $("yr").textContent = new Date().getFullYear();
     var params = {};
     hash.split("&").forEach(function (pair) {
       var parts = pair.split("=");
-      if (parts.length === 2) {
-        params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1]);
-      }
+      if (parts.length === 2) params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1]);
     });
     return params.ref || null;
   }
@@ -937,12 +911,10 @@ $("yr").textContent = new Date().getFullYear();
   }
 
   try { booking = JSON.parse(sessionStorage.getItem("jm_booking") || "null"); } catch (e) {}
-
   if (!booking) {
     var refFromHash = parseHashRef();
     if (refFromHash) booking = findInHistory(refFromHash);
   }
-
   if (!booking) {
     try {
       var hist = JSON.parse(localStorage.getItem("jm_bookings_history") || "[]");
@@ -957,85 +929,91 @@ $("yr").textContent = new Date().getFullYear();
     return;
   }
 
-  /* ---------- 3. Populate hero ---------- */
-  var primary = booking.passenger.primary || {};
-  $("heroEmail").textContent = primary.email || "your email";
-  $("heroRef").textContent = booking.ref || "—";
-  $("heroLast").textContent = (booking.lastName || (primary.lastName || "")).toUpperCase() || "—";
+  /* ---------- Populate hero ---------- */
+  safe(function () {
+    var primary = booking.passenger.primary || {};
+    $("heroEmail").textContent = primary.email || "your email";
+    $("heroRef").textContent = booking.ref || "—";
+    $("heroLast").textContent = (booking.lastName || (primary.lastName || "")).toUpperCase() || "—";
+  });
 
-  /* ---------- 4. Populate outbound ticket ---------- */
-  var f = booking.flight;
-  var outbound = booking.outbound || f;
-  var outClass = outbound.fareClass || f.fareClass || "Basic";
+  /* ---------- Populate ticket ---------- */
+  safe(function () {
+    var f = booking.flight;
+    var outbound = booking.outbound || f;
+    var outClass = outbound.fareClass || f.fareClass || "Basic";
 
-  $("flightSubtitle").textContent =
-    cityName(f.from) + " → " + cityName(f.to) + " · " + prettyDate(f.date);
+    $("flightSubtitle").textContent = cityName(f.from) + " → " + cityName(f.to) + " · " + prettyDate(f.date);
 
-  $("tkFromCode").textContent = shortCode(outbound.from || f.from);
-  $("tkFromName").textContent = cityName(outbound.from || f.from);
-  $("tkDep").textContent = outbound.departure || f.departure || "—";
-  $("tkDate").textContent = prettyDate(outbound.date || f.date);
+    $("tkFromCode").textContent = shortCode(outbound.from || f.from);
+    $("tkFromName").textContent = cityName(outbound.from || f.from);
+    $("tkDep").textContent = outbound.departure || f.departure || "—";
+    $("tkDate").textContent = prettyDate(outbound.date || f.date);
 
-  $("tkToCode").textContent = shortCode(outbound.to || f.to);
-  $("tkToName").textContent = cityName(outbound.to || f.to);
-  $("tkArr").textContent = outbound.arrival || f.arrival || "—";
-  $("tkDate2").textContent = prettyDate(outbound.date || f.date);
+    $("tkToCode").textContent = shortCode(outbound.to || f.to);
+    $("tkToName").textContent = cityName(outbound.to || f.to);
+    $("tkArr").textContent = outbound.arrival || f.arrival || "—";
+    $("tkDate2").textContent = prettyDate(outbound.date || f.date);
 
-  $("tkDur").textContent = outbound.durationLabel || f.durationLabel || "—";
-  $("tkPax").textContent = f.pax || 1;
-  $("tkAircraft").textContent = outbound.aircraft || f.aircraft || "—";
-  $("tkRef").textContent = booking.ref || "—";
-  $("tkMethod").textContent = booking.paidMethod || "M-Pesa";
+    $("tkDur").textContent = outbound.durationLabel || f.durationLabel || "—";
+    $("tkPax").textContent = f.pax || 1;
+    $("tkAircraft").textContent = outbound.aircraft || f.aircraft || "—";
+    $("tkRef").textContent = booking.ref || "—";
+    $("tkMethod").textContent = booking.paidMethod || "M-Pesa";
 
-  var clsEl = $("tkClass");
-  clsEl.textContent = outClass;
-  clsEl.className = "ticket-class" +
-    (outClass.toLowerCase() === "smart" ? " smart" :
-     outClass.toLowerCase() === "business" ? " business" : "");
+    var clsEl = $("tkClass");
+    clsEl.textContent = outClass;
+    clsEl.className = "ticket-class" +
+      (outClass.toLowerCase() === "smart" ? " smart" :
+       outClass.toLowerCase() === "business" ? " business" : "");
 
-  /* ---------- 5. Populate return ticket if any ---------- */
-  if (booking.tripType === "round" && booking.returnLeg) {
-    $("returnTicketWrap").style.display = "block";
-    var rl = booking.returnLeg;
-    var rlClass = rl.fareClass || "Basic";
+    if (booking.tripType === "round" && booking.returnLeg) {
+      $("returnTicketWrap").style.display = "block";
+      var rl = booking.returnLeg;
+      var rlClass = rl.fareClass || "Basic";
 
-    $("tkRFromCode").textContent = shortCode(rl.from);
-    $("tkRFromName").textContent = cityName(rl.from);
-    $("tkRDep").textContent = rl.departure || "—";
-    $("tkRDate").textContent = prettyDate(rl.date);
+      $("tkRFromCode").textContent = shortCode(rl.from);
+      $("tkRFromName").textContent = cityName(rl.from);
+      $("tkRDep").textContent = rl.departure || "—";
+      $("tkRDate").textContent = prettyDate(rl.date);
 
-    $("tkRToCode").textContent = shortCode(rl.to);
-    $("tkRToName").textContent = cityName(rl.to);
-    $("tkRArr").textContent = rl.arrival || "—";
-    $("tkRDate2").textContent = prettyDate(rl.date);
+      $("tkRToCode").textContent = shortCode(rl.to);
+      $("tkRToName").textContent = cityName(rl.to);
+      $("tkRArr").textContent = rl.arrival || "—";
+      $("tkRDate2").textContent = prettyDate(rl.date);
 
-    $("tkRDur").textContent = rl.durationLabel || "—";
-    $("tkRPax").textContent = f.pax || 1;
-    $("tkRAircraft").textContent = rl.aircraft || "—";
-    $("tkRRef").textContent = booking.ref || "—";
-    $("tkRMethod").textContent = booking.paidMethod || "M-Pesa";
+      $("tkRDur").textContent = rl.durationLabel || "—";
+      $("tkRPax").textContent = f.pax || 1;
+      $("tkRAircraft").textContent = rl.aircraft || "—";
+      $("tkRRef").textContent = booking.ref || "—";
+      $("tkRMethod").textContent = booking.paidMethod || "M-Pesa";
 
-    var clsEl2 = $("tkRClass");
-    clsEl2.textContent = rlClass;
-    clsEl2.className = "ticket-class" +
-      (rlClass.toLowerCase() === "smart" ? " smart" :
-       rlClass.toLowerCase() === "business" ? " business" : "");
-  }
-
-  /* ---------- 6. Loyalty earned box ---------- */
-  if (booking.loyaltyPointsEarned > 0) {
-    $("loyaltyEarnedBox").style.display = "flex";
-    $("lePoints").textContent = booking.loyaltyPointsEarned.toLocaleString();
-    var mult = outClass.toLowerCase() === "business" ? "3×" :
-               outClass.toLowerCase() === "smart" ? "2×" : "1×";
-    var sub = "Based on " + outClass + " fare (" + mult + " points rate).";
-    if (booking.loyaltyPointsToRedeem > 0) {
-      sub += " You redeemed " + booking.loyaltyPointsToRedeem.toLocaleString() + " points on this booking.";
+      var clsEl2 = $("tkRClass");
+      clsEl2.textContent = rlClass;
+      clsEl2.className = "ticket-class" +
+        (rlClass.toLowerCase() === "smart" ? " smart" :
+         rlClass.toLowerCase() === "business" ? " business" : "");
     }
-    $("leSubText").textContent = sub;
-  }
+  });
 
-  /* ---------- 7. Passengers table ---------- */
+  /* ---------- Loyalty earned ---------- */
+  safe(function () {
+    if (booking.loyaltyPointsEarned > 0) {
+      $("loyaltyEarnedBox").style.display = "flex";
+      $("lePoints").textContent = booking.loyaltyPointsEarned.toLocaleString();
+      var outClass = (booking.outbound && booking.outbound.fareClass) ||
+                     (booking.flight && booking.flight.fareClass) || "Basic";
+      var mult = outClass.toLowerCase() === "business" ? "3×" :
+                 outClass.toLowerCase() === "smart" ? "2×" : "1×";
+      var sub = "Based on " + outClass + " fare (" + mult + " points rate).";
+      if (booking.loyaltyPointsToRedeem > 0) {
+        sub += " You redeemed " + booking.loyaltyPointsToRedeem.toLocaleString() + " points on this booking.";
+      }
+      $("leSubText").textContent = sub;
+    }
+  });
+
+  /* ---------- Passengers ---------- */
   function passengerRow(p, index) {
     var name = (p.title ? p.title + " " : "") + p.firstName + " " + p.lastName;
     return (
@@ -1051,72 +1029,78 @@ $("yr").textContent = new Date().getFullYear();
       "</tr>"
     );
   }
+  safe(function () {
+    var primary = booking.passenger.primary || {};
+    var rows = passengerRow(primary, 0);
+    if (Array.isArray(booking.passenger.additional)) {
+      booking.passenger.additional.forEach(function (ap, i) {
+        rows += passengerRow(ap, i + 1);
+      });
+    }
+    $("paxTableBody").innerHTML = rows;
+  });
 
-  var rows = passengerRow(primary, 0);
-  if (Array.isArray(booking.passenger.additional)) {
-    booking.passenger.additional.forEach(function (ap, i) {
-      rows += passengerRow(ap, i + 1);
-    });
-  }
-  $("paxTableBody").innerHTML = rows;
+  /* ---------- Baggage & seats ---------- */
+  safe(function () {
+    var f = booking.flight;
+    var bagLabel = (booking.addons && booking.addons.baggage && booking.addons.baggage.label) || "Hand luggage only";
+    var bagTotal = Number((booking.addons && booking.addons.baggage && booking.addons.baggage.total) || 0);
+    var bagPerPax = Number((booking.addons && booking.addons.baggage && booking.addons.baggage.pricePerPassenger) || 0);
 
-  /* ---------- 8. Baggage & seats ---------- */
-  var bagLabel = (booking.addons && booking.addons.baggage && booking.addons.baggage.label) || "Hand luggage only";
-  var bagTotal = Number((booking.addons && booking.addons.baggage && booking.addons.baggage.total) || 0);
-  var bagPerPax = Number((booking.addons && booking.addons.baggage && booking.addons.baggage.pricePerPassenger) || 0);
+    $("bagDetail").textContent =
+      bagLabel + (bagPerPax > 0 ? " · " + money(bagPerPax) + " × " + f.pax + " passenger(s)" : "");
+    $("bagPrice").textContent = bagTotal === 0 ? "Free / Included" : money(bagTotal);
 
-  $("bagDetail").textContent =
-    bagLabel + (bagPerPax > 0 ? " · " + money(bagPerPax) + " × " + f.pax + " passenger(s)" : "");
-  $("bagPrice").textContent = bagTotal === 0 ? "Free / Included" : money(bagTotal);
+    var seatLabel = (booking.addons && booking.addons.seat && booking.addons.seat.label) || "Auto-assigned";
+    var seatTotal = Number((booking.addons && booking.addons.seat && booking.addons.seat.total) || 0);
+    var seatType = (booking.addons && booking.addons.seat && booking.addons.seat.type) || "auto";
 
-  var seatLabel = (booking.addons && booking.addons.seat && booking.addons.seat.label) || "Auto-assigned";
-  var seatTotal = Number((booking.addons && booking.addons.seat && booking.addons.seat.total) || 0);
-  var seatType = (booking.addons && booking.addons.seat && booking.addons.seat.type) || "auto";
+    if (seatType === "pick" && Array.isArray(booking.addons.seat.perPassenger)) {
+      var seatsList = booking.addons.seat.perPassenger.map(function (s) {
+        return s.passengerName + ": " + s.code + (s.extra ? " (extra)" : "");
+      }).join(" · ");
+      $("seatDetail").textContent = seatsList;
+    } else {
+      $("seatDetail").textContent = "Auto-assigned at check-in";
+    }
+    $("seatPrice").textContent = seatTotal === 0 ? "Free / Included" : money(seatTotal);
+  });
 
-  if (seatType === "pick" && Array.isArray(booking.addons.seat.perPassenger)) {
-    var seatsList = booking.addons.seat.perPassenger.map(function (s) {
-      return s.passengerName + ": " + s.code + (s.extra ? " (extra)" : "");
-    }).join(" · ");
-    $("seatDetail").textContent = seatsList;
-  } else {
-    $("seatDetail").textContent = "Auto-assigned at check-in";
-  }
-  $("seatPrice").textContent = seatTotal === 0 ? "Free / Included" : money(seatTotal);
+  /* ---------- Receipt ---------- */
+  safe(function () {
+    var f = booking.flight;
+    var base = Number(booking.base) || (Number(f.fare || 0) * Number(f.pax || 1));
+    var bag  = Number(booking.bag)  || 0;
+    var seat = Number(booking.seat) || 0;
+    var total = Number(booking.total) || (base + bag + seat);
+    var grossTotal = Number(booking.grossTotal) || total;
 
-  /* ---------- 9. Receipt ---------- */
-  var base = Number(booking.base) || (Number(f.fare || 0) * Number(f.pax || 1));
-  var bag  = Number(booking.bag)  || bagTotal;
-  var seat = Number(booking.seat) || seatTotal;
-  var total = Number(booking.total) || (base + bag + seat);
-  var grossTotal = Number(booking.grossTotal) || total;
+    $("rcpPax").textContent = f.pax || 1;
+    $("rcpBase").textContent = money(base);
+    $("rcpBag").textContent  = bag === 0 ? "Free / Included" : money(bag);
+    $("rcpSeat").textContent = seat === 0 ? "Free / Included" : money(seat);
 
-  $("rcpPax").textContent = f.pax || 1;
-  $("rcpBase").textContent = money(base);
-  $("rcpBag").textContent  = bag === 0 ? "Free / Included" : money(bag);
-  $("rcpSeat").textContent = seat === 0 ? "Free / Included" : money(seat);
+    if (booking.flight && booking.flight.promoCode && Number(booking.flight.promoDiscountPct || 0) > 0) {
+      $("rcpPromoRow").style.display = "";
+      var promoDisc = grossTotal - total;
+      $("rcpPromo").textContent = "-" + money(promoDisc > 0 ? promoDisc : 0);
+    } else if (booking.promoCode && Number(booking.promoDiscountPct || 0) > 0) {
+      $("rcpPromoRow").style.display = "";
+      var promoDisc2 = grossTotal - total;
+      $("rcpPromo").textContent = "-" + money(promoDisc2 > 0 ? promoDisc2 : 0);
+    }
 
-  /* Promo discount row */
-  if (booking.flight && booking.flight.promoCode && Number(booking.flight.promoDiscountPct || 0) > 0) {
-    $("rcpPromoRow").style.display = "";
-    var promoDisc = grossTotal - total;
-    $("rcpPromo").textContent = "-" + money(promoDisc > 0 ? promoDisc : 0);
-  } else if (booking.promoCode && Number(booking.promoDiscountPct || 0) > 0) {
-    $("rcpPromoRow").style.display = "";
-    var promoDisc2 = grossTotal - total;
-    $("rcpPromo").textContent = "-" + money(promoDisc2 > 0 ? promoDisc2 : 0);
-  }
+    if (Number(booking.loyaltyDiscount || 0) > 0) {
+      $("rcpLoyRow").style.display = "";
+      $("rcpLoy").textContent = "-" + money(booking.loyaltyDiscount);
+    }
 
-  /* Loyalty discount row */
-  if (Number(booking.loyaltyDiscount || 0) > 0) {
-    $("rcpLoyRow").style.display = "";
-    $("rcpLoy").textContent = "-" + money(booking.loyaltyDiscount);
-  }
+    $("rcpTotal").textContent = money(total);
+    $("rcpMethod").textContent = booking.paidMethod || "M-Pesa";
+    $("rcpWhen").textContent = booking.paidAt ? prettyDateTime(booking.paidAt) : "—";
+  });
 
-  $("rcpTotal").textContent = money(total);
-  $("rcpMethod").textContent = booking.paidMethod || "M-Pesa";
-  $("rcpWhen").textContent = booking.paidAt ? prettyDateTime(booking.paidAt) : "—";
-
-  /* ---------- 10. Copy ref / share URL ---------- */
+  /* ---------- Copy helpers ---------- */
   function copyText(text, feedbackBtn) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(function () {
@@ -1132,10 +1116,8 @@ $("yr").textContent = new Date().getFullYear();
   }
   function fallbackCopy(text, feedbackBtn) {
     var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
     if (feedbackBtn) {
@@ -1160,253 +1142,575 @@ $("yr").textContent = new Date().getFullYear();
     }
   });
 
-  /* ---------- 11. Share URL ---------- */
+  /* ---------- Share URL ---------- */
   function buildShareUrl() {
     var base = location.href.split("#")[0];
     return base + "#ref=" + encodeURIComponent(booking.ref);
   }
   $("shareUrl").value = buildShareUrl();
-
   $("copyUrlBtn").addEventListener("click", function () {
     copyText($("shareUrl").value, this);
   });
-
-  /* Update address bar hash for shareable link */
   try {
     var newUrl = buildShareUrl();
     if (location.href !== newUrl) history.replaceState(null, "", newUrl);
   } catch (e) {}
 
-  /* ---------- 12. Manage Booking link pre-fill ---------- */
+  /* ---------- Manage link ---------- */
   $("manageLink").addEventListener("click", function () {
-    /* Store ref + last name for manage.html to auto-fill */
     try {
       sessionStorage.setItem("jm_manage_ref", booking.ref);
-      sessionStorage.setItem("jm_manage_last", booking.lastName || (primary.lastName || "").toUpperCase());
+      sessionStorage.setItem("jm_manage_last", booking.lastName || (booking.passenger.primary.lastName || "").toUpperCase());
     } catch (e) {}
   });
 
-  /* ---------- 13. PDF download (same generator as payment.html) ---------- */
-  var pdfBtn = $("pdfBtn");
-  pdfBtn.addEventListener("click", function () { generatePDF(booking); });
+  /* =========================================================
+     Self-contained PDF generator
+     ========================================================= */
+  function buildQRBitmap(text) {
+    var payload = String(text).toUpperCase();
+    var SIZE = 33;
+    var ECC_L = 1;
 
-  function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = src; s.onload = resolve; s.onerror = reject;
-      document.head.appendChild(s);
-    });
+    var bits = [];
+    function pushBits(n, len) {
+      for (var i = len - 1; i >= 0; i--) bits.push((n >> i) & 1);
+    }
+    pushBits(4, 4);
+    pushBits(payload.length, 8);
+    for (var i = 0; i < payload.length; i++) pushBits(payload.charCodeAt(i), 8);
+    var dataCapacityBits = 640;
+    while (bits.length < dataCapacityBits) {
+      if (bits.length + 4 <= dataCapacityBits) pushBits(0, 4);
+      else break;
+    }
+    while (bits.length % 8 !== 0) bits.push(0);
+    var padBytes = [0xEC, 0x11];
+    var padIdx = 0;
+    while (bits.length < dataCapacityBits) {
+      pushBits(padBytes[padIdx % 2], 8);
+      padIdx++;
+    }
+    var dataCodewords = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var b = 0;
+      for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataCodewords.push(b);
+    }
+    var dataBytes = dataCodewords.slice(0, 80);
+    while (dataBytes.length < 80) dataBytes.push(0x00);
+
+    function gfMul(a, b) {
+      var p = 0;
+      for (var i = 0; i < 8; i++) {
+        if (b & 1) p ^= a;
+        var hi = a & 0x80;
+        a = (a << 1) & 0xFF;
+        if (hi) a ^= 0x1D;
+        b >>= 1;
+      }
+      return p;
+    }
+    function gfExp(v) { var r = 1; for (var i = 0; i < v; i++) r = gfMul(r, 2); return r; }
+    var generator = [1];
+    var eccCount = 20;
+    for (var i = 0; i < eccCount; i++) {
+      var factor = gfExp(i);
+      var newGen = new Array(generator.length + 1).fill(0);
+      for (var j = 0; j < generator.length; j++) {
+        newGen[j] ^= gfMul(generator[j], 1);
+        newGen[j + 1] ^= gfMul(generator[j], factor);
+      }
+      generator = newGen;
+    }
+    var buffer = dataBytes.slice();
+    for (var k = 0; k < 80; k++) {
+      var coef = buffer[k];
+      if (coef !== 0) {
+        for (var m = 0; m < generator.length; m++) {
+          buffer[k + m] ^= gfMul(generator[m], coef);
+        }
+      }
+    }
+    var ecc = buffer.slice(80);
+    var codewords = dataBytes.concat(ecc);
+
+    var matrix = [];
+    var reserved = [];
+    for (var r = 0; r < SIZE; r++) {
+      matrix.push(new Array(SIZE).fill(0));
+      reserved.push(new Array(SIZE).fill(false));
+    }
+    function setFinder(row, col) {
+      for (var r = -1; r <= 7; r++) {
+        for (var c = -1; c <= 7; c++) {
+          var rr = row + r, cc = col + c;
+          if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+          var fill = false;
+          if (r >= 0 && r <= 6 && c >= 0 && c <= 6) {
+            if (r === 0 || r === 6 || c === 0 || c === 6) fill = true;
+            else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) fill = true;
+          }
+          matrix[rr][cc] = fill ? 1 : 0;
+          reserved[rr][cc] = true;
+        }
+      }
+    }
+    setFinder(0, 0);
+    setFinder(0, SIZE - 7);
+    setFinder(SIZE - 7, 0);
+
+    for (var i = 8; i < SIZE - 8; i++) {
+      matrix[6][i] = (i % 2 === 0) ? 1 : 0;
+      reserved[6][i] = true;
+      matrix[i][6] = (i % 2 === 0) ? 1 : 0;
+      reserved[i][6] = true;
+    }
+    var alignR = 26, alignC = 26;
+    for (var r = -2; r <= 2; r++) {
+      for (var c = -2; c <= 2; c++) {
+        var rr = alignR + r, cc = alignC + c;
+        if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+        var fill = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+        matrix[rr][cc] = fill ? 1 : 0;
+        reserved[rr][cc] = true;
+      }
+    }
+
+    var formatPositions = [];
+    for (var i = 0; i <= 8; i++) {
+      if (i !== 6) {
+        formatPositions.push([8, i]);
+        formatPositions.push([i, 8]);
+      }
+    }
+    for (var i = 0; i < 8; i++) formatPositions.push([8, SIZE - 1 - i]);
+    for (var i = 0; i < 7; i++) formatPositions.push([SIZE - 1 - i, 8]);
+    matrix[SIZE - 8][8] = 1;
+    reserved[SIZE - 8][8] = true;
+    formatPositions.forEach(function (p) { reserved[p[0]][p[1]] = true; });
+
+    var bitIndex = 0;
+    var totalDataBits = codewords.length * 8;
+    var direction = -1;
+    var col = SIZE - 1;
+    while (col > 0 && bitIndex < totalDataBits) {
+      if (col === 6) col--;
+      for (var i = 0; i < SIZE; i++) {
+        var r = direction === -1 ? (SIZE - 1 - i) : i;
+        if (reserved[r][col]) continue;
+        if (bitIndex < totalDataBits) {
+          var byteIdx = Math.floor(bitIndex / 8);
+          var bitInByte = 7 - (bitIndex % 8);
+          var bit = (codewords[byteIdx] >> bitInByte) & 1;
+          matrix[r][col] = bit;
+          bitIndex++;
+        } else {
+          matrix[r][col] = 0;
+        }
+        if (col - 1 >= 0 && !reserved[r][col - 1]) {
+          if (bitIndex < totalDataBits) {
+            var byteIdx2 = Math.floor(bitIndex / 8);
+            var bitInByte2 = 7 - (bitIndex % 8);
+            var bit2 = (codewords[byteIdx2] >> bitInByte2) & 1;
+            matrix[r][col - 1] = bit2;
+            bitIndex++;
+          } else {
+            matrix[r][col - 1] = 0;
+          }
+        }
+      }
+      col -= 2;
+      direction = -direction;
+    }
+
+    var formatData = (ECC_L << 3) | 0;
+    var formatBCH = formatData << 10;
+    var g = 0x537;
+    var t = formatBCH;
+    while (Math.floor(Math.log2(t)) >= 10) {
+      t ^= g << (Math.floor(Math.log2(t)) - 10);
+    }
+    var formatFinal = ((formatData << 10) | t) ^ 0x5412;
+    var fmtBits = [];
+    for (var i = 14; i >= 0; i--) fmtBits.push((formatFinal >> i) & 1);
+    var fi = 0;
+    for (var i = 0; i <= 8; i++) { if (i === 6) continue; matrix[8][i] = fmtBits[fi++]; }
+    for (var i = 7; i >= 0; i--) matrix[i][8] = fmtBits[fi++];
+    for (var i = 0; i < 8; i++) matrix[8][SIZE - 1 - i] = fmtBits[fi++];
+    for (var i = 0; i < 7; i++) matrix[SIZE - 1 - i][8] = fmtBits[fi++];
+
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        if (reserved[r][c]) continue;
+        if ((r + c) % 2 === 0) matrix[r][c] = 1 - matrix[r][c];
+      }
+    }
+    return { matrix: matrix, size: SIZE };
   }
 
-  async function generatePDF(b) {
-    pdfBtn.disabled = true;
-    var origHTML = pdfBtn.innerHTML;
-    pdfBtn.innerHTML = '<span class="spinner"></span> Generating PDF…';
+  function buildMinimalPDF() {
+    function pdfEscape(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+    var contentStream = "";
+    function addText(x, y, size, text, color) {
+      var col = color || [0, 0, 0];
+      contentStream += "BT /F1 " + size + " Tf " + col[0] + " " + col[1] + " " + col[2] + " rg " +
+        x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET\n";
+    }
+    function addBoldText(x, y, size, text, color) {
+      var col = color || [0, 0, 0];
+      contentStream += "BT /F2 " + size + " Tf " + col[0] + " " + col[1] + " " + col[2] + " rg " +
+        x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET\n";
+    }
+    function addRect(x, y, w, h, fillColor) {
+      contentStream += fillColor[0] + " " + fillColor[1] + " " + fillColor[2] + " rg " +
+        x + " " + y + " " + w + " " + h + " re f\n";
+    }
+    function addRectStroke(x, y, w, h) {
+      contentStream += "0 0 0 RG 0.5 w " + x + " " + y + " " + w + " " + h + " re S\n";
+    }
+    function addLine(x1, y1, x2, y2, color) {
+      var col = color || [0, 0, 0];
+      contentStream += col[0] + " " + col[1] + " " + col[2] + " RG 0.5 w " +
+        x1 + " " + y1 + " m " + x2 + " " + y2 + " l S\n";
+    }
+    function addQR(qrData, x, y, cellSize, color) {
+      var col = color || [0, 0, 0];
+      contentStream += col[0] + " " + col[1] + " " + col[2] + " rg\n";
+      var matrix = qrData.matrix;
+      var size = qrData.size;
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            var px = x + c * cellSize;
+            var py = y + (size - 1 - r) * cellSize;
+            contentStream += px + " " + py + " " + cellSize + " " + cellSize + " re f\n";
+          }
+        }
+      }
+    }
+    return {
+      addText: addText,
+      addBoldText: addBoldText,
+      addRect: addRect,
+      addRectStroke: addRectStroke,
+      addLine: addLine,
+      addQR: addQR,
+      getContent: function () { return contentStream; }
+    };
+  }
+
+  function buildAndDownloadPDF(b) {
+    var A4_W = 595.28, A4_H = 841.89;
+    var pdf = buildMinimalPDF();
+
+    pdf.addRect(0, A4_H - 85, A4_W, 85, [0.886, 0, 0.467]);
+    pdf.addBoldText(40, A4_H - 50, 22, "JAMBOJET", [1, 1, 1]);
+    pdf.addText(40, A4_H - 70, 10, "E-Ticket / Itinerary", [1, 1, 1]);
+    pdf.addText(430, A4_H - 50, 9, "Booking Ref: " + b.ref, [1, 1, 1]);
+    pdf.addText(430, A4_H - 65, 9, prettyDate(b.flight.date), [1, 1, 1]);
+
+    var y = A4_H - 115;
+    pdf.addBoldText(40, y, 12, "PRIMARY PASSENGER");
+    y -= 18;
+    var p = b.passenger.primary;
+    pdf.addText(40, y, 11, (p.title ? p.title + " " : "") + p.firstName + " " + p.lastName);
+    y -= 16;
+    pdf.addText(40, y, 9, "Email: " + (p.email || "—") + "  ·  Phone: +" + (p.phone || "—"), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, (p.idType || "ID") + ": " + (p.idNumber || "—") + "  ·  " + (p.country || "—"), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Fare class: " + (b.flight.fareClass || "Basic"), [0.4, 0.4, 0.4]);
+    y -= 24;
+
+    if (Array.isArray(b.passenger.additional) && b.passenger.additional.length) {
+      pdf.addBoldText(40, y, 11, "Additional passengers");
+      y -= 16;
+      b.passenger.additional.forEach(function (ap, i) {
+        pdf.addText(40, y, 9,
+          (i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
+          " — " + (ap.idType || "ID") + " " + ap.idNumber + " · DOB " + (ap.dob || "—"));
+        y -= 13;
+      });
+      y -= 10;
+    }
+
+    function drawFlightBox(leg, label) {
+      var boxTop = y;
+      pdf.addRectStroke(40, boxTop - 110, A4_W - 80, 110);
+      pdf.addBoldText(48, boxTop - 18, 8, label.toUpperCase() + " · ROUTE", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(230, boxTop - 18, 8, "DATE", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(360, boxTop - 18, 8, "DEPARTS", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(450, boxTop - 18, 8, "ARRIVES", [0.4, 0.4, 0.4]);
+      pdf.addText(48, boxTop - 42, 14, shortCode(leg.from) + " → " + shortCode(leg.to));
+      pdf.addText(230, boxTop - 42, 12, leg.date);
+      pdf.addText(360, boxTop - 42, 12, leg.departure || "—");
+      pdf.addText(450, boxTop - 42, 12, leg.arrival || "—");
+      pdf.addBoldText(48, boxTop - 75, 8, "DURATION", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(150, boxTop - 75, 8, "AIRCRAFT", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(310, boxTop - 75, 8, "FARE CLASS", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(440, boxTop - 75, 8, "PASSENGERS", [0.4, 0.4, 0.4]);
+      pdf.addText(48, boxTop - 95, 10, leg.durationLabel || "—");
+      pdf.addText(150, boxTop - 95, 10, leg.aircraft || "—");
+      pdf.addText(310, boxTop - 95, 10, leg.fareClass || "Basic");
+      pdf.addText(440, boxTop - 95, 10, String(leg.pax || b.flight.pax));
+      y -= 125;
+    }
+
+    drawFlightBox(b.outbound || b.flight, "Outbound");
+    if (b.returnLeg) drawFlightBox(b.returnLeg, "Return");
+
+    pdf.addBoldText(40, y, 11, "Add-ons");
+    y -= 16;
+    pdf.addText(40, y, 10, "Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "None"));
+    y -= 14;
+    pdf.addText(40, y, 10, "Seats: " + ((b.addons.seat && b.addons.seat.label) || "Auto-assigned"));
+    y -= 22;
+
+    pdf.addLine(40, y, A4_W - 40, y, [0.886, 0, 0.467]);
+    y -= 20;
+    pdf.addBoldText(40, y, 12, "Total paid: KES " + b.total.toLocaleString(), [0.886, 0, 0.467]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Payment method: " + (b.paidMethod || "M-Pesa"), [0.4, 0.4, 0.4]);
+    pdf.addText(400, y, 9, "Paid at: " + prettyDateTime(b.paidAt), [0.4, 0.4, 0.4]);
+    y -= 14;
+    if (b.loyaltyPointsEarned > 0) {
+      pdf.addText(40, y, 9, "Loyalty points earned: " + b.loyaltyPointsEarned, [0.4, 0.4, 0.4]);
+      y -= 14;
+    }
+    y -= 10;
+
+    var qrPayload = "JAMBOJET|" + b.ref + "|" +
+      shortCode(b.flight.from) + "-" + shortCode(b.flight.to) + "|" +
+      b.flight.date + "|" + b.flight.departure + "|" +
+      b.flight.pax + "PAX|" + (b.lastName || "");
+    try {
+      var qrData = buildQRBitmap(qrPayload);
+      var totalSize = qrData.size * 3;
+      pdf.addQR(qrData, A4_W - 40 - totalSize, y - totalSize, 3, [0, 0, 0]);
+      pdf.addRectStroke(A4_W - 44 - totalSize, y - totalSize - 4, totalSize + 8, totalSize + 8);
+    } catch (e) {
+      pdf.addText(A4_W - 200, y - 20, 9, "[QR code unavailable]", [0.8, 0, 0]);
+    }
+
+    pdf.addBoldText(40, y, 11, "Boarding instructions");
+    y -= 16;
+    var instructions = [
+      "1. Present this itinerary and your QR code at the Jambojet check-in counter",
+      "   or self-service kiosk. The QR code encodes your booking reference for verification.",
+      "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before.",
+      "3. Carry a valid government-issued ID matching the name on this itinerary.",
+      "4. Baggage allowances are printed above. Excess baggage is chargeable at the airport.",
+      "5. Manage your booking with reference: " + b.ref + " and last name: " + (b.lastName || "") + ".",
+      "6. Online check-in opens 48 hours before departure."
+    ];
+    instructions.forEach(function (line) {
+      pdf.addText(40, y, 9, line, [0.3, 0.3, 0.3]);
+      y -= 13;
+    });
+
+    pdf.addLine(40, 55, A4_W - 40, 55, [0.9, 0.9, 0.9]);
+    pdf.addText(40, 40, 8, "This document is generated automatically. Not valid for travel without matching ID. Demonstration site.", [0.55, 0.55, 0.55]);
+    pdf.addText(A4_W - 90, 40, 8, "Page 1 of 1", [0.55, 0.55, 0.55]);
+
+    var content = pdf.getContent();
+    var objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + A4_W + " " + A4_H + "] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>",
+      "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
+    ];
+
+    var pdfStr = "%PDF-1.4\n";
+    var offsets = [0];
+    for (var i = 0; i < objects.length; i++) {
+      offsets.push(pdfStr.length);
+      pdfStr += (i + 1) + " 0 obj\n" + objects[i] + "\nendobj\n";
+    }
+    var xrefStart = pdfStr.length;
+    pdfStr += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+    for (var i = 1; i < offsets.length; i++) {
+      var off = String(offsets[i]);
+      while (off.length < 10) off = "0" + off;
+      pdfStr += off + " 00000 n \n";
+    }
+    pdfStr += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
 
     try {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-      }
-      if (typeof QRCode === "undefined") {
-        await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");
-      }
-
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF({ unit: "mm", format: "a4" });
-      var W = doc.internal.pageSize.getWidth();
-      var H = doc.internal.pageSize.getHeight();
-
-      /* Header band */
-      doc.setFillColor(226, 0, 119);
-      doc.rect(0, 0, W, 30, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.text("JAMBOJET", 14, 16);
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.text("E-Ticket / Itinerary", 14, 23);
-      doc.setFontSize(9);
-      doc.text("Booking Ref: " + b.ref, W - 14, 16, { align: "right" });
-      doc.text(prettyDate(b.flight.date), W - 14, 23, { align: "right" });
-
-      /* Primary passenger */
-      var y = 42;
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text("PRIMARY PASSENGER", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      var p = b.passenger.primary;
-      doc.text((p.title ? p.title + " " : "") + p.firstName + " " + p.lastName, 14, y);
-      y += 5;
-      doc.setTextColor(100, 100, 100);
-      doc.text("Email: " + (p.email || "—") + "  ·  Phone: +" + (p.phone || "—"), 14, y);
-      y += 5;
-      doc.text((p.idType || "ID") + ": " + (p.idNumber || "—") + "  ·  " + (p.country || "—"), 14, y);
-      y += 5;
-      doc.text("Fare class: " + (b.flight.fareClass || "Basic") +
-               "  ·  Manage with ref " + b.ref + " + last name " + (b.lastName || ""),
-               14, y);
-      y += 10;
-
-      /* Additional passengers */
-      if (Array.isArray(b.passenger.additional) && b.passenger.additional.length) {
-        doc.setTextColor(26, 26, 26);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.text("Additional passengers", 14, y);
-        y += 6;
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9.5);
-        b.passenger.additional.forEach(function (ap, i) {
-          doc.text(
-            (i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
-            " — " + (ap.idType || "ID") + " " + ap.idNumber + " · DOB " + (ap.dob || "—"),
-            14, y
-          );
-          y += 5;
-        });
-        y += 5;
-      }
-
-      /* Flight boxes */
-      function flightBox(leg, label, yStart) {
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(14, yStart, W - 28, 48, 3, 3, "FD");
-        doc.setTextColor(100, 100, 100);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.5);
-        doc.text(label.toUpperCase() + " · ROUTE", 20, yStart + 8);
-        doc.text("DATE", 90, yStart + 8);
-        doc.text("DEPARTS", 130, yStart + 8);
-        doc.text("ARRIVES", 162, yStart + 8);
-        doc.text("DURATION", 20, yStart + 30);
-        doc.text("AIRCRAFT", 60, yStart + 30);
-        doc.text("FARE CLASS", 120, yStart + 30);
-        doc.text("PASSENGERS", 155, yStart + 30);
-        doc.setTextColor(26, 26, 26);
-        doc.setFontSize(11);
-        doc.text(shortCode(leg.from) + " → " + shortCode(leg.to), 20, yStart + 14);
-        doc.text(leg.date, 90, yStart + 14);
-        doc.text(leg.departure, 130, yStart + 14);
-        doc.text(leg.arrival, 162, yStart + 14);
-        doc.setFontSize(10);
-        doc.text(leg.durationLabel || "—", 20, yStart + 36);
-        doc.text(leg.aircraft || "—", 60, yStart + 36);
-        doc.text(leg.fareClass || "Basic", 120, yStart + 36);
-        doc.text(String(leg.pax || b.flight.pax), 155, yStart + 36);
-        return yStart + 58;
-      }
-
-      y = flightBox(b.outbound || b.flight, "Outbound", y);
-      if (b.returnLeg) y = flightBox(b.returnLeg, "Return", y);
-
-      /* Add-ons */
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(26, 26, 26);
-      doc.text("Add-ons", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text("Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "None"), 14, y);
-      y += 5;
-      doc.text("Seats: " + ((b.addons.seat && b.addons.seat.label) || "Auto-assigned"), 14, y);
-      y += 10;
-
-      /* Total */
-      doc.setDrawColor(226, 0, 119);
-      doc.setLineWidth(0.5);
-      doc.line(14, y, W - 14, y);
-      y += 8;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.setTextColor(226, 0, 119);
-      doc.text("Total paid: KES " + b.total.toLocaleString(), 14, y);
-      y += 5;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(100, 100, 100);
-      doc.text("Payment method: " + (b.paidMethod || "M-Pesa"), 14, y);
-      if (b.paidAt) {
-        doc.text("Paid at: " + prettyDateTime(b.paidAt), W - 14, y, { align: "right" });
-      }
-      y += 5;
-      if (b.loyaltyPointsEarned > 0) {
-        doc.text("Loyalty points earned: " + b.loyaltyPointsEarned, 14, y);
-        y += 5;
-      }
-      y += 8;
-
-      /* QR code */
-      var qrText = "JAMBOJET|" + b.ref + "|" +
-                   shortCode(b.flight.from) + "-" + shortCode(b.flight.to) + "|" +
-                   b.flight.date + "|" + b.flight.departure + "|" +
-                   b.flight.pax + "PAX|" + (b.lastName || "");
-      try {
-        var qrDataUrl = await new Promise(function (resolve, reject) {
-          QRCode.toDataURL(qrText, { width: 260, margin: 1 }, function (err, url) {
-            if (err) reject(err); else resolve(url);
-          });
-        });
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(W - 14 - 52, y, 52, 52, 3, 3, "FD");
-        doc.addImage(qrDataUrl, "PNG", W - 14 - 48, y + 2, 48, 48);
-      } catch (err) {
-        doc.setTextColor(200, 0, 0);
-        doc.text("[QR code unavailable]", W - 14, y + 20, { align: "right" });
-      }
-
-      /* Instructions */
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.text("Boarding instructions", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(60, 60, 60);
-      var instructions =
-        "1. Present this itinerary and your QR code at the Jambojet check-in counter " +
-        "or self-service kiosk. The QR code encodes your booking reference and last name for verification.\n" +
-        "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before departure.\n" +
-        "3. Carry a valid government-issued ID matching the name on this itinerary.\n" +
-        "4. Baggage allowances are printed above. Oversized or excess baggage is chargeable at the airport.\n" +
-        "5. Manage your booking with reference: " + b.ref + " and last name: " + (b.lastName || "") + ".\n" +
-        "6. Online check-in opens 48 hours before departure.";
-      var lines = doc.splitTextToSize(instructions, W - 28 - 60);
-      doc.text(lines, 14, y);
-
-      /* Footer */
-      doc.setDrawColor(232, 232, 238);
-      doc.setLineWidth(0.2);
-      doc.line(14, H - 20, W - 14, H - 20);
-      doc.setFontSize(8);
-      doc.setTextColor(140, 140, 140);
-      doc.text(
-        "This document is generated automatically. It is not valid for travel without matching ID. " +
-        "Demonstration site — not affiliated with Jambojet Ltd.",
-        14, H - 14
-      );
-      doc.text("Page 1 of 1", W - 14, H - 14, { align: "right" });
-
-      doc.save("Jambojet_Itinerary_" + b.ref + ".pdf");
+      var blob = new Blob([pdfStr], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Jambojet_Itinerary_" + b.ref + ".pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     } catch (err) {
-      console.error("[PDF] generation failed:", err);
-      alert("Could not generate the PDF. Please try again.");
-    } finally {
-      pdfBtn.disabled = false;
-      pdfBtn.innerHTML = origHTML;
+      console.error("[PDF] download failed:", err);
+      alert("Could not download the PDF.");
     }
   }
 
-  /* ---------- 14. Auth visual cache ---------- */
-  try {
+  /* ---------- PDF button ---------- */
+  var pdfBtn = $("pdfBtn");
+  pdfBtn.addEventListener("click", function () {
+    pdfBtn.disabled = true;
+    var origHTML = pdfBtn.innerHTML;
+    pdfBtn.innerHTML = '<span class="spinner dark"></span> Generating PDF…';
+    setTimeout(function () {
+      try {
+        buildAndDownloadPDF(booking);
+      } catch (e) {
+        console.error("[PDF] error:", e);
+        alert("Could not generate PDF: " + (e.message || e));
+      } finally {
+        pdfBtn.disabled = false;
+        pdfBtn.innerHTML = origHTML;
+      }
+    }, 50);
+  });
+
+  /* ---------- Resend EmailJS (multi-CDN) ---------- */
+  var EMAILJS_CDNS = [
+    "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js",
+    "https://unpkg.com/@emailjs/browser@3/dist/email.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/emailjs-com/3.2.0/email.min.js"
+  ];
+  function loadScriptWithFallback(urls) {
+    return new Promise(function (resolve, reject) {
+      var idx = 0;
+      function tryNext() {
+        if (idx >= urls.length) { reject(new Error("All CDNs failed")); return; }
+        var url = urls[idx++];
+        var s = document.createElement("script");
+        s.src = url;
+        s.onload = function () { resolve(url); };
+        s.onerror = function () { tryNext(); };
+        document.head.appendChild(s);
+      }
+      tryNext();
+    });
+  }
+  var emailjsLoadPromise = null;
+  function ensureEmailJS() {
+    if (typeof emailjs !== "undefined") {
+      try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+      return Promise.resolve(true);
+    }
+    if (!emailjsLoadPromise) {
+      emailjsLoadPromise = loadScriptWithFallback(EMAILJS_CDNS).then(function () {
+        try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+        return true;
+      }).catch(function () { return false; });
+    }
+    return emailjsLoadPromise;
+  }
+
+  function formatPassengerDetails(p) {
+    var out = [];
+    var prim = p.primary;
+    out.push("1. " + (prim.title ? prim.title + " " : "") + prim.firstName + " " + prim.lastName +
+      " — DOB " + (prim.dob || "N/A") + " · " + (prim.idType || "ID") + " " + prim.idNumber +
+      " · " + (prim.country || ""));
+    if (Array.isArray(p.additional)) {
+      p.additional.forEach(function (ap, i) {
+        out.push((i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
+          " — DOB " + (ap.dob || "N/A") + " · " + (ap.idType || "ID") + " " + ap.idNumber +
+          " · " + (ap.country || ""));
+      });
+    }
+    return out.join("\n");
+  }
+
+  function formatItineraryMessage(b) {
+    var f = b.flight;
+    var lines = [];
+    lines.push("FLIGHT ITINERARY (resent)");
+    lines.push("Booking reference: " + b.ref);
+    lines.push("Last name: " + (b.lastName || ""));
+    lines.push("Fare class: " + (f.fareClass || "Basic"));
+    lines.push("");
+    if (b.outbound) {
+      lines.push("Outbound");
+      lines.push("  Route: " + cityName(b.outbound.from) + " (" + shortCode(b.outbound.from) + ") → " +
+                               cityName(b.outbound.to) + " (" + shortCode(b.outbound.to) + ")");
+      lines.push("  Date: " + prettyDate(b.outbound.date));
+      lines.push("  Departure: " + b.outbound.departure + " · Arrival: " + b.outbound.arrival);
+      lines.push("  Duration: " + b.outbound.durationLabel);
+      lines.push("  Aircraft: " + b.outbound.aircraft);
+      lines.push("");
+    }
+    if (b.returnLeg) {
+      lines.push("Return");
+      lines.push("  Route: " + cityName(b.returnLeg.from) + " → " + cityName(b.returnLeg.to));
+      lines.push("  Date: " + prettyDate(b.returnLeg.date));
+      lines.push("  Departure: " + b.returnLeg.departure + " · Arrival: " + b.returnLeg.arrival);
+      lines.push("");
+    }
+    lines.push("Passengers: " + f.pax);
+    lines.push("Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "None"));
+    lines.push("Seats: " + ((b.addons.seat && b.addons.seat.label) || "Auto-assigned"));
+    lines.push("");
+    lines.push("Total paid: KES " + b.total.toLocaleString());
+    lines.push("Payment method: " + (b.paidMethod || "M-Pesa"));
+    return lines.join("\n");
+  }
+
+  $("resendBtn").addEventListener("click", function () {
+    var btn = $("resendBtn");
+    btn.disabled = true;
+    var origHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner dark"></span> Sending…';
+
+    if (!window.JM || !JM.emailjs || !JM.emailjs.publicKey ||
+        JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") {
+      btn.disabled = false;
+      btn.innerHTML = origHTML;
+      alert("EmailJS is not configured. Cannot resend the itinerary.");
+      return;
+    }
+
+    var primary = booking.passenger.primary;
+    var templateParams = {
+      to_name: (primary.title ? primary.title + " " : "") + primary.lastName,
+      email: primary.email,
+      booking_ref: booking.ref,
+      message: formatItineraryMessage(booking),
+      passenger_details: formatPassengerDetails(booking.passenger),
+      total_paid: "KES " + booking.total.toLocaleString()
+    };
+
+    ensureEmailJS().then(function (ok) {
+      if (!ok) {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+        alert("Could not load EmailJS. Check your connection and try again.");
+        return;
+      }
+      emailjs.send(JM.emailjs.serviceId, JM.emailjs.templateId, templateParams)
+        .then(function () {
+          btn.innerHTML = "Sent ✓";
+          setTimeout(function () {
+            btn.disabled = false;
+            btn.innerHTML = origHTML;
+          }, 1500);
+        })
+        .catch(function (err) {
+          console.warn("[EmailJS] send failed:", err);
+          btn.disabled = false;
+          btn.innerHTML = origHTML;
+          alert("Could not resend email: " + (err.text || err.message || "Unknown error"));
+        });
+    });
+  });
+
+  /* ---------- Auth visual cache ---------- */
+  safe(function () {
     var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
     if (u) {
       $("userChipName").textContent = (u.name || "User").split(" ")[0];
@@ -1414,7 +1718,7 @@ $("yr").textContent = new Date().getFullYear();
       $("userChip").style.display = "inline-flex";
       $("userAvatarDot").style.display = "block";
     }
-  } catch (e) {}
+  });
 
   $("userAvatarBtn").addEventListener("click", function () {
     location.href = "index.html#book";
