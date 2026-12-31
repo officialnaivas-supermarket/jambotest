@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manage Booking | Jambojet</title>
-<meta name="description" content="Find and manage your Jambojet booking. Check in online, download your itinerary, or cancel.">
+<meta name="description" content="Find and manage your Jambojet booking. Check in online (48h before departure), download your itinerary, or cancel.">
 <meta name="theme-color" content="#E20077">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 
 <style>
 /* =========================================================
-   Jambojet · manage.html
-   Manage booking + Online Check-In (48h window) + Loyalty
-   Standalone — only logo + favicon as images
+   Jambojet · manage.html — updated
+   · 48h check-in gate (uses departureTs)
+   · Self-contained PDF + QR
+   · Multi-CDN EmailJS
+   · Asset paths updated
    ========================================================= */
 
 :root{
@@ -58,6 +60,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 14px rgba(226,0,119,.25)}
 .btn-rose:hover:not([disabled]){filter:brightness(1.08);transform:translateY(-1px)}
 .btn-yellow{background:var(--yellow);color:var(--ink)}
+.btn-yellow:hover:not([disabled]){filter:brightness(1.03)}
 .btn-ghost{border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 .btn-ghost:hover{border-color:var(--rose);color:var(--rose)}
 .btn-dark{background:var(--ink);color:#fff}
@@ -105,7 +108,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 }
 .page-head p{color:var(--muted);font-size:13.5px;max-width:640px;line-height:1.55}
 
-/* Main layout */
+/* Layout */
 .manage-wrap{
   display:grid;grid-template-columns:1fr 320px;
   gap:22px;padding:14px 0 50px;align-items:start;
@@ -135,9 +138,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   background:#fff;font-size:14.5px;width:100%;
   transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
 }
-.field input:focus{
-  outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12);
-}
+.field input:focus{outline:none;border-color:var(--rose);box-shadow:0 0 0 3px rgba(226,0,119,.12)}
 .field.invalid input{border-color:var(--danger);box-shadow:0 0 0 3px rgba(211,47,47,.1)}
 .field-hint{font-size:11.5px;color:var(--muted);line-height:1.4;padding-left:2px}
 .field-error{
@@ -168,7 +169,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .booking-view{display:none}
 .booking-view.show{display:block}
 
-/* Status banner */
+/* Banner */
 .booking-banner{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:14px 16px;border-radius:14px;margin-bottom:14px;
@@ -355,7 +356,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .history-item .hi-status.cancelled{background:#FFEBEE;color:#B71C1C}
 .history-item .hi-status.checked-in{background:#EBF5FF;color:#0D47A1}
 
-/* Loyalty card */
+/* Loyalty */
 .loyalty-card{
   background:linear-gradient(135deg,#FFF8DB 0%,#FFE88A 100%);
   border:1px solid var(--yellow);border-radius:18px;padding:18px;
@@ -364,46 +365,32 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   font-size:12px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;
   color:var(--warn);margin-bottom:10px;
 }
-.loyalty-points{
-  display:flex;align-items:baseline;gap:6px;margin-bottom:8px;
-}
-.loyalty-points .num{
-  font-size:32px;font-weight:900;color:var(--warn);line-height:1;
-}
+.loyalty-points{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.loyalty-points .num{font-size:32px;font-weight:900;color:var(--warn);line-height:1}
 .loyalty-points .lbl{font-size:12px;font-weight:800;color:var(--warn)}
 .loyalty-note{font-size:11.5px;color:var(--warn);line-height:1.5}
 .loyalty-note strong{color:#7A4F00}
 
-/* Cancel modal */
+/* Modals */
 .modal-backdrop{
   position:fixed;inset:0;z-index:110;
   background:rgba(26,26,26,.55);
   display:none;align-items:center;justify-content:center;
   padding:18px;
-  animation:fadeIn .18s var(--ease);
 }
 .modal-backdrop.show{display:flex}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .modal{
   width:100%;max-width:440px;background:#fff;
   border-radius:20px;padding:24px;box-shadow:var(--sh-lg);
-  animation:slideUp .22s var(--ease);
 }
-@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
 .modal h3{font-size:17px;font-weight:900;margin-bottom:8px}
 .modal p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap}
 .modal-actions .btn{flex:1;min-width:120px}
 
 /* Check-in modal */
-.checkin-modal .ci-steps{
-  list-style:none;display:flex;flex-direction:column;gap:10px;
-  margin-bottom:16px;
-}
-.checkin-modal .ci-steps li{
-  display:flex;align-items:flex-start;gap:10px;
-  font-size:13px;line-height:1.5;color:var(--ink-2);
-}
+.checkin-modal .ci-steps{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.checkin-modal .ci-steps li{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5;color:var(--ink-2)}
 .checkin-modal .ci-steps .num{
   width:22px;height:22px;border-radius:50%;flex:0 0 auto;
   background:var(--rose);color:#fff;
@@ -413,8 +400,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .checkin-modal .ci-notice{
   padding:10px 12px;border-radius:10px;
   background:#FFF8FC;border:1px solid #FFD6EB;
-  font-size:12px;color:var(--ink-2);line-height:1.5;
-  margin-bottom:14px;
+  font-size:12px;color:var(--ink-2);line-height:1.5;margin-bottom:14px;
 }
 .checkin-modal .ci-notice strong{color:var(--rose)}
 
@@ -437,7 +423,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 .support-row svg{width:15px;height:15px;color:var(--rose);flex:0 0 auto}
 .support-row a{color:var(--rose);font-weight:800}
 
-/* Info pill */
 .info-pill{
   display:flex;align-items:flex-start;gap:10px;
   padding:11px 14px;border-radius:12px;
@@ -466,9 +451,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
 <body>
 
-<!-- =========================================================
-     HEADER
-     ========================================================= -->
+<!-- ============ HEADER ============ -->
 <header class="hdr">
   <div class="wrap hdr-in">
     <div class="hdr-left">
@@ -479,7 +462,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       </a>
     </div>
     <div class="hdr-center">
-      <a href="index.html"><img src="assets/logo.svg" alt="Jambojet"></a>
+      <a href="index.html"><img src="assets/logo.png" alt="Jambojet"></a>
     </div>
     <div class="hdr-right">
       <span class="user-chip" id="userChip" style="display:none">
@@ -498,23 +481,17 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
 <main>
 
-  <!-- =========================================================
-       PAGE HEAD
-       ========================================================= -->
   <div class="wrap page-head">
     <h1>Manage your booking</h1>
     <p>Enter your booking reference and the last name of the primary passenger to retrieve your booking.</p>
   </div>
 
-  <!-- =========================================================
-       MAIN LAYOUT
-       ========================================================= -->
   <div class="wrap manage-wrap">
 
-    <!-- ====== LEFT COLUMN ====== -->
+    <!-- ====== LEFT ====== -->
     <div>
 
-      <!-- LOOKUP CARD -->
+      <!-- LOOKUP -->
       <div class="card">
         <div class="block-head">
           <h2>Find your booking</h2>
@@ -538,13 +515,11 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             <div class="field-hint">Example: JM-A1B2C3</div>
             <div class="field-error" data-for="refInput"></div>
           </div>
-
           <div class="field" id="fieldLast">
             <label for="lastNameInput">Last name of primary passenger <span class="req">*</span></label>
             <input id="lastNameInput" placeholder="As on the ticket" autocomplete="family-name" required>
             <div class="field-error" data-for="lastNameInput"></div>
           </div>
-
           <button type="submit" class="btn btn-rose btn-block" id="lookupBtn">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/>
@@ -559,7 +534,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
       <!-- BOOKING VIEW -->
       <div class="booking-view" id="bookingView">
 
-        <!-- Status banner -->
         <div class="booking-banner" id="bookingBanner">
           <div class="bb-status">
             <span class="bb-ico" id="bannerIco">
@@ -575,23 +549,21 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <div class="bb-ref" id="bannerRef">—</div>
         </div>
 
-        <!-- Ticket card -->
+        <!-- TICKET -->
         <div class="card">
           <div class="block-head">
             <h2>Flight details</h2>
             <p id="flightSubtitle">—</p>
           </div>
 
-          <!-- Outbound ticket -->
           <div class="ticket">
             <div class="ticket-top">
               <div class="ticket-brand">
-                <img src="assets/logo.svg" alt="Jambojet">
+                <img src="assets/logo.png" alt="Jambojet">
                 <div class="bt">e-Ticket</div>
               </div>
               <span class="ticket-class" id="tkClass">Basic</span>
             </div>
-
             <div class="ticket-route">
               <div class="ticket-city">
                 <div class="code" id="tkFromCode">—</div>
@@ -613,7 +585,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
                 <div class="date" id="tkDate2">—</div>
               </div>
             </div>
-
             <div class="ticket-meta">
               <div><span>Passengers</span><strong id="tkPax">—</strong></div>
               <div><span>Aircraft</span><strong id="tkAircraft">—</strong></div>
@@ -622,19 +593,17 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
             </div>
           </div>
 
-          <!-- Return ticket -->
           <div id="returnTicketWrap" style="display:none">
             <div style="height:12px"></div>
             <span class="return-tag">Return flight</span>
             <div class="ticket">
               <div class="ticket-top">
                 <div class="ticket-brand">
-                  <img src="assets/logo.svg" alt="Jambojet">
+                  <img src="assets/logo.png" alt="Jambojet">
                   <div class="bt">e-Ticket · Return</div>
                 </div>
                 <span class="ticket-class" id="tkRClass">Basic</span>
               </div>
-
               <div class="ticket-route">
                 <div class="ticket-city">
                   <div class="code" id="tkRFromCode">—</div>
@@ -656,7 +625,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
                   <div class="date" id="tkRDate2">—</div>
                 </div>
               </div>
-
               <div class="ticket-meta">
                 <div><span>Passengers</span><strong id="tkRPax">—</strong></div>
                 <div><span>Aircraft</span><strong id="tkRAircraft">—</strong></div>
@@ -683,7 +651,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
         </div>
 
-        <!-- Passengers card -->
+        <!-- PASSENGERS -->
         <div class="card">
           <div class="block-head">
             <h2>Passengers</h2>
@@ -694,7 +662,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <div class="detail-row"><span>Phone</span><strong id="paxPhone">—</strong></div>
         </div>
 
-        <!-- Add-ons card -->
+        <!-- ADD-ONS -->
         <div class="card">
           <div class="block-head">
             <h2>Add-ons</h2>
@@ -704,7 +672,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <div class="detail-row"><span>Seats</span><strong id="addonSeat">—</strong></div>
         </div>
 
-        <!-- Payment card -->
+        <!-- PAYMENT -->
         <div class="card">
           <div class="block-head">
             <h2>Payment</h2>
@@ -717,7 +685,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <div class="detail-row total"><span>Total paid</span><span class="amount" id="rcpTotal">—</span></div>
         </div>
 
-        <!-- Actions -->
+        <!-- ACTIONS -->
         <div class="action-row">
           <button type="button" class="btn btn-yellow" id="pdfBtn">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -746,7 +714,6 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
     <!-- ====== SIDEBAR ====== -->
     <aside class="sidebar" aria-label="Loyalty, recent bookings and support">
 
-      <!-- Loyalty panel -->
       <div class="loyalty-card" id="loyaltyCard">
         <h3>Loyalty points</h3>
         <div class="loyalty-points">
@@ -754,20 +721,18 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
           <span class="lbl">pts</span>
         </div>
         <div class="loyalty-note" id="loyNote">
-          <strong>Sign in</strong> to see your loyalty balance. Anonymous bookings earn local points you can redeem on this browser.
+          <strong>Sign in</strong> to see your loyalty balance.
         </div>
       </div>
 
-      <!-- History -->
       <div class="side-card">
         <h3>Recent bookings</h3>
         <div id="historyEmpty" style="font-size:12.5px;color:var(--muted);line-height:1.55">
-          No bookings in this browser yet. Complete a booking and it will appear here.
+          No bookings in this browser yet.
         </div>
         <ul class="history-list" id="historyList"></ul>
       </div>
 
-      <!-- Support -->
       <div class="side-card">
         <h3>Need help?</h3>
         <div class="support-row">
@@ -796,9 +761,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
 
 </main>
 
-<!-- =========================================================
-     CANCEL MODAL
-     ========================================================= -->
+<!-- ============ CANCEL MODAL ============ -->
 <div class="modal-backdrop" id="cancelModal" role="dialog" aria-modal="true">
   <div class="modal">
     <h3>Cancel this booking?</h3>
@@ -813,9 +776,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </div>
 
-<!-- =========================================================
-     CHECK-IN MODAL
-     ========================================================= -->
+<!-- ============ CHECK-IN MODAL ============ -->
 <div class="modal-backdrop" id="checkinModal" role="dialog" aria-modal="true">
   <div class="modal checkin-modal">
     <h3>Confirm online check-in</h3>
@@ -834,9 +795,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </div>
 
-<!-- =========================================================
-     FOOTER
-     ========================================================= -->
+<!-- ============ FOOTER ============ -->
 <footer class="ftr">
   <div class="wrap ftr-in">
     <span>© <span id="yr"></span> Jambojet Demo · payments are simulated</span>
@@ -844,9 +803,7 @@ h1,h2,h3,h4{line-height:1.2;letter-spacing:-.02em}
   </div>
 </footer>
 
-<!-- =========================================================
-     SHARED CONFIG
-     ========================================================= -->
+<!-- ============ SHARED CONFIG ============ -->
 <script>
 window.JM = {
   firebase: {
@@ -867,7 +824,7 @@ window.JM = {
 
 window.DEFAULTS = {
   economyPrice: 999,
-  businessPrice: 7500,
+  businessPrice: 1350,
   advanceDays: 2,
   paybill: "9188111",
   account: "300419",
@@ -881,14 +838,16 @@ window.pad2 = (n) => String(n).padStart(2, "0");
 $("yr").textContent = new Date().getFullYear();
 </script>
 
-<!-- =========================================================
-     PAGE SCRIPT — manage.html
-     ========================================================= -->
+<!-- ============ PAGE SCRIPT — manage.html ============ -->
 <script>
 (function () {
   "use strict";
 
-  /* ---------- 1. Helpers ---------- */
+  function safe(fn) {
+    try { fn(); } catch (e) { console.error("[manage] paint error:", e); }
+  }
+
+  /* ---------- Helpers ---------- */
   function shortCode(str) {
     var m = String(str).match(/\(([^)]+)\)/);
     return m ? m[1] : str;
@@ -899,17 +858,12 @@ $("yr").textContent = new Date().getFullYear();
   function prettyDate(iso) {
     var d = new Date(iso + "T00:00:00");
     if (isNaN(d)) return iso || "—";
-    return d.toLocaleDateString("en-US", {
-      weekday: "short", day: "numeric", month: "short", year: "numeric"
-    });
+    return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
   function prettyDateTime(ms) {
     var d = new Date(ms);
     if (isNaN(d)) return "—";
-    return d.toLocaleString("en-US", {
-      day: "numeric", month: "short", year: "numeric",
-      hour: "2-digit", minute: "2-digit"
-    });
+    return d.toLocaleString("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   function money(n) { return "KES " + Number(n || 0).toLocaleString(); }
   function normalizeRef(s) {
@@ -960,13 +914,12 @@ $("yr").textContent = new Date().getFullYear();
   }
   function hideStatus(el) { el.className = "status-box"; el.innerHTML = ""; }
 
-  /* Clear field errors on input */
   ["refInput", "lastNameInput"].forEach(function (id) {
     var el = $(id);
     el.addEventListener("input", function () { clearFieldError(id); });
   });
 
-  /* ---------- 2. Booking storage helpers ---------- */
+  /* ---------- Booking storage ---------- */
   var currentBooking = null;
   var statusEl = $("lookupStatus");
 
@@ -991,7 +944,49 @@ $("yr").textContent = new Date().getFullYear();
     return null;
   }
 
-  /* ---------- 3. Lookup form ---------- */
+  /* ---------- Departure timestamp helper ---------- */
+  /* Compute the exact departure timestamp in local time.
+     Priority: booking.departureTs > outbound.date + outbound.departure > flight.date + flight.departure */
+  function getDepartureTs(b) {
+    if (!b) return null;
+    if (typeof b.departureTs === "number" && b.departureTs > 0) return b.departureTs;
+    var out = b.outbound || b.flight;
+    if (!out) return null;
+    var dateStr = out.date || (b.flight && b.flight.date);
+    var timeStr = out.departure || (b.flight && b.flight.departure) || "00:00";
+    if (!dateStr) return null;
+    try {
+      var t = new Date(dateStr + "T" + timeStr + ":00").getTime();
+      return isNaN(t) ? null : t;
+    } catch (e) { return null; }
+  }
+
+  /* 48h window: opens exactly 48 hours before departure.
+     Closes 30 min before departure. */
+  function checkinState(b) {
+    var depTs = getDepartureTs(b);
+    if (!depTs) return { state: "unknown" };
+    var now = Date.now();
+    var diffMs = depTs - now;
+    var hours = diffMs / 3600000;
+    var opensIn = diffMs - 48 * 3600000; /* > 0 means not yet open */
+
+    if (b.checkedIn) {
+      return { state: "done", depTs: depTs };
+    }
+    if (hours > 48) {
+      return { state: "locked", depTs: depTs, opensInMs: opensIn };
+    }
+    if (hours >= 0.5) { /* open until 30 min before departure */
+      return { state: "ready", depTs: depTs, hoursToDep: hours };
+    }
+    if (hours < 0.5 && hours >= -24) {
+      return { state: "closed", depTs: depTs };
+    }
+    return { state: "expired", depTs: depTs };
+  }
+
+  /* ---------- Lookup form ---------- */
   var lookupForm = $("lookupForm");
   var lookupBtn = $("lookupBtn");
 
@@ -1031,9 +1026,7 @@ $("yr").textContent = new Date().getFullYear();
           found.passenger.primary.lastName + ".");
         renderBooking(found);
         $("bookingView").classList.add("show");
-        if (!opts.silent) {
-          $("bookingView").scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        if (!opts.silent) $("bookingView").scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         showStatus(statusEl, "error",
           "<strong>No booking found.</strong> Check the reference and last name, " +
@@ -1049,37 +1042,25 @@ $("yr").textContent = new Date().getFullYear();
     lookup($("refInput").value.trim(), $("lastNameInput").value.trim());
   });
 
-  /* ---------- 4. Render booking ---------- */
+  /* ---------- Render booking ---------- */
   function renderBooking(b) {
     var isCancelled = b.cancelled === true;
     var isCheckedIn = b.checkedIn === true;
 
-    /* Banner */
     var banner = $("bookingBanner");
     banner.className = "booking-banner" + (isCancelled ? " cancelled" : isCheckedIn ? " checked-in" : "");
     if (isCancelled) {
-      $("bannerIco").innerHTML =
-        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-          '<path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/>' +
-        '</svg>';
+      $("bannerIco").innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>';
       $("bannerTitle").textContent = "Booking cancelled";
       $("bannerSub").textContent = "Cancelled on " + prettyDateTime(b.cancelledAt);
     } else if (isCheckedIn) {
-      $("bannerIco").innerHTML =
-        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-          '<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>' +
-        '</svg>';
+      $("bannerIco").innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>';
       $("bannerTitle").textContent = "Checked in";
-      $("bannerSub").textContent = "Checked in on " + prettyDateTime(b.checkedInAt) +
-        " · Boarding pass available";
+      $("bannerSub").textContent = "Checked in on " + prettyDateTime(b.checkedInAt) + " · Boarding pass available";
     } else {
-      $("bannerIco").innerHTML =
-        '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-          '<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>' +
-        '</svg>';
+      $("bannerIco").innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>';
       $("bannerTitle").textContent = "Booking confirmed";
-      $("bannerSub").textContent = "Paid on " + prettyDateTime(b.paidAt) +
-        " · " + (b.paidMethod || "M-Pesa");
+      $("bannerSub").textContent = "Paid on " + prettyDateTime(b.paidAt) + " · " + (b.paidMethod || "M-Pesa");
     }
     $("bannerRef").textContent = b.ref || "—";
 
@@ -1088,8 +1069,7 @@ $("yr").textContent = new Date().getFullYear();
     var outbound = b.outbound || f;
     var outClass = outbound.fareClass || f.fareClass || "Basic";
 
-    $("flightSubtitle").textContent =
-      cityName(f.from) + " → " + cityName(f.to) + " · " + prettyDate(f.date);
+    $("flightSubtitle").textContent = cityName(f.from) + " → " + cityName(f.to) + " · " + prettyDate(f.date);
 
     $("tkFromCode").textContent = shortCode(outbound.from || f.from);
     $("tkFromName").textContent = cityName(outbound.from || f.from);
@@ -1149,8 +1129,7 @@ $("yr").textContent = new Date().getFullYear();
 
     /* Passengers */
     var primary = b.passenger.primary || {};
-    var rows = "";
-    rows += passengerRow(primary, 0);
+    var rows = passengerRow(primary, 0);
     if (Array.isArray(b.passenger.additional)) {
       b.passenger.additional.forEach(function (ap, i) {
         rows += passengerRow(ap, i + 1);
@@ -1185,7 +1164,6 @@ $("yr").textContent = new Date().getFullYear();
       $("rcpLoyRow").style.display = "none";
     }
 
-    /* Disable buttons if cancelled */
     if (isCancelled) {
       $("cancelBtn").style.display = "none";
       $("pdfBtn").disabled = true;
@@ -1216,37 +1194,15 @@ $("yr").textContent = new Date().getFullYear();
     );
   }
 
-  /* ---------- 5. Check-in block logic ---------- */
-  /* Unlocks 48 hours before departure datetime (uses outbound date + departure time, in local timezone). */
-  function getDepartureDate(booking) {
-    var out = booking.outbound || booking.flight;
-    var dateStr = out.date || booking.flight.date;
-    var timeStr = out.departure || booking.flight.departure || "00:00";
-    if (!dateStr) return null;
-    try {
-      var d = new Date(dateStr + "T" + timeStr + ":00");
-      return isNaN(d) ? null : d;
-    } catch (e) { return null; }
-  }
-  function hoursUntilDeparture(booking) {
-    var dep = getDepartureDate(booking);
-    if (!dep) return null;
-    return (dep - Date.now()) / 3600000;
-  }
-  function checkinAvailable(booking) {
-    var h = hoursUntilDeparture(booking);
-    if (h === null) return false;
-    return h <= 48 && h >= -24; /* open from 48h before to 24h after */
-  }
-
-  var checkinCountdownTimer = null;
+  /* ---------- Check-in block ---------- */
+  var checkinTimer = null;
 
   function paintCheckinBlock(b) {
     var block = $("checkinBlock");
     var tag = $("cbTag");
     var body = $("cbBody");
     var actions = $("cbActions");
-    if (checkinCountdownTimer) { clearTimeout(checkinCountdownTimer); checkinCountdownTimer = null; }
+    if (checkinTimer) { clearTimeout(checkinTimer); checkinTimer = null; }
 
     if (b.cancelled) {
       block.className = "checkin-block locked";
@@ -1256,7 +1212,9 @@ $("yr").textContent = new Date().getFullYear();
       return;
     }
 
-    if (b.checkedIn) {
+    var st = checkinState(b);
+
+    if (st.state === "done") {
       block.className = "checkin-block done";
       tag.textContent = "Checked in ✓";
       body.innerHTML =
@@ -1274,28 +1232,24 @@ $("yr").textContent = new Date().getFullYear();
       return;
     }
 
-    var h = hoursUntilDeparture(b);
-    if (h === null) {
+    if (st.state === "unknown") {
       block.className = "checkin-block locked";
       tag.textContent = "Not available";
       body.innerHTML = "Check-in timing unavailable for this booking.";
       actions.innerHTML = "";
       return;
     }
-    if (h > 48) {
+
+    if (st.state === "locked") {
       block.className = "checkin-block locked";
       tag.textContent = "Not yet open";
       body.innerHTML =
         'Online check-in opens <strong>48 hours before departure</strong>. ' +
         'Time until it opens: <span class="cb-countdown" id="cbCountdown">—</span>';
 
-      /* Live countdown to opening */
-      var opensInMs = (h - 48) * 3600000;
+      var opensInMs = st.opensInMs;
       function tick() {
-        if (opensInMs <= 0) {
-          paintCheckinBlock(b);
-          return;
-        }
+        if (opensInMs <= 0) { safe(function () { paintCheckinBlock(b); }); return; }
         var totalSec = Math.floor(opensInMs / 1000);
         var days = Math.floor(totalSec / 86400);
         var hrs = Math.floor((totalSec % 86400) / 3600);
@@ -1307,14 +1261,14 @@ $("yr").textContent = new Date().getFullYear();
         var el = $("cbCountdown");
         if (el) el.textContent = disp;
         opensInMs -= 1000;
-        checkinCountdownTimer = setTimeout(tick, 1000);
+        checkinTimer = setTimeout(tick, 1000);
       }
       tick();
       actions.innerHTML = "";
       return;
     }
 
-    if (h < -24) {
+    if (st.state === "closed" || st.state === "expired") {
       block.className = "checkin-block locked";
       tag.textContent = "Window closed";
       body.innerHTML = "Online check-in is closed for this flight. Please proceed to the check-in counter.";
@@ -1322,9 +1276,9 @@ $("yr").textContent = new Date().getFullYear();
       return;
     }
 
-    /* Available */
+    /* ready */
     block.className = "checkin-block ready";
-    tag.textContent = "Open · " + Math.max(0, Math.round(h)) + "h to departure";
+    tag.textContent = "Open · " + Math.max(0, Math.round(st.hoursToDep)) + "h to departure";
     body.innerHTML =
       "Online check-in is open. Confirm your details to receive your boarding pass. " +
       "You can download the boarding pass after check-in.";
@@ -1336,10 +1290,10 @@ $("yr").textContent = new Date().getFullYear();
         'Check in now' +
       '</button>';
     var ciStartBtn = $("ciStartBtn");
-    if (ciStartBtn) ciStartBtn.addEventListener("click", function () { openCheckinModal(); });
+    if (ciStartBtn) ciStartBtn.addEventListener("click", openCheckinModal);
   }
 
-  /* ---------- 6. Check-in modal ---------- */
+  /* ---------- Check-in modal ---------- */
   var checkinModal = $("checkinModal");
   function openCheckinModal() { checkinModal.classList.add("show"); }
   function closeCheckinModal() { checkinModal.classList.remove("show"); }
@@ -1352,7 +1306,15 @@ $("yr").textContent = new Date().getFullYear();
   $("ciConfirmBtn").addEventListener("click", function () {
     if (!currentBooking) return;
     closeCheckinModal();
-    /* Mark checkedIn */
+
+    /* Double-check the 48h window before allowing */
+    var st = checkinState(currentBooking);
+    if (st.state !== "ready") {
+      showStatus(statusEl, "error",
+        "<strong>Check-in not available yet.</strong> Online check-in opens exactly 48 hours before departure.");
+      return;
+    }
+
     var history = getHistory();
     var norm = normalizeRef(currentBooking.ref);
     var updated = null;
@@ -1371,360 +1333,520 @@ $("yr").textContent = new Date().getFullYear();
       renderHistory();
       showStatus(statusEl, "success",
         "<strong>Checked in.</strong> Your boarding pass is now available below.");
-      /* Persist to Firestore if logged in */
-      if (window.__manageMarkCheckedInFirestore) {
-        window.__manageMarkCheckedInFirestore(updated.ref);
-      }
+      if (window.__manageMarkCheckedInFirestore) window.__manageMarkCheckedInFirestore(updated.ref);
     }
   });
 
-  /* ---------- 7. PDF — Itinerary ---------- */
+  /* =========================================================
+     Self-contained PDF
+     ========================================================= */
+  function buildQRBitmap(text) {
+    var payload = String(text).toUpperCase();
+    var SIZE = 33;
+    var ECC_L = 1;
+    var bits = [];
+    function pushBits(n, len) { for (var i = len - 1; i >= 0; i--) bits.push((n >> i) & 1); }
+    pushBits(4, 4);
+    pushBits(payload.length, 8);
+    for (var i = 0; i < payload.length; i++) pushBits(payload.charCodeAt(i), 8);
+    var dataCapacityBits = 640;
+    while (bits.length < dataCapacityBits) {
+      if (bits.length + 4 <= dataCapacityBits) pushBits(0, 4);
+      else break;
+    }
+    while (bits.length % 8 !== 0) bits.push(0);
+    var padBytes = [0xEC, 0x11];
+    var padIdx = 0;
+    while (bits.length < dataCapacityBits) { pushBits(padBytes[padIdx % 2], 8); padIdx++; }
+    var dataCodewords = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var b = 0;
+      for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      dataCodewords.push(b);
+    }
+    var dataBytes = dataCodewords.slice(0, 80);
+    while (dataBytes.length < 80) dataBytes.push(0x00);
+
+    function gfMul(a, b) {
+      var p = 0;
+      for (var i = 0; i < 8; i++) {
+        if (b & 1) p ^= a;
+        var hi = a & 0x80;
+        a = (a << 1) & 0xFF;
+        if (hi) a ^= 0x1D;
+        b >>= 1;
+      }
+      return p;
+    }
+    function gfExp(v) { var r = 1; for (var i = 0; i < v; i++) r = gfMul(r, 2); return r; }
+    var generator = [1];
+    var eccCount = 20;
+    for (var i = 0; i < eccCount; i++) {
+      var factor = gfExp(i);
+      var newGen = new Array(generator.length + 1).fill(0);
+      for (var j = 0; j < generator.length; j++) {
+        newGen[j] ^= gfMul(generator[j], 1);
+        newGen[j + 1] ^= gfMul(generator[j], factor);
+      }
+      generator = newGen;
+    }
+    var buffer = dataBytes.slice();
+    for (var k = 0; k < 80; k++) {
+      var coef = buffer[k];
+      if (coef !== 0) {
+        for (var m = 0; m < generator.length; m++) {
+          buffer[k + m] ^= gfMul(generator[m], coef);
+        }
+      }
+    }
+    var ecc = buffer.slice(80);
+    var codewords = dataBytes.concat(ecc);
+
+    var matrix = [], reserved = [];
+    for (var r = 0; r < SIZE; r++) {
+      matrix.push(new Array(SIZE).fill(0));
+      reserved.push(new Array(SIZE).fill(false));
+    }
+    function setFinder(row, col) {
+      for (var r = -1; r <= 7; r++) {
+        for (var c = -1; c <= 7; c++) {
+          var rr = row + r, cc = col + c;
+          if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+          var fill = false;
+          if (r >= 0 && r <= 6 && c >= 0 && c <= 6) {
+            if (r === 0 || r === 6 || c === 0 || c === 6) fill = true;
+            else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) fill = true;
+          }
+          matrix[rr][cc] = fill ? 1 : 0;
+          reserved[rr][cc] = true;
+        }
+      }
+    }
+    setFinder(0, 0); setFinder(0, SIZE - 7); setFinder(SIZE - 7, 0);
+    for (var i = 8; i < SIZE - 8; i++) {
+      matrix[6][i] = (i % 2 === 0) ? 1 : 0; reserved[6][i] = true;
+      matrix[i][6] = (i % 2 === 0) ? 1 : 0; reserved[i][6] = true;
+    }
+    var alignR = 26, alignC = 26;
+    for (var r = -2; r <= 2; r++) {
+      for (var c = -2; c <= 2; c++) {
+        var rr = alignR + r, cc = alignC + c;
+        if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+        var fill = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0));
+        matrix[rr][cc] = fill ? 1 : 0; reserved[rr][cc] = true;
+      }
+    }
+    var formatPositions = [];
+    for (var i = 0; i <= 8; i++) {
+      if (i !== 6) { formatPositions.push([8, i]); formatPositions.push([i, 8]); }
+    }
+    for (var i = 0; i < 8; i++) formatPositions.push([8, SIZE - 1 - i]);
+    for (var i = 0; i < 7; i++) formatPositions.push([SIZE - 1 - i, 8]);
+    matrix[SIZE - 8][8] = 1; reserved[SIZE - 8][8] = true;
+    formatPositions.forEach(function (p) { reserved[p[0]][p[1]] = true; });
+
+    var bitIndex = 0;
+    var totalDataBits = codewords.length * 8;
+    var direction = -1;
+    var col = SIZE - 1;
+    while (col > 0 && bitIndex < totalDataBits) {
+      if (col === 6) col--;
+      for (var i = 0; i < SIZE; i++) {
+        var r = direction === -1 ? (SIZE - 1 - i) : i;
+        if (reserved[r][col]) continue;
+        if (bitIndex < totalDataBits) {
+          var byteIdx = Math.floor(bitIndex / 8);
+          var bitInByte = 7 - (bitIndex % 8);
+          matrix[r][col] = (codewords[byteIdx] >> bitInByte) & 1;
+          bitIndex++;
+        } else matrix[r][col] = 0;
+        if (col - 1 >= 0 && !reserved[r][col - 1]) {
+          if (bitIndex < totalDataBits) {
+            var byteIdx2 = Math.floor(bitIndex / 8);
+            var bitInByte2 = 7 - (bitIndex % 8);
+            matrix[r][col - 1] = (codewords[byteIdx2] >> bitInByte2) & 1;
+            bitIndex++;
+          } else matrix[r][col - 1] = 0;
+        }
+      }
+      col -= 2;
+      direction = -direction;
+    }
+    var formatData = (ECC_L << 3) | 0;
+    var formatBCH = formatData << 10;
+    var g = 0x537;
+    var t = formatBCH;
+    while (Math.floor(Math.log2(t)) >= 10) t ^= g << (Math.floor(Math.log2(t)) - 10);
+    var formatFinal = ((formatData << 10) | t) ^ 0x5412;
+    var fmtBits = [];
+    for (var i = 14; i >= 0; i--) fmtBits.push((formatFinal >> i) & 1);
+    var fi = 0;
+    for (var i = 0; i <= 8; i++) { if (i === 6) continue; matrix[8][i] = fmtBits[fi++]; }
+    for (var i = 7; i >= 0; i--) matrix[i][8] = fmtBits[fi++];
+    for (var i = 0; i < 8; i++) matrix[8][SIZE - 1 - i] = fmtBits[fi++];
+    for (var i = 0; i < 7; i++) matrix[SIZE - 1 - i][8] = fmtBits[fi++];
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        if (reserved[r][c]) continue;
+        if ((r + c) % 2 === 0) matrix[r][c] = 1 - matrix[r][c];
+      }
+    }
+    return { matrix: matrix, size: SIZE };
+  }
+
+  function buildMinimalPDF() {
+    function pdfEscape(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    }
+    var contentStream = "";
+    function addText(x, y, size, text, color) {
+      var col = color || [0, 0, 0];
+      contentStream += "BT /F1 " + size + " Tf " + col[0] + " " + col[1] + " " + col[2] + " rg " +
+        x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET\n";
+    }
+    function addBoldText(x, y, size, text, color) {
+      var col = color || [0, 0, 0];
+      contentStream += "BT /F2 " + size + " Tf " + col[0] + " " + col[1] + " " + col[2] + " rg " +
+        x + " " + y + " Td (" + pdfEscape(text) + ") Tj ET\n";
+    }
+    function addRect(x, y, w, h, fillColor) {
+      contentStream += fillColor[0] + " " + fillColor[1] + " " + fillColor[2] + " rg " +
+        x + " " + y + " " + w + " " + h + " re f\n";
+    }
+    function addRectStroke(x, y, w, h) {
+      contentStream += "0 0 0 RG 0.5 w " + x + " " + y + " " + w + " " + h + " re S\n";
+    }
+    function addLine(x1, y1, x2, y2, color) {
+      var col = color || [0, 0, 0];
+      contentStream += col[0] + " " + col[1] + " " + col[2] + " RG 0.5 w " +
+        x1 + " " + y1 + " m " + x2 + " " + y2 + " l S\n";
+    }
+    function addQR(qrData, x, y, cellSize, color) {
+      var col = color || [0, 0, 0];
+      contentStream += col[0] + " " + col[1] + " " + col[2] + " rg\n";
+      var matrix = qrData.matrix;
+      var size = qrData.size;
+      for (var r = 0; r < size; r++) {
+        for (var c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            var px = x + c * cellSize;
+            var py = y + (size - 1 - r) * cellSize;
+            contentStream += px + " " + py + " " + cellSize + " " + cellSize + " re f\n";
+          }
+        }
+      }
+    }
+    return { addText, addBoldText, addRect, addRectStroke, addLine, addQR,
+             getContent: function () { return contentStream; } };
+  }
+
+  function downloadPDF(content, filename) {
+    var A4_W = 595.28, A4_H = 841.89;
+    var objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + A4_W + " " + A4_H + "] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>",
+      "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
+    ];
+    var pdfStr = "%PDF-1.4\n";
+    var offsets = [0];
+    for (var i = 0; i < objects.length; i++) {
+      offsets.push(pdfStr.length);
+      pdfStr += (i + 1) + " 0 obj\n" + objects[i] + "\nendobj\n";
+    }
+    var xrefStart = pdfStr.length;
+    pdfStr += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+    for (var i = 1; i < offsets.length; i++) {
+      var off = String(offsets[i]);
+      while (off.length < 10) off = "0" + off;
+      pdfStr += off + " 00000 n \n";
+    }
+    pdfStr += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
+    try {
+      var blob = new Blob([pdfStr], { type: "application/pdf" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (err) {
+      console.error("[PDF] download failed:", err);
+      alert("Could not download the PDF.");
+    }
+  }
+
+  function buildItineraryPDF(b) {
+    var A4_W = 595.28, A4_H = 841.89;
+    var pdf = buildMinimalPDF();
+
+    pdf.addRect(0, A4_H - 85, A4_W, 85, [0.886, 0, 0.467]);
+    pdf.addBoldText(40, A4_H - 50, 22, "JAMBOJET", [1, 1, 1]);
+    pdf.addText(40, A4_H - 70, 10, "E-Ticket / Itinerary", [1, 1, 1]);
+    pdf.addText(430, A4_H - 50, 9, "Booking Ref: " + b.ref, [1, 1, 1]);
+    pdf.addText(430, A4_H - 65, 9, prettyDate(b.flight.date), [1, 1, 1]);
+
+    var y = A4_H - 115;
+    pdf.addBoldText(40, y, 12, "PRIMARY PASSENGER");
+    y -= 18;
+    var p = b.passenger.primary;
+    pdf.addText(40, y, 11, (p.title ? p.title + " " : "") + p.firstName + " " + p.lastName);
+    y -= 16;
+    pdf.addText(40, y, 9, "Email: " + (p.email || "—") + "  ·  Phone: +" + (p.phone || "—"), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, (p.idType || "ID") + ": " + (p.idNumber || "—") + "  ·  " + (p.country || "—"), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Fare class: " + (b.flight.fareClass || "Basic"), [0.4, 0.4, 0.4]);
+    y -= 24;
+
+    function drawFlightBox(leg, label) {
+      var boxTop = y;
+      pdf.addRectStroke(40, boxTop - 110, A4_W - 80, 110);
+      pdf.addBoldText(48, boxTop - 18, 8, label.toUpperCase() + " · ROUTE", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(230, boxTop - 18, 8, "DATE", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(360, boxTop - 18, 8, "DEPARTS", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(450, boxTop - 18, 8, "ARRIVES", [0.4, 0.4, 0.4]);
+      pdf.addText(48, boxTop - 42, 14, shortCode(leg.from) + " → " + shortCode(leg.to));
+      pdf.addText(230, boxTop - 42, 12, leg.date);
+      pdf.addText(360, boxTop - 42, 12, leg.departure || "—");
+      pdf.addText(450, boxTop - 42, 12, leg.arrival || "—");
+      pdf.addBoldText(48, boxTop - 75, 8, "DURATION", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(150, boxTop - 75, 8, "AIRCRAFT", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(310, boxTop - 75, 8, "FARE CLASS", [0.4, 0.4, 0.4]);
+      pdf.addBoldText(440, boxTop - 75, 8, "PASSENGERS", [0.4, 0.4, 0.4]);
+      pdf.addText(48, boxTop - 95, 10, leg.durationLabel || "—");
+      pdf.addText(150, boxTop - 95, 10, leg.aircraft || "—");
+      pdf.addText(310, boxTop - 95, 10, leg.fareClass || "Basic");
+      pdf.addText(440, boxTop - 95, 10, String(leg.pax || b.flight.pax));
+      y -= 125;
+    }
+    drawFlightBox(b.outbound || b.flight, "Outbound");
+    if (b.returnLeg) drawFlightBox(b.returnLeg, "Return");
+
+    pdf.addBoldText(40, y, 11, "Add-ons");
+    y -= 16;
+    pdf.addText(40, y, 10, "Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "None"));
+    y -= 14;
+    pdf.addText(40, y, 10, "Seats: " + ((b.addons.seat && b.addons.seat.label) || "Auto-assigned"));
+    y -= 22;
+    pdf.addLine(40, y, A4_W - 40, y, [0.886, 0, 0.467]);
+    y -= 20;
+    pdf.addBoldText(40, y, 12, "Total paid: KES " + b.total.toLocaleString(), [0.886, 0, 0.467]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Payment method: " + (b.paidMethod || "M-Pesa"), [0.4, 0.4, 0.4]);
+    pdf.addText(400, y, 9, "Paid at: " + prettyDateTime(b.paidAt), [0.4, 0.4, 0.4]);
+    y -= 14;
+
+    var qrPayload = "JAMBOJET|" + b.ref + "|" +
+      shortCode(b.flight.from) + "-" + shortCode(b.flight.to) + "|" +
+      b.flight.date + "|" + b.flight.departure + "|" +
+      b.flight.pax + "PAX|" + (b.lastName || "");
+    try {
+      var qrData = buildQRBitmap(qrPayload);
+      var totalSize = qrData.size * 3;
+      pdf.addQR(qrData, A4_W - 40 - totalSize, y - totalSize, 3, [0, 0, 0]);
+      pdf.addRectStroke(A4_W - 44 - totalSize, y - totalSize - 4, totalSize + 8, totalSize + 8);
+    } catch (e) {
+      pdf.addText(A4_W - 200, y - 20, 9, "[QR code unavailable]", [0.8, 0, 0]);
+    }
+
+    pdf.addBoldText(40, y, 11, "Boarding instructions");
+    y -= 16;
+    var instr = [
+      "1. Present this itinerary and your QR code at the check-in counter or kiosk.",
+      "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before.",
+      "3. Carry a valid ID matching the name on this itinerary.",
+      "4. Manage your booking with reference: " + b.ref + " and last name: " + (b.lastName || "") + ".",
+      "5. Online check-in opens exactly 48 hours before departure."
+    ];
+    instr.forEach(function (line) {
+      pdf.addText(40, y, 9, line, [0.3, 0.3, 0.3]);
+      y -= 13;
+    });
+    pdf.addLine(40, 55, A4_W - 40, 55, [0.9, 0.9, 0.9]);
+    pdf.addText(40, 40, 8, "Demonstration site — not affiliated with Jambojet Ltd.", [0.55, 0.55, 0.55]);
+
+    downloadPDF(pdf.getContent(), "Jambojet_Itinerary_" + b.ref + ".pdf");
+  }
+
+  function buildBoardingPassPDF(b) {
+    var A4_W = 595.28, A4_H = 841.89;
+    var pdf = buildMinimalPDF();
+
+    var outbound = b.outbound || b.flight;
+    var p = b.passenger.primary;
+
+    pdf.addRect(0, A4_H - 70, A4_W, 70, [0.886, 0, 0.467]);
+    pdf.addBoldText(40, A4_H - 40, 22, "JAMBOJET", [1, 1, 1]);
+    pdf.addText(40, A4_H - 58, 10, "BOARDING PASS", [1, 1, 1]);
+    pdf.addText(430, A4_H - 40, 9, "Ref: " + b.ref, [1, 1, 1]);
+
+    var y = A4_H - 105;
+    pdf.addBoldText(40, y, 14, (p.title ? p.title + " " : "") + p.firstName + " " + p.lastName);
+    y -= 16;
+    pdf.addText(40, y, 9, "Checked in: " + prettyDateTime(b.checkedInAt || Date.now()), [0.4, 0.4, 0.4]);
+    y -= 14;
+    pdf.addText(40, y, 9, "Fare class: " + (outbound.fareClass || b.flight.fareClass || "Basic"), [0.4, 0.4, 0.4]);
+    y -= 26;
+
+    /* Route box */
+    pdf.addRectStroke(40, y - 120, A4_W - 80, 120);
+    pdf.addBoldText(48, y - 18, 8, "FROM", [0.4, 0.4, 0.4]);
+    pdf.addBoldText(180, y - 18, 8, "TO", [0.4, 0.4, 0.4]);
+    pdf.addBoldText(310, y - 18, 8, "DATE", [0.4, 0.4, 0.4]);
+    pdf.addBoldText(450, y - 18, 8, "DEPARTS", [0.4, 0.4, 0.4]);
+    pdf.addBoldText(48, y - 42, 18, shortCode(outbound.from));
+    pdf.addBoldText(180, y - 42, 18, shortCode(outbound.to));
+    pdf.addText(310, y - 42, 14, prettyDate(outbound.date));
+    pdf.addText(450, y - 42, 14, outbound.departure || "—");
+    pdf.addText(48, y - 65, 9, cityName(outbound.from), [0.4, 0.4, 0.4]);
+    pdf.addText(180, y - 65, 9, cityName(outbound.to), [0.4, 0.4, 0.4]);
+    pdf.addText(310, y - 65, 9, "Arrives " + (outbound.arrival || "—"), [0.4, 0.4, 0.4]);
+    y -= 140;
+
+    /* QR */
+    var qrPayload = "BOARDING|" + b.ref + "|" + (b.lastName || "") + "|" +
+      shortCode(outbound.from) + "-" + shortCode(outbound.to) + "|" +
+      outbound.date + "|" + outbound.departure + "|" + b.flight.pax + "PAX";
+    try {
+      var qrData = buildQRBitmap(qrPayload);
+      var totalSize = qrData.size * 4;
+      pdf.addQR(qrData, 40, y - totalSize, 4, [0, 0, 0]);
+      pdf.addRectStroke(36, y - totalSize - 4, totalSize + 8, totalSize + 8);
+      y -= totalSize + 20;
+    } catch (e) {
+      pdf.addText(40, y - 20, 9, "[QR code unavailable]", [0.8, 0, 0]);
+      y -= 40;
+    }
+
+    pdf.addBoldText(40, y, 11, "Boarding instructions");
+    y -= 16;
+    var instr = [
+      "Gate closes 20 minutes before departure.",
+      "Present this boarding pass and your ID at security and at the gate.",
+      "Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "Hand luggage only"),
+      "Seat: " + ((b.addons.seat && b.addons.seat.label) || "Assigned at gate"),
+      "Reference: " + b.ref + "  ·  Last name: " + (b.lastName || "")
+    ];
+    instr.forEach(function (line) {
+      pdf.addText(40, y, 9, line, [0.3, 0.3, 0.3]);
+      y -= 13;
+    });
+    pdf.addLine(40, 55, A4_W - 40, 55, [0.9, 0.9, 0.9]);
+    pdf.addText(40, 40, 8, "Demonstration site — not affiliated with Jambojet Ltd.", [0.55, 0.55, 0.55]);
+
+    downloadPDF(pdf.getContent(), "Jambojet_BoardingPass_" + b.ref + ".pdf");
+  }
+
+  /* ---------- PDF buttons ---------- */
   var pdfBtn = $("pdfBtn");
   pdfBtn.addEventListener("click", function () {
     if (!currentBooking) return;
-    if (currentBooking.cancelled) {
-      alert("This booking has been cancelled.");
-      return;
-    }
-    generateItineraryPDF(currentBooking);
+    if (currentBooking.cancelled) { alert("This booking has been cancelled."); return; }
+    pdfBtn.disabled = true;
+    var orig = pdfBtn.innerHTML;
+    pdfBtn.innerHTML = '<span class="spinner dark"></span> Generating PDF…';
+    setTimeout(function () {
+      try { buildItineraryPDF(currentBooking); }
+      catch (e) { console.error("[PDF] error:", e); alert("Could not generate PDF: " + (e.message || e)); }
+      finally { pdfBtn.disabled = false; pdfBtn.innerHTML = orig; }
+    }, 50);
   });
 
-  function loadScript(src) {
+  function generateBoardingPassPDF(b) {
+    try {
+      buildBoardingPassPDF(b);
+    } catch (e) {
+      console.error("[BoardPass] error:", e);
+      alert("Could not generate boarding pass: " + (e.message || e));
+    }
+  }
+
+  /* ---------- Resend email (multi-CDN) ---------- */
+  var EMAILJS_CDNS = [
+    "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js",
+    "https://unpkg.com/@emailjs/browser@3/dist/email.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/emailjs-com/3.2.0/email.min.js"
+  ];
+  function loadScriptWithFallback(urls) {
     return new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      s.src = src; s.onload = resolve; s.onerror = reject;
-      document.head.appendChild(s);
+      var idx = 0;
+      function tryNext() {
+        if (idx >= urls.length) { reject(new Error("All CDNs failed")); return; }
+        var url = urls[idx++];
+        var s = document.createElement("script");
+        s.src = url;
+        s.onload = function () { resolve(url); };
+        s.onerror = function () { tryNext(); };
+        document.head.appendChild(s);
+      }
+      tryNext();
     });
   }
-
-  async function ensurePdfLibs() {
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+  var emailjsLoadPromise = null;
+  function ensureEmailJS() {
+    if (typeof emailjs !== "undefined") {
+      try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+      return Promise.resolve(true);
     }
-    if (typeof QRCode === "undefined") {
-      await loadScript("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js");
+    if (!emailjsLoadPromise) {
+      emailjsLoadPromise = loadScriptWithFallback(EMAILJS_CDNS).then(function () {
+        try { emailjs.init(window.JM.emailjs.publicKey); } catch (e) {}
+        return true;
+      }).catch(function () { return false; });
     }
+    return emailjsLoadPromise;
   }
 
-  async function generateItineraryPDF(b) {
-    pdfBtn.disabled = true;
-    var origHTML = pdfBtn.innerHTML;
-    pdfBtn.innerHTML = '<span class="spinner dark"></span> Generating PDF…';
-
-    try {
-      await ensurePdfLibs();
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF({ unit: "mm", format: "a4" });
-      var W = doc.internal.pageSize.getWidth();
-      var H = doc.internal.pageSize.getHeight();
-
-      /* Header band */
-      doc.setFillColor(226, 0, 119);
-      doc.rect(0, 0, W, 30, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.text("JAMBOJET", 14, 16);
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.text("E-Ticket / Itinerary", 14, 23);
-      doc.setFontSize(9);
-      doc.text("Booking Ref: " + b.ref, W - 14, 16, { align: "right" });
-      doc.text(prettyDate(b.flight.date), W - 14, 23, { align: "right" });
-
-      /* Primary */
-      var y = 42;
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.text("PRIMARY PASSENGER", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      var p = b.passenger.primary;
-      doc.text((p.title ? p.title + " " : "") + p.firstName + " " + p.lastName, 14, y);
-      y += 5;
-      doc.setTextColor(100, 100, 100);
-      doc.text("Email: " + (p.email || "—") + "  ·  Phone: +" + (p.phone || "—"), 14, y);
-      y += 5;
-      doc.text((p.idType || "ID") + ": " + (p.idNumber || "—") + "  ·  " + (p.country || "—"), 14, y);
-      y += 5;
-      doc.text("Fare class: " + (b.flight.fareClass || "Basic") +
-               "  ·  Manage with ref " + b.ref + " + last name " + (b.lastName || ""), 14, y);
-      y += 10;
-
-      /* Additional passengers */
-      if (Array.isArray(b.passenger.additional) && b.passenger.additional.length) {
-        doc.setTextColor(26, 26, 26);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
-        doc.text("Additional passengers", 14, y);
-        y += 6;
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9.5);
-        b.passenger.additional.forEach(function (ap, i) {
-          doc.text(
-            (i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
-            " — " + (ap.idType || "ID") + " " + ap.idNumber + " · DOB " + (ap.dob || "—"),
-            14, y
-          );
-          y += 5;
-        });
-        y += 5;
-      }
-
-      /* Flight boxes */
-      function flightBox(leg, label, yStart) {
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(14, yStart, W - 28, 48, 3, 3, "FD");
-        doc.setTextColor(100, 100, 100);
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.5);
-        doc.text(label.toUpperCase() + " · ROUTE", 20, yStart + 8);
-        doc.text("DATE", 90, yStart + 8);
-        doc.text("DEPARTS", 130, yStart + 8);
-        doc.text("ARRIVES", 162, yStart + 8);
-        doc.text("DURATION", 20, yStart + 30);
-        doc.text("AIRCRAFT", 60, yStart + 30);
-        doc.text("FARE CLASS", 120, yStart + 30);
-        doc.text("PASSENGERS", 155, yStart + 30);
-        doc.setTextColor(26, 26, 26);
-        doc.setFontSize(11);
-        doc.text(shortCode(leg.from) + " → " + shortCode(leg.to), 20, yStart + 14);
-        doc.text(leg.date, 90, yStart + 14);
-        doc.text(leg.departure, 130, yStart + 14);
-        doc.text(leg.arrival, 162, yStart + 14);
-        doc.setFontSize(10);
-        doc.text(leg.durationLabel || "—", 20, yStart + 36);
-        doc.text(leg.aircraft || "—", 60, yStart + 36);
-        doc.text(leg.fareClass || "Basic", 120, yStart + 36);
-        doc.text(String(leg.pax || b.flight.pax), 155, yStart + 36);
-        return yStart + 58;
-      }
-
-      y = flightBox(b.outbound || b.flight, "Outbound", y);
-      if (b.returnLeg) y = flightBox(b.returnLeg, "Return", y);
-
-      /* Add-ons */
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(26, 26, 26);
-      doc.text("Add-ons", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text("Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "None"), 14, y);
-      y += 5;
-      doc.text("Seats: " + ((b.addons.seat && b.addons.seat.label) || "Auto-assigned"), 14, y);
-      y += 10;
-
-      /* Total */
-      doc.setDrawColor(226, 0, 119);
-      doc.setLineWidth(0.5);
-      doc.line(14, y, W - 14, y);
-      y += 8;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(12);
-      doc.setTextColor(226, 0, 119);
-      doc.text("Total paid: KES " + b.total.toLocaleString(), 14, y);
-      y += 5;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
-      doc.setTextColor(100, 100, 100);
-      doc.text("Payment method: " + (b.paidMethod || "M-Pesa"), 14, y);
-      if (b.paidAt) doc.text("Paid at: " + prettyDateTime(b.paidAt), W - 14, y, { align: "right" });
-      y += 14;
-
-      /* QR code */
-      var qrText = "JAMBOJET|" + b.ref + "|" +
-                   shortCode(b.flight.from) + "-" + shortCode(b.flight.to) + "|" +
-                   b.flight.date + "|" + b.flight.departure + "|" +
-                   b.flight.pax + "PAX|" + (b.lastName || "");
-      try {
-        var qrDataUrl = await new Promise(function (resolve, reject) {
-          QRCode.toDataURL(qrText, { width: 260, margin: 1 }, function (err, url) {
-            if (err) reject(err); else resolve(url);
-          });
-        });
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(W - 14 - 52, y, 52, 52, 3, 3, "FD");
-        doc.addImage(qrDataUrl, "PNG", W - 14 - 48, y + 2, 48, 48);
-      } catch (err) {
-        doc.setTextColor(200, 0, 0);
-        doc.text("[QR code unavailable]", W - 14, y + 20, { align: "right" });
-      }
-
-      /* Instructions */
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.text("Boarding instructions", 14, y);
-      y += 6;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(60, 60, 60);
-      var instructions =
-        "1. Present this itinerary and your QR code at the Jambojet check-in counter " +
-        "or self-service kiosk. The QR code encodes your booking reference and last name for verification.\n" +
-        "2. Arrive at least 90 minutes before departure. Check-in closes 30 minutes before departure.\n" +
-        "3. Carry a valid government-issued ID matching the name on this itinerary.\n" +
-        "4. Baggage allowances are printed above. Oversized or excess baggage is chargeable at the airport.\n" +
-        "5. Manage your booking with reference: " + b.ref + " and last name: " + (b.lastName || "") + ".\n" +
-        "6. Online check-in opens 48 hours before departure.";
-      var lines = doc.splitTextToSize(instructions, W - 28 - 60);
-      doc.text(lines, 14, y);
-
-      /* Footer */
-      doc.setDrawColor(232, 232, 238);
-      doc.setLineWidth(0.2);
-      doc.line(14, H - 20, W - 14, H - 20);
-      doc.setFontSize(8);
-      doc.setTextColor(140, 140, 140);
-      doc.text(
-        "This document is generated automatically. It is not valid for travel without matching ID. " +
-        "Demonstration site — not affiliated with Jambojet Ltd.",
-        14, H - 14
-      );
-      doc.text("Page 1 of 1", W - 14, H - 14, { align: "right" });
-
-      doc.save("Jambojet_Itinerary_" + b.ref + ".pdf");
-    } catch (err) {
-      console.error("[PDF] generation failed:", err);
-      alert("Could not generate the PDF. Please try again.");
-    } finally {
-      pdfBtn.disabled = false;
-      pdfBtn.innerHTML = origHTML;
+  function buildEmailMessage(b) {
+    var f = b.flight;
+    var lines = [];
+    lines.push("FLIGHT ITINERARY (resent)");
+    lines.push("Booking reference: " + b.ref);
+    lines.push("Last name: " + (b.lastName || ""));
+    lines.push("");
+    if (b.outbound) {
+      lines.push("Outbound");
+      lines.push("  Route: " + cityName(b.outbound.from) + " → " + cityName(b.outbound.to));
+      lines.push("  Date: " + prettyDate(b.outbound.date));
+      lines.push("  Departure: " + b.outbound.departure + " · Arrival: " + b.outbound.arrival);
+      lines.push("");
     }
+    if (b.returnLeg) {
+      lines.push("Return");
+      lines.push("  Route: " + cityName(b.returnLeg.from) + " → " + cityName(b.returnLeg.to));
+      lines.push("  Date: " + prettyDate(b.returnLeg.date));
+      lines.push("");
+    }
+    lines.push("Passengers: " + f.pax);
+    lines.push("Baggage: " + ((b.addons && b.addons.baggage && b.addons.baggage.label) || "None"));
+    lines.push("Seats: " + ((b.addons && b.addons.seat && b.addons.seat.label) || "Auto-assigned"));
+    lines.push("");
+    lines.push("Total paid: KES " + b.total.toLocaleString());
+    return lines.join("\n");
+  }
+  function buildPassengerDetails(p) {
+    var out = [];
+    var prim = p.primary;
+    out.push("1. " + (prim.title ? prim.title + " " : "") + prim.firstName + " " + prim.lastName +
+      " — DOB " + (prim.dob || "N/A") + " · " + (prim.idType || "ID") + " " + prim.idNumber +
+      " · " + (prim.country || ""));
+    if (Array.isArray(p.additional)) {
+      p.additional.forEach(function (ap, i) {
+        out.push((i + 2) + ". " + (ap.title ? ap.title + " " : "") + ap.firstName + " " + ap.lastName +
+          " — DOB " + (ap.dob || "N/A") + " · " + (ap.idType || "ID") + " " + ap.idNumber +
+          " · " + (ap.country || ""));
+      });
+    }
+    return out.join("\n");
   }
 
-  /* ---------- 8. PDF — Boarding pass (after check-in) ---------- */
-  async function generateBoardingPassPDF(b) {
-    try {
-      await ensurePdfLibs();
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF({ unit: "mm", format: "a4" });
-      var W = doc.internal.pageSize.getWidth();
-      var H = doc.internal.pageSize.getHeight();
-
-      var outbound = b.outbound || b.flight;
-      var p = b.passenger.primary;
-
-      /* Header */
-      doc.setFillColor(226, 0, 119);
-      doc.rect(0, 0, W, 26, "F");
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(20);
-      doc.text("JAMBOJET", 14, 15);
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.text("BOARDING PASS", 14, 22);
-      doc.setFontSize(9);
-      doc.text("Ref: " + b.ref, W - 14, 15, { align: "right" });
-
-      var y = 38;
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.text((p.title ? p.title + " " : "") + p.firstName + " " + p.lastName, 14, y);
-      y += 5;
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(100, 100, 100);
-      doc.text("Checked in: " + prettyDateTime(b.checkedInAt || Date.now()), 14, y);
-      y += 5;
-      doc.text("Fare class: " + (outbound.fareClass || b.flight.fareClass || "Basic"), 14, y);
-      y += 10;
-
-      /* Route box */
-      doc.setFillColor(250, 250, 252);
-      doc.setDrawColor(232, 232, 238);
-      doc.roundedRect(14, y, W - 28, 44, 3, 3, "FD");
-      doc.setTextColor(100, 100, 100);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.text("FROM", 20, y + 8);
-      doc.text("TO", 90, y + 8);
-      doc.text("DATE", 130, y + 8);
-      doc.text("DEPARTS", 160, y + 8);
-      doc.setTextColor(26, 26, 26);
-      doc.setFontSize(16);
-      doc.text(shortCode(outbound.from), 20, y + 18);
-      doc.text(shortCode(outbound.to), 90, y + 18);
-      doc.setFontSize(12);
-      doc.text(prettyDate(outbound.date), 130, y + 18);
-      doc.text(outbound.departure || "—", 160, y + 18);
-      doc.setFontSize(9);
-      doc.setTextColor(100, 100, 100);
-      doc.text(cityName(outbound.from), 20, y + 26);
-      doc.text(cityName(outbound.to), 90, y + 26);
-      doc.text("Arrives " + (outbound.arrival || "—"), 130, y + 26);
-      y += 54;
-
-      /* QR code */
-      var qrText = "BOARDING|" + b.ref + "|" + (b.lastName || "") + "|" +
-                   shortCode(outbound.from) + "-" + shortCode(outbound.to) + "|" +
-                   outbound.date + "|" + outbound.departure + "|" + b.flight.pax + "PAX";
-      try {
-        var qrDataUrl = await new Promise(function (resolve, reject) {
-          QRCode.toDataURL(qrText, { width: 260, margin: 1 }, function (err, url) {
-            if (err) reject(err); else resolve(url);
-          });
-        });
-        doc.setFillColor(250, 250, 252);
-        doc.setDrawColor(232, 232, 238);
-        doc.roundedRect(14, y, 60, 60, 3, 3, "FD");
-        doc.addImage(qrDataUrl, "PNG", 17, y + 3, 54, 54);
-      } catch (err) {
-        doc.setTextColor(200, 0, 0);
-        doc.text("[QR code unavailable]", 14, y + 30);
-      }
-
-      /* Instructions next to QR */
-      doc.setTextColor(26, 26, 26);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.text("Boarding instructions", 80, y + 6);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(60, 60, 60);
-      var instr =
-        "Gate closes 20 minutes before departure.\n" +
-        "Present this boarding pass and your ID at security and at the gate.\n" +
-        "Baggage: " + ((b.addons.baggage && b.addons.baggage.label) || "Hand luggage only") + "\n" +
-        "Seat: " + ((b.addons.seat && b.addons.seat.label) || "Assigned at gate");
-      doc.text(doc.splitTextToSize(instr, 110), 80, y + 12);
-      y += 70;
-
-      /* Footer */
-      doc.setDrawColor(232, 232, 238);
-      doc.setLineWidth(0.2);
-      doc.line(14, H - 20, W - 14, H - 20);
-      doc.setFontSize(8);
-      doc.setTextColor(140, 140, 140);
-      doc.text(
-        "This boarding pass is generated automatically. Not valid without matching ID. " +
-        "Demonstration site — not affiliated with Jambojet Ltd.",
-        14, H - 14
-      );
-      doc.text("Page 1 of 1", W - 14, H - 14, { align: "right" });
-
-      doc.save("Jambojet_BoardingPass_" + b.ref + ".pdf");
-    } catch (err) {
-      console.error("[BoardPass] generation failed:", err);
-      alert("Could not generate the boarding pass. Please try again.");
-    }
-  }
-
-  /* ---------- 9. Resend email ---------- */
   var emailBtn = $("emailBtn");
   emailBtn.addEventListener("click", function () {
     if (!currentBooking) return;
     if (currentBooking.cancelled) { alert("This booking has been cancelled."); return; }
-    if (!window.JM || !JM.emailjs || !JM.emailjs.publicKey ||
-        JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") {
+    if (!window.JM || !JM.emailjs || !JM.emailjs.publicKey || JM.emailjs.publicKey === "PASTE_PUBLIC_KEY") {
       alert("EmailJS is not configured. Cannot resend the itinerary.");
       return;
     }
@@ -1733,129 +1855,50 @@ $("yr").textContent = new Date().getFullYear();
     var origHTML = emailBtn.innerHTML;
     emailBtn.innerHTML = '<span class="spinner dark"></span> Sending…';
 
-    function buildMessage(b) {
-      var f = b.flight;
-      var lines = [];
-      lines.push("FLIGHT ITINERARY (resent)");
-      lines.push("Booking reference: " + b.ref);
-      lines.push("Last name: " + (b.lastName || ""));
-      lines.push("");
-      lines.push("Outbound");
-      lines.push("  Route: " + cityName(f.from) + " (" + shortCode(f.from) + ") → " +
-                               cityName(f.to) + " (" + shortCode(f.to) + ")");
-      lines.push("  Date: " + prettyDate(f.date));
-      lines.push("  Departure: " + f.departure + " · Arrival: " + f.arrival);
-      lines.push("  Duration: " + f.durationLabel);
-      lines.push("  Aircraft: " + f.aircraft);
-      lines.push("  Class: " + (f.fareClass || "Basic"));
-      lines.push("");
-      if (b.returnLeg) {
-        lines.push("Return");
-        lines.push("  Route: " + cityName(b.returnLeg.from) + " → " + cityName(b.returnLeg.to));
-        lines.push("  Date: " + prettyDate(b.returnLeg.date));
-        lines.push("  Departure: " + b.returnLeg.departure + " · Arrival: " + b.returnLeg.arrival);
-        lines.push("");
-      }
-      lines.push("Passengers: " + f.pax);
-      lines.push("Baggage: " + ((b.addons && b.addons.baggage && b.addons.baggage.label) || "None"));
-      lines.push("Seats: " + ((b.addons && b.addons.seat && b.addons.seat.label) || "Auto-assigned"));
-      lines.push("");
-      lines.push("Total paid: KES " + b.total.toLocaleString());
-      lines.push("Payment method: " + (b.paidMethod || "M-Pesa"));
-      return lines.join("\n");
-    }
-    function buildPassengerDetails(p) {
-      var out = [];
-      var prim = p.primary;
-      out.push(
-        "1. " + (prim.title ? prim.title + " " : "") +
-        prim.firstName + " " + prim.lastName +
-        " — DOB " + (prim.dob || "N/A") +
-        " · " + (prim.idType || "ID") + " " + prim.idNumber +
-        " · " + (prim.country || "")
-      );
-      if (Array.isArray(p.additional)) {
-        p.additional.forEach(function (ap, i) {
-          out.push(
-            (i + 2) + ". " + (ap.title ? ap.title + " " : "") +
-            ap.firstName + " " + ap.lastName +
-            " — DOB " + (ap.dob || "N/A") +
-            " · " + (ap.idType || "ID") + " " + ap.idNumber +
-            " · " + (ap.country || "")
-          );
-        });
-      }
-      return out.join("\n");
-    }
-
     var primary = currentBooking.passenger.primary;
     var templateParams = {
       to_name: (primary.title ? primary.title + " " : "") + primary.lastName,
       email: primary.email,
       booking_ref: currentBooking.ref,
-      message: buildMessage(currentBooking),
+      message: buildEmailMessage(currentBooking),
       passenger_details: buildPassengerDetails(currentBooking.passenger),
       total_paid: "KES " + currentBooking.total.toLocaleString()
     };
 
-    function doSend() {
-      try {
-        emailjs.send(
-          JM.emailjs.serviceId,
-          JM.emailjs.templateId,
-          templateParams
-        ).then(function () {
+    ensureEmailJS().then(function (ok) {
+      if (!ok) {
+        emailBtn.disabled = false; emailBtn.innerHTML = origHTML;
+        showStatus(statusEl, "error", "<strong>Could not load EmailJS.</strong> Check your connection.");
+        return;
+      }
+      emailjs.send(JM.emailjs.serviceId, JM.emailjs.templateId, templateParams)
+        .then(function () {
           showStatus(statusEl, "success",
             "<strong>Itinerary sent.</strong> Check " + primary.email + " in a few moments.");
-        }).catch(function (err) {
+        })
+        .catch(function (err) {
           showStatus(statusEl, "error",
-            "<strong>Could not send email.</strong> Please try again in a moment.");
-          console.warn("[EmailJS] send failed:", err);
-        }).finally(function () {
+            "<strong>Could not send email.</strong> " + (err.text || err.message || ""));
+        })
+        .finally(function () {
           emailBtn.disabled = false;
           emailBtn.innerHTML = origHTML;
         });
-      } catch (e) {
-        emailBtn.disabled = false;
-        emailBtn.innerHTML = origHTML;
-      }
-    }
-
-    if (typeof emailjs === "undefined") {
-      var s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
-      s.onload = function () {
-        try { emailjs.init(JM.emailjs.publicKey); } catch (e) {}
-        doSend();
-      };
-      s.onerror = function () {
-        emailBtn.disabled = false;
-        emailBtn.innerHTML = origHTML;
-        showStatus(statusEl, "error", "<strong>Could not load EmailJS.</strong>");
-      };
-      document.head.appendChild(s);
-    } else {
-      doSend();
-    }
+    });
   });
 
-  /* ---------- 10. Cancel flow ---------- */
+  /* ---------- Cancel ---------- */
   var cancelBtn = $("cancelBtn");
   var cancelModal = $("cancelModal");
-
   cancelBtn.addEventListener("click", function () {
     if (!currentBooking) return;
     $("cancelRef").textContent = currentBooking.ref;
     cancelModal.classList.add("show");
   });
-
-  $("cancelKeepBtn").addEventListener("click", function () {
-    cancelModal.classList.remove("show");
-  });
+  $("cancelKeepBtn").addEventListener("click", function () { cancelModal.classList.remove("show"); });
   cancelModal.addEventListener("click", function (e) {
     if (e.target === cancelModal) cancelModal.classList.remove("show");
   });
-
   $("cancelConfirmBtn").addEventListener("click", function () {
     if (!currentBooking) return;
     var history = getHistory();
@@ -1874,26 +1917,20 @@ $("yr").textContent = new Date().getFullYear();
       currentBooking = updated;
       renderBooking(updated);
       showStatus(statusEl, "warn",
-        "<strong>Booking cancelled.</strong> Reference " + updated.ref +
-        " is no longer valid for travel.");
+        "<strong>Booking cancelled.</strong> Reference " + updated.ref + " is no longer valid for travel.");
       renderHistory();
-      /* Persist cancellation to Firestore if logged in */
-      if (window.__manageCancelFirestore) {
-        window.__manageCancelFirestore(updated.ref);
-      }
+      if (window.__manageCancelFirestore) window.__manageCancelFirestore(updated.ref);
     }
     cancelModal.classList.remove("show");
   });
 
-  /* ---------- 11. History list ---------- */
+  /* ---------- History list ---------- */
   function renderHistory() {
     var history = getHistory();
     var listEl = $("historyList");
     var emptyEl = $("historyEmpty");
     if (!history.length) {
-      emptyEl.style.display = "block";
-      listEl.innerHTML = "";
-      return;
+      emptyEl.style.display = "block"; listEl.innerHTML = ""; return;
     }
     emptyEl.style.display = "none";
 
@@ -1915,7 +1952,7 @@ $("yr").textContent = new Date().getFullYear();
               " · " + (b.flight.pax || 1) + " pax" +
             '</div>' +
           '</div>' +
-          '<svg class="hi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' +
             '<path d="M8 5l7 7-7 7V5z"/>' +
           '</svg>' +
         '</li>';
@@ -1933,7 +1970,7 @@ $("yr").textContent = new Date().getFullYear();
     });
   }
 
-  /* ---------- 12. Loyalty panel ---------- */
+  /* ---------- Loyalty panel ---------- */
   function paintLoyaltyCard(points, loggedIn) {
     $("loyPoints").textContent = Number(points || 0).toLocaleString();
     if (loggedIn) {
@@ -1942,28 +1979,19 @@ $("yr").textContent = new Date().getFullYear();
         "<strong>2× Smart</strong>, or <strong>3× Business</strong> per KES 100 spent. " +
         "Redeem at checkout (100 pts = KES 100).";
     } else {
-      /* Anonymous — sum points across local bookings */
       var history = getHistory();
-      var total = history.reduce(function (sum, b) {
-        return sum + (Number(b.loyaltyPointsEarned) || 0);
-      }, 0);
+      var total = history.reduce(function (sum, b) { return sum + (Number(b.loyaltyPointsEarned) || 0); }, 0);
       $("loyPoints").textContent = total.toLocaleString();
       $("loyNote").innerHTML =
         "<strong>Sign in</strong> to sync your loyalty across devices. " +
-        "Anonymous bookings earn points locally (this browser only) totaling " +
-        total.toLocaleString() + " pts.";
+        "Anonymous bookings earn points locally (this browser only).";
     }
   }
+  window.__manageSetLoyalty = function (points) { paintLoyaltyCard(points, true); };
 
-  window.__manageSetLoyalty = function (points) {
-    paintLoyaltyCard(points, true);
-  };
-
-  /* ---------- 13. Boot ---------- */
-  renderHistory();
-
-  /* Boot loyalty card based on cached user */
-  try {
+  /* ---------- Boot ---------- */
+  safe(renderHistory);
+  safe(function () {
     var u = JSON.parse(sessionStorage.getItem("jm_user") || "null");
     if (u) {
       $("userChipName").textContent = (u.name || "User").split(" ")[0];
@@ -1974,10 +2002,10 @@ $("yr").textContent = new Date().getFullYear();
     } else {
       paintLoyaltyCard(0, false);
     }
-  } catch (e) { paintLoyaltyCard(0, false); }
+  });
 
-  /* Auto-prefill from sessionStorage (set by confirmation.html) */
-  try {
+  /* Auto-prefill from sessionStorage */
+  safe(function () {
     var mref = sessionStorage.getItem("jm_manage_ref");
     var mlast = sessionStorage.getItem("jm_manage_last");
     if (mref && mlast) {
@@ -1987,18 +2015,16 @@ $("yr").textContent = new Date().getFullYear();
       sessionStorage.removeItem("jm_manage_last");
       lookup(mref, mlast, { silent: false });
     }
-  } catch (e) {}
+  });
 
-  /* Auto-prefill from URL hash (#ref=JM-XXX & last=NAME) */
+  /* Auto-prefill from URL hash */
   function parseHash() {
     var hash = (location.hash || "").replace(/^#/, "");
     if (!hash) return {};
     var params = {};
     hash.split("&").forEach(function (pair) {
       var parts = pair.split("=");
-      if (parts.length === 2) {
-        params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1]);
-      }
+      if (parts.length === 2) params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1]);
     });
     return params;
   }
@@ -2009,62 +2035,48 @@ $("yr").textContent = new Date().getFullYear();
       $("lastNameInput").value = hash.last;
       setTimeout(function () { lookup(hash.ref, hash.last, { silent: false }); }, 300);
     } else {
-      /* Try to find last name from history */
       var norm = normalizeRef(hash.ref);
       var history = getHistory();
       for (var i = 0; i < history.length; i++) {
         if (history[i] && history[i].ref && history[i].ref.toUpperCase() === norm &&
             history[i].passenger && history[i].passenger.primary) {
           $("lastNameInput").value = history[i].passenger.primary.lastName;
-          setTimeout(function () {
-            lookup(hash.ref, $("lastNameInput").value, { silent: false });
-          }, 300);
+          setTimeout(function () { lookup(hash.ref, $("lastNameInput").value, { silent: false }); }, 300);
           break;
         }
       }
     }
   }
 
-  /* If a booking exists in sessionStorage from confirmation, auto-lookup on arrival */
-  try {
+  /* Auto-lookup from sessionStorage.jm_booking (arriving from confirmation) */
+  safe(function () {
     var confirmedRef = sessionStorage.getItem("jm_booking");
     if (confirmedRef && !$("refInput").value) {
       var cb = JSON.parse(confirmedRef);
       if (cb && cb.ref && cb.passenger && cb.passenger.primary) {
         $("refInput").value = cb.ref;
         $("lastNameInput").value = cb.passenger.primary.lastName;
-        setTimeout(function () {
-          lookup(cb.ref, cb.passenger.primary.lastName, { silent: false });
-        }, 300);
+        setTimeout(function () { lookup(cb.ref, cb.passenger.primary.lastName, { silent: false }); }, 300);
       }
     }
-  } catch (e) {}
+  });
+
+  $("userAvatarBtn").addEventListener("click", function () { location.href = "index.html#book"; });
 
 })();
 </script>
 
-<!-- =========================================================
-     FIREBASE — modular SDK v11.6.1
-     - Live loyalty + booking state for signed-in users
-     - Save check-in + cancel + loyalty to Firestore
-     ========================================================= -->
+<!-- ============ FIREBASE — modular SDK v11.6.1 ============ -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import {
-  getAuth,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
   getFirestore,
   doc,
-  getDoc,
   setDoc,
-  updateDoc,
   onSnapshot,
   serverTimestamp,
   collection,
-  query,
-  where,
   getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -2075,9 +2087,7 @@ try {
   app = initializeApp(window.JM.firebase);
   auth = getAuth(app);
   db = getFirestore(app);
-} catch (e) {
-  console.warn("Firebase init failed:", e);
-}
+} catch (e) { console.warn("Firebase init failed:", e); }
 
 let currentUser = null;
 
@@ -2086,14 +2096,12 @@ if (auth) {
     currentUser = user;
     if (!user) return;
 
-    /* Live loyalty balance */
     try {
       const profileRef = doc(db, "artifacts", APP_ID, "users", user.uid, "profile", "userData");
       onSnapshot(profileRef, (snap) => {
         if (!snap.exists()) return;
         const d = snap.data() || {};
         window.__manageSetLoyalty(d.loyaltyPoints || 0);
-        /* Also refresh chip */
         const chipPts = document.getElementById("userChipPts");
         if (chipPts) chipPts.textContent = d.loyaltyPoints || 0;
         const chipName = document.getElementById("userChipName");
@@ -2101,11 +2109,8 @@ if (auth) {
         document.getElementById("userChip").style.display = "inline-flex";
         document.getElementById("userAvatarDot").style.display = "block";
       });
-    } catch (err) {
-      console.warn("Loyalty listener:", err);
-    }
+    } catch (err) { console.warn("Loyalty listener:", err); }
 
-    /* Also pull any Firestore bookings not in localStorage and merge into history */
     try {
       const bookingsRef = collection(db, "artifacts", APP_ID, "users", user.uid, "bookings");
       const snap = await getDocs(bookingsRef);
@@ -2114,9 +2119,7 @@ if (auth) {
         const d = docSnap.data() || {};
         if (d.ref) remote.push(d);
       });
-
       if (remote.length) {
-        /* Merge into local history by ref */
         const localHistory = (function () {
           try { return JSON.parse(localStorage.getItem("jm_bookings_history") || "[]"); }
           catch (e) { return []; }
@@ -2125,7 +2128,6 @@ if (auth) {
         localHistory.forEach(function (b) { if (b && b.ref) byRef[b.ref] = b; });
         remote.forEach(function (r) {
           if (!byRef[r.ref]) {
-            /* Build a compatible record from Firestore doc */
             byRef[r.ref] = {
               ref: r.ref,
               flight: r.flight || {},
@@ -2142,10 +2144,10 @@ if (auth) {
               checkedIn: r.checkedIn === true,
               checkedInAt: r.checkedInAt && r.checkedInAt.toMillis ? r.checkedInAt.toMillis() : (r.checkedIn ? Date.now() : null),
               cancelled: r.cancelled === true,
-              cancelledAt: r.cancelledAt && r.cancelledAt.toMillis ? r.cancelledAt.toMillis() : (r.cancelled ? Date.now() : null)
+              cancelledAt: r.cancelledAt && r.cancelledAt.toMillis ? r.cancelledAt.toMillis() : (r.cancelled ? Date.now() : null),
+              departureTs: r.departureTs || null
             };
           } else {
-            /* Sync checkedIn/cancelled flags from remote (source of truth) */
             if (r.checkedIn) {
               byRef[r.ref].checkedIn = true;
               if (!byRef[r.ref].checkedInAt && r.checkedInAt && r.checkedInAt.toMillis) {
@@ -2158,60 +2160,39 @@ if (auth) {
                 byRef[r.ref].cancelledAt = r.cancelledAt.toMillis();
               }
             }
+            if (r.departureTs && !byRef[r.ref].departureTs) {
+              byRef[r.ref].departureTs = r.departureTs;
+            }
           }
         });
         const merged = Object.keys(byRef).map(function (k) { return byRef[k]; });
         merged.sort(function (a, b) { return (b.paidAt || 0) - (a.paidAt || 0); });
         localStorage.setItem("jm_bookings_history", JSON.stringify(merged.slice(0, 10)));
-
-        /* Refresh history sidebar */
-        if (typeof renderHistory === "function") renderHistory();
-        /* Repaint any open booking */
-        try {
-          if (typeof currentBooking !== "undefined" && currentBooking && byRef[currentBooking.ref]) {
-            currentBooking = byRef[currentBooking.ref];
-            if (typeof renderBooking === "function") renderBooking(currentBooking);
-          }
-        } catch (e) {}
       }
-    } catch (err) {
-      console.warn("Remote bookings sync:", err);
-    }
+    } catch (err) { console.warn("Remote bookings sync:", err); }
   });
 }
 
-/* Save check-in flag to Firestore */
 window.__manageMarkCheckedInFirestore = async function (ref) {
   if (!currentUser || !db) return;
   try {
     await setDoc(
       doc(db, "artifacts", APP_ID, "users", currentUser.uid, "bookings", ref),
-      {
-        checkedIn: true,
-        checkedInAt: serverTimestamp()
-      },
+      { checkedIn: true, checkedInAt: serverTimestamp() },
       { merge: true }
     );
-  } catch (err) {
-    console.warn("Check-in save:", err);
-  }
+  } catch (err) { console.warn("Check-in save:", err); }
 };
 
-/* Save cancellation to Firestore */
 window.__manageCancelFirestore = async function (ref) {
   if (!currentUser || !db) return;
   try {
     await setDoc(
       doc(db, "artifacts", APP_ID, "users", currentUser.uid, "bookings", ref),
-      {
-        cancelled: true,
-        cancelledAt: serverTimestamp()
-      },
+      { cancelled: true, cancelledAt: serverTimestamp() },
       { merge: true }
     );
-  } catch (err) {
-    console.warn("Cancel save:", err);
-  }
+  } catch (err) { console.warn("Cancel save:", err); }
 };
 
 </script>
